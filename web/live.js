@@ -24,6 +24,28 @@ function timeDetails(j){
   if(j.ended_at)items.push((j.status==='done'?'รับคลิป':'สิ้นสุด')+(j.time_source==='file'?'ประมาณ ':' ')+at(j.ended_at));
   return items.join(' · ');
 }
+const takeIcons={
+  play:'<path d="m8 4 12 8-12 8z"/>',
+  snapshot:shotIcons.raw,
+  compare:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/>',
+  upscale:'<path d="M9 3H3v6m12 12h6v-6M3 3l6 6m12 12-6-6"/>',
+  select:'<path d="m4 12 5 5L20 6"/>',
+  cancel:'<path d="m6 6 12 12M6 18 18 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  notebook:'<rect x="4" y="3" width="16" height="17" rx="2"/><path d="M8 3v17m3-12h6m-6 4h5"/>'
+};
+function takeIcon(key){
+  return '<svg class="take-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+takeIcons[key]+'</svg>';
+}
+function takeAction(op,id,label,disabled=false){
+  return '<button class="take-action" type="button" data-op="'+op+'" data-job="'+esc(id)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')+'>'+
+    takeIcon(op)+'<span class="take-sr">'+esc(label)+'</span></button>';
+}
+function timing(j){
+  return '<details class="take-timing" data-disclosure="'+esc(j.id)+'"><summary title="รายละเอียดเวลา">'+takeIcon('clock')+
+    '<span class="take-sr">รายละเอียดเวลา</span>'+ (j.ended_at?duration(j.ended_at-j.created):'')+'</summary><div>'+
+    timeDetails(j).split(' · ').map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></details>';
+}
 function tickTakeClocks(){
   for(const timer of document.querySelectorAll('.take-signal [data-since]')){
     const value=duration(Date.now()/1000-Number(timer.dataset.since));
@@ -38,14 +60,34 @@ function takeSignal(el,j,state,previousClip){
     j.status==='running'?'Colab รับแล้ว · กำลังเรนเดอร์':j.status==='sending'&&j.published_at?'ส่งแล้ว · รอ Colab รับ':takeLabels[j.status];
   const clip=j.status==='done'?j:previousClip;
   const detail=state.pulse?.job===j.id && inQueue(j)?state.pulse.detail:'';
-  const signature=JSON.stringify([phase,j,clip?.id,detail]);
+  const edition=el.id==='dialogTake'?queueEdition(j.version):null;
+  const signature=JSON.stringify([phase,j,clip?.id,detail,edition?.number]);
   if(!el.hidden && el.dataset.key===signature)return;
   el.hidden=false;el.dataset.key=signature;el.dataset.phase=phase;
   const clock=j.ended_at?duration(j.ended_at-j.created):inQueue(j)?duration(Date.now()/1000-j.created):'—';
   const icon={done:'✓',failed:'!',cancelled:'×',waiting:'…',queued:'…',sending:'↑',running:'▶'}[phase];
-  el.innerHTML='<span class="take-symbol" aria-hidden="true">'+icon+'</span><div class="take-info"><strong role="status">'+esc(detail||label)+' · '+esc(j.shot)+' / เทค '+j.take+jobMode(j)+'</strong>'+
-    '<span>'+esc(timeDetails(j))+'</span></div><div class="take-time"><small>รวมตั้งแต่กดรัน</small><b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></div>'+
-    (clip?'<button class="finished-clip" data-open-clip="'+esc(clip.id)+'" data-shot="'+esc(clip.shot)+'">✓ เปิดคลิป '+esc(clip.shot)+' · เทค '+clip.take+jobMode(clip)+'</button>':'');
+  if(el.id==='dialogTake'){
+    const ready=j.status==='done', raw=edition?.raw[j.shot];
+    const pic=raw&&shotPicture(raw);
+    const image=pic?'<img alt="ภาพอ้างอิงของช็อต" src="'+esc(thumbUrl(pic))+'">':'';
+    const shotLabel=(liveShot?'':j.shot+' · ')+'เทค '+j.take;
+    const play=ready?'<button class="take-cover" data-open-clip="'+esc(j.id)+'" data-shot="'+esc(j.shot)+'" title="เปิดคลิป" aria-label="เปิดคลิป '+esc(shotLabel)+'">'+image+'<i>'+takeIcon('play')+'</i></button>':
+      '<div class="take-cover">'+image+'</div>';
+    el.innerHTML=play+'<div class="take-feature"><small class="feature-phase" role="status">'+esc(ready?'พร้อมดู':detail||label)+'</small><strong>'+esc(shotLabel)+' <em>'+(j.source?'2×':'ต้นฉบับ')+'</em></strong>'+
+      '<small>เวลารวม <b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></small></div>';
+    return;
+  }
+  const timesOpen=el.dataset.timesJob===j.id && el.querySelector('[data-toggle-times]')?.getAttribute('aria-expanded')==='true';
+  el.dataset.timesJob=j.id;
+  const shotLabel=j.shot+' / เทค '+j.take+jobMode(j);
+  const clipLabel=clip?'เปิดคลิป '+clip.shot+' · เทค '+clip.take+jobMode(clip):'';
+  const phaseText=j.status==='done'?'พร้อมดู':detail||label;
+  el.innerHTML='<span class="take-symbol" aria-hidden="true">'+icon+'</span><div class="board-take-label" role="status"><strong>'+esc(phaseText)+'</strong><span>'+esc(shotLabel)+'</span></div>'+
+    '<button class="board-clock" data-toggle-times aria-expanded="'+timesOpen+'" aria-controls="boardTimes" title="เวลารวมและรายละเอียดเวลา" aria-label="เวลารวมและรายละเอียดเวลา">'+takeIcon('clock')+
+    '<b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></button>'+
+    (clip?'<button class="finished-clip" data-open-clip="'+esc(clip.id)+'" data-shot="'+esc(clip.shot)+'" title="'+esc(clipLabel)+'" aria-label="'+esc(clipLabel)+'">'+takeIcon('play')+
+      '<span>'+esc(clip.id===j.id?'เปิดคลิป':clipLabel)+'</span></button>':'')+
+    '<div id="boardTimes" '+(timesOpen?'':'hidden')+'>'+esc(timeDetails(j))+'</div>';
 }
 function updateSignals(state){
   function pick(jobs){
@@ -87,9 +129,9 @@ function queueItems(state,detail=false){
     const status=active?(phase==='waiting'?'รอยืนยันจาก Colab':job.status==='running'?'Colab รับแล้ว':job.published_at?'รอ Colab รับ':'กำลังส่ง'):'รอคิว '+(++waiting);
     const photo='<span class="queue-frame">'+(pic?'<img alt="" src="'+esc(thumbUrl(pic))+'">':'')+'</span>';
     const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · เทค '+job.take+jobMode(job)+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(state.pulse?.job===job.id?state.pulse.detail:status)+'</span></span>';
-    const card=detail?'<div class="queue-card">'+photo+'<div class="queue-detail">'+info+'<small>'+esc(timeDetails(job))+'</small></div></div>':'<button class="queue-card" data-queue-shot="'+esc(job.shot)+'">'+photo+info+'</button>';
-    const actions=detail?'<div class="queue-tools"><button data-op="snapshot" data-job="'+esc(job.id)+'">อินพุตของเทค</button>'+
-      (!active?'<button data-op="cancel" data-job="'+esc(job.id)+'">นำออกจากคิว</button>':'')+'</div>':'';
+    const card=detail?'<div class="queue-card">'+photo+'<div class="queue-detail">'+info+timing(job)+'</div></div>':'<button class="queue-card" data-queue-shot="'+esc(job.shot)+'">'+photo+info+'</button>';
+    const actions=detail?'<div class="queue-tools">'+takeAction('snapshot',job.id,'อินพุตของเทค')+''+
+      (!active?takeAction('cancel',job.id,'นำออกจากคิว'):'')+'</div>':'';
     return '<li data-phase="'+phase+'" data-queue-id="'+esc(job.id)+'">'+card+actions+'</li>';
   }).join('');
 }
@@ -145,11 +187,13 @@ function applyTakeLabels(state){
   for(const button of $('world').querySelectorAll('[data-live-shot]')){
     const shot=button.dataset.liveShot, jobs=state.jobs.filter(j=>j.shot===shot);
     const latest=jobs.at(-1);
+    const card=button.closest('.shot-node'), status=card.querySelector('.shot-state');
+    status.hidden=!latest;
+    card.dataset.takePhase=latest?.status||'';
     if(!latest)continue;
     const chosen=jobs.find(j=>j.id===state.selected[shot]);
-    button.dataset.phase=latest.status;
-    button.closest('.shot-node').dataset.takePhase=latest.status;
-    button.textContent=(chosen&&!inQueue(latest)&&!latest.source?'ใช้เทค '+chosen.take:'เทค '+latest.take+jobMode(latest)+' · '+takeLabels[latest.status]);
+    const label=chosen&&latest.status==='done'&&!latest.source?'ใช้เทค '+chosen.take:'เทค '+latest.take+jobMode(latest)+' · '+takeLabels[latest.status];
+    status.textContent=label;
   }
 }
 function livePanel(state) {
@@ -162,20 +206,19 @@ function livePanel(state) {
   liveSignature=signature;
   const dual=ready && pulse.upscale===true;
   const status = ready?(pulse.job?pulse.detail:'เชื่อมต่อ Notebook บน L4 แล้ว'):pulse?.detail || (session ? (session.worker?'ขาดการติดต่อ · รอ Notebook เดิมซิงก์ผล':'รอเปิด Notebook บน L4') : 'ยังไม่ได้เชื่อมต่อ');
-  let html = '<section class="live-session"><strong>'+esc(status)+'</strong>';
-  html += '<div class="drive-summary">'+(state.configured?'<small>โฟลเดอร์งาน · My Drive / '+esc(state.settings.relative)+'</small>':'<p>เลือก My Drive ของคุณบนเครื่องนี้ก่อนเตรียม Notebook</p>')+
-    '<button data-op="settings">'+(state.configured?'ตั้งค่า Drive':'เลือกโฟลเดอร์ Drive')+'</button></div>';
-  if(!session){
-    if(state.drive)html += '<p>เตรียม Notebook สำหรับกระดานนี้ แล้วเปิดใน Google Colab เลือก L4 และกด Run all</p><button data-op="connect">เตรียม Notebook</button>';
-    else if(state.configured)html += '<p>หา My Drive ที่บันทึกไว้ไม่พบ เปิด Drive for desktop หรือตั้งค่าโฟลเดอร์อีกครั้ง</p>';
-  } else {
-    const changed=state.sessionRoute.local!==state.settings.local || state.sessionRoute.relative!==state.settings.relative;
-    html += '<p>เซสชันปัจจุบัน · My Drive / '+esc(state.sessionRoute.relative)+'</p><p>เปิดไฟล์ใน Colab ผ่าน File → Upload notebook เลือก L4 แล้วกด Run all เพียงครั้งเดียวต่อเซสชัน</p>'+
-      '<a download href="'+url()+'/live/notebook.ipynb">ดาวน์โหลด Notebook</a>'+
-      (ready&&!dual?'<p>Notebook รุ่นเดิมรองรับการสร้างวิดีโอ หากต้องการ 2× ให้เริ่มเซสชันใหม่แล้วดาวน์โหลด Notebook</p>':'')+
-      (state.drive && (!ready||changed||(!dual&&!sessionQueue(state).length))?'<button data-op="replace">เริ่มเซสชันใหม่</button>':'');
-  }
-  html += '</section>';
+  const changed=session && (state.sessionRoute.local!==state.settings.local || state.sessionRoute.relative!==state.settings.relative);
+  const settingLabel=state.configured?'ตั้งค่า Drive':'เลือกโฟลเดอร์ Drive';
+  const needsSetup=!session || (!ready&&!session.worker&&!pulse);
+  const openBefore=new Map(Array.from($('liveBody').querySelectorAll('details[data-disclosure]'),d=>[d.dataset.disclosure,d.open]));
+  const notebook='<details class="live-session" data-disclosure="notebook"'+((openBefore.get('notebook')??needsSetup)?' open':'')+'>'+
+    '<summary>'+takeIcon('notebook')+' Notebook &amp; Drive</summary><div class="session-content">'+
+    '<div class="drive-summary"><small>'+ (state.configured?'My Drive / '+esc(state.settings.relative):'เลือก My Drive เพื่อเชื่อม Colab')+'</small><button data-op="settings">'+settingLabel+'</button></div>'+
+    (changed?'<p>เซสชันเดิม · My Drive / '+esc(state.sessionRoute.relative)+'</p>':'')+
+    (session?'<p>'+esc(status)+'</p><p>อัปโหลด Notebook ใน Colab → เลือก L4 → Run all</p><a download href="'+url()+'/live/notebook.ipynb">ดาวน์โหลด Notebook</a>'+
+      (ready&&!dual?'<p>เริ่มเซสชันใหม่เพื่อใช้ 2×</p>':'')+
+      (state.drive && (!ready||changed||(!dual&&!sessionQueue(state).length))?'<button data-op="replace">เริ่มเซสชันใหม่</button>':''):
+      state.drive?'<button data-op="connect">เตรียม Notebook</button>':state.configured?'<p>เปิด Drive for desktop หรือตรวจโฟลเดอร์อีกครั้ง</p>':'')+'</div></details>';
+  let html=needsSetup?notebook:'';
   if(shot){
     const takes=state.jobs.filter(j=>!j.source && j.shot===shot.id && j.session===session?.id);
     const key=submissionKey(id,session?.id,shot.id,live);
@@ -185,30 +228,34 @@ function livePanel(state) {
     const activity=active && (!ready && active.status!=='queued'?'รอยืนยันผลจาก L4':takeLabels[active.status]);
     const reason=active?'เทค '+active.take+' · '+activity:past?'กลับฉบับปัจจุบันก่อน':event.review.status!=='approved'?'รับแผนฉบับนี้ก่อนรัน':!ready?'รอ Notebook พร้อมรับเทค':'';
     const caption=activity || (latest?'รันเทคใหม่':'รัน 1 เทค');
-    const detail=latest?'เทค '+latest.take+' · '+takeLabels[latest.status]:'ฉบับ '+live+' · '+shot.seconds+' วินาที · เสียงจาก H3';
-    html += '<section class="live-run"><div><strong>'+esc(shot.id+' · '+shot.title)+'</strong><small>'+
-      esc(reason||detail)+'</small></div><button class="primary" data-op="enqueue" data-phase="'+esc(active?.status||'')+'" '+(reason?'disabled':'')+'>'+esc(caption)+'</button></section>';
-    html += '<label class="upscale-option"><input type="checkbox" id="thenUpscale" '+(dual&&thenUpscale?'checked ':'')+(dual&&!reason?'':'disabled')+'> อัปสเกล 2× เมื่อเทคเสร็จ</label>';
+    html += '<section class="live-run"><div><label class="upscale-option"><input type="checkbox" id="thenUpscale" '+(dual&&thenUpscale?'checked ':'')+(dual&&!reason?'':'disabled')+'>อัปสเกล 2× หลังรัน</label>'+
+      (reason?'<small>'+esc(reason)+'</small>':'')+'</div><button class="primary" data-op="enqueue" data-phase="'+esc(active?.status||'')+'" '+(reason?'disabled':'')+'>'+esc(caption)+'</button></section>';
   }
   const pending = sessionQueue(state);
-  html += '<h3>คิวของกระดาน <small>'+pending.length+'</small></h3>';
+  if(pending.length)html+='<h3>คิวของกระดาน <small>'+pending.length+'</small></h3><ol class="queue-list" aria-label="ลำดับคิวเรนเดอร์">'+queueItems(state,true)+'</ol>';
   function row(j) {
     const chosen = state.selected[j.shot]===j.id;
     let label = takeLabels[j.status];
     if(['running','sending'].includes(j.status) && (j.session!==session?.id || !pulse || pulse.phase==='stopped'))label='รอผลจากเซสชันเดิม';
     const child=state.jobs.find(x=>x.source===j.id&&(x.status==='done'||(x.session===session?.id&&inQueue(x))));
-    const upscaleButton=child?.status==='done'?'<button data-op="compare" data-job="'+esc(child.id)+'">เทียบต้นฉบับ / 2×</button>':
-      '<button data-op="upscale" data-job="'+esc(j.id)+'" '+(!dual||child?'disabled':'')+'>'+esc(child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×')+'</button>';
-    return '<div class="take-row"><div><strong>'+esc(j.shot+' · เทค '+j.take+jobMode(j))+'</strong><small>'+esc('ฉบับ '+j.version+' · '+label+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
-      '<small>'+esc(timeDetails(j))+(j.ended_at?' · รวม '+duration(j.ended_at-j.created):'')+'</small>'+
-      (j.error?'<small>'+esc(j.error)+'</small>':'')+'</div><div><button data-op="snapshot" data-job="'+esc(j.id)+'">อินพุตของเทค</button> '+
-      (j.status==='queued'?'<button data-op="cancel" data-job="'+esc(j.id)+'">นำออกจากคิว</button>':'')+
-      (j.status==='done'?'<button data-op="play" data-job="'+esc(j.id)+'">ดูคลิป</button> '+(j.source?'<button data-op="compare" data-job="'+esc(j.id)+'">เทียบต้นฉบับ / 2×</button>':upscaleButton+(chosen?'':' <button data-op="select" data-job="'+esc(j.id)+'">เลือกใช้</button>')):'')+'</div></div>';
+    let actions=takeAction('snapshot',j.id,'อินพุตของเทค');
+    if(j.status==='done'){
+      actions+=takeAction('play',j.id,'ดูคลิป');
+      if(j.source||child?.status==='done')actions+=takeAction('compare',j.source?j.id:child.id,'เทียบต้นฉบับ / 2×');
+      else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×',!dual||Boolean(child));
+      if(!j.source&&!chosen)actions+=takeAction('select',j.id,'เลือกใช้');
+    }
+    const name=(shot?'':j.shot+' · ')+'เทค '+j.take;
+    return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':'ต้นฉบับ')+'</em></div>'+
+      '<small class="take-meta">'+esc('ฉบับ '+j.version+' · '+label+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
+      '<div class="take-actions">'+actions+'</div>'+timing(j)+(j.error?'<p class="take-error">'+esc(j.error)+'</p>':'')+'</article>';
   }
-  html += pending.length?'<ol class="queue-list" aria-label="ลำดับคิวเรนเดอร์">'+queueItems(state,true)+'</ol>':'<p>คิวว่าง</p>';
-  const takes = state.jobs.filter(j=>(!shot||j.shot===shot.id)&&!pending.includes(j)).reverse();
-  html += '<h3>ประวัติเทค'+(shot?' · '+esc(shot.id):'')+'</h3>'+(takes.length?takes.map(row).join(''):'<p>ยังไม่มีเทค</p>');
-  $('liveBody').innerHTML=html;
+  const takes=state.jobs.filter(j=>(!shot||j.shot===shot.id)&&!pending.includes(j)).reverse();
+  if(takes.length)html+='<h3>ประวัติเทค <small>'+takes.length+'</small></h3>'+takes.map(row).join('');
+  if(!takes.length&&!pending.length)html+='<p class="no-takes">ยังไม่มีเทค</p>';
+  $('liveBody').innerHTML=html+(needsSetup?'':notebook);
+  for(const d of $('liveBody').querySelectorAll('.take-timing'))d.open=openBefore.get(d.dataset.disclosure)??false;
+
 }
 async function refreshLive(){
   const current=id,sequence=++liveSequence;
@@ -230,6 +277,7 @@ async function showLive(shot=''){
   if(!event || past)return;
   thenUpscale=false;liveShot=shot;liveBoard=id;liveSignature='';liveState=null;$('dialogTake').hidden=true;
   $('liveTitle').textContent=shot?'เทคของ '+shot:'Live Colab';
+  $('liveSubtitle').textContent=shot?event.plan.shots.find(s=>s.id===shot)?.title||'':'Colab L4';
   $('liveBody').textContent='กำลังอ่านคิว…';$('takePlayer').replaceChildren();$('liveError').textContent='';
   liveDialog.showModal();
   try{await refreshLive();}catch(err){$('liveError').textContent=err.message;}
@@ -265,6 +313,13 @@ function compareTake(job){
   holder.replaceChildren(toggle,video);video.scrollIntoView({block:'nearest'});
 }
 for(const el of [$('boardTake'),$('dialogTake')])el.onclick=async e=>{
+  const toggle=e.target.closest('[data-toggle-times]');
+  if(toggle){
+    const open=toggle.getAttribute('aria-expanded')==='true';
+    toggle.setAttribute('aria-expanded',String(!open));
+    $('boardTimes').hidden=open;
+    return;
+  }
   const button=e.target.closest('[data-open-clip]');if(!button)return;
   const board=id;
   if(!liveDialog.open)await showLive(button.dataset.shot);

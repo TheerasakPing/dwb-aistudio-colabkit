@@ -4,7 +4,7 @@
 .at-home .library,.at-home #boardMain { display:none; }
 #dashboard {
   --paper:var(--ice); --soft:var(--mist); --rule:var(--divider); --signal:var(--cyan);
-  color:var(--paper); font-family:Inter,'Leelawadee UI','Noto Sans Thai','Segoe UI',sans-serif;
+  color:var(--paper); font-family:var(--font-ui);
 }
 .mast { position:relative; }
 .mast::after { content:""; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--brand-line); }
@@ -12,14 +12,14 @@
 .mast { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--divider); }
 .wordmark,.home-link,.library .brand { text-decoration:none; color:inherit; }
 .wordmark { display:flex; gap:12px; align-items:center; }
-.wordmark span { border-left:1px solid var(--divider); padding-left:12px; font:550 16px/1.4 Inter,'Segoe UI',sans-serif; }
+.wordmark span { border-left:1px solid var(--divider); padding-left:12px; font:550 16px/1.4 var(--font-ui); }
 .studio-logo { display:block; width:clamp(146px,16vw,205px); height:auto; flex:none; }
 .local-status,.tile-foot,.catalog-tools,.tile-meta { font-size:14px; }
 .local-status { display:flex; gap:9px; align-items:center; color:var(--soft); }
 .local-status i { width:7px; height:7px; border-radius:50%; background:#59f4f1; }
 .shelf { padding-block:clamp(25px,3vw,54px) 64px; }
 .shelf-title { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.shelf-title h1 { font-size:clamp(42px,5.5vw,86px); letter-spacing:-.065em; line-height:1.31; font-weight:700; }
+.shelf-title h1 { font-size:clamp(42px,5.5vw,86px); letter-spacing:-.02em; line-height:1.35; font-weight:600; }
 .new-project { color:var(--navy); background:var(--signal); border:0; border-radius:24px; font-weight:700; padding:10px 21px; }
 .new-project:hover { background:#59f4f1; color:var(--navy); }
 .new-project b { font-weight:400; }
@@ -57,10 +57,10 @@
 .poster-copy { max-width:100%; }
 .tile-meta { display:flex; align-items:center; gap:10px; margin-bottom:3px; color:#ecf9ff; }
 .tile-meta span+span { border-left:1px solid #aac0d4; padding-left:10px; }
-.poster-copy h2 { color:var(--ice); font-size:clamp(23px,2.6vw,44px); letter-spacing:-.042em; line-height:1.23; overflow-wrap:anywhere; text-wrap:balance; }
+.poster-copy h2 { color:var(--ice); font-size:clamp(23px,2.6vw,44px); letter-spacing:-.01em; line-height:1.32; font-weight:600; overflow-wrap:anywhere; text-wrap:balance; }
 .project-tile:first-child h2 { font-size:clamp(32px,4.1vw,65px); }
 .open-caption { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:13px; margin-top:14px; }
-.open-caption b { color:var(--signal); font:20px/1 'Segoe UI',sans-serif; }
+.open-caption b { color:var(--signal); font:20px/1 var(--font-ui); }
 .tile-foot { display:flex; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--rule); min-height:56px; padding:7px 0; color:var(--soft); font-size:12px; }
 .tile-foot>button { margin-left:auto; padding:6px 8px; border:0; background:transparent; color:#ecf9ff; }
 .tile-foot>button:hover { background:#18334b; }

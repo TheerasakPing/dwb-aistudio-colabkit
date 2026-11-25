@@ -11,10 +11,23 @@
 <aside class="library"><div class="board-brand"><a class="wordmark" href="#" aria-label="กลับคลังโปรเจกต์"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><a class="home-link" href="#">← คลังโปรเจกต์</a></div>
 <div class="library-head"><h2>ลำดับช็อต</h2><span id="shotCount"></span></div>
 <nav id="sequence" aria-label="ลำดับช็อต" hidden></nav><p class="local">● &nbsp; พื้นที่ทำงานในเครื่อง</p></aside>
-<main id="boardMain"><header><div><small>กระดานเตรียมงาน</small><h1 id="title">เลือกโปรเจกต์</h1></div>
-<div class="actions"><button id="openLive"><span>Live Colab</span><span class="connection" role="status" id="boardConnection">ตรวจสถานะ…</span></button><button id="openCut">รวมคลิป</button><button id="agent">ใช้กับ Agent</button><button id="history">ประวัติ</button></div></header>
-<div class="bar"><span class="pill" id="status"></span><span id="meta"></span><div class="actions">
-<button id="connections" hidden>ภาพกับช็อต</button><button id="script">แก้บท</button><button id="newAsset">＋ การ์ดภาพ</button><button id="add">＋ เพิ่มช็อต</button><button id="review" class="primary">ตรวจแผน</button></div></div>
+<main id="boardMain"><header class="board-toolbar">
+<div class="board-heading"><h1 id="title">เลือกโปรเจกต์</h1><div class="board-metadata"><span class="pill" id="status"></span><span id="meta"></span></div></div>
+<button type="button" id="openLive"><span>Live Colab</span><span class="connection" role="status" id="boardConnection">ตรวจสถานะ…</span></button>
+<div class="board-commands">
+<div class="tool-group" role="group" aria-label="เครื่องมือโปรเจกต์">
+<button type="button" id="openCut" aria-label="รวมคลิป" title="รวมคลิป"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 5l3 5m3-5 3 5"/></svg></button>
+<button type="button" id="agent" aria-label="ใช้กับ Agent" title="ใช้กับ Agent"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button>
+<button type="button" id="history" aria-label="ประวัติ" title="ประวัติ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.5 8.5 0 1 1 .5 6m8-9v5l3 2"/></svg></button>
+</div>
+<div class="tool-group" role="group" aria-label="จัดกระดาน">
+<button type="button" id="connections" aria-label="ภาพกับช็อต" title="ภาพกับช็อต" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v6a3 3 0 0 0 3 3H14"/></svg></button>
+<button type="button" id="script" aria-label="แก้บท" title="แก้บท"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 4H5v16h14v-6M10 15l1-4 7-7 3 3-7 7z"/></svg></button>
+<button type="button" id="newAsset" aria-label="เพิ่มการ์ดภาพ" title="เพิ่มการ์ดภาพ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M3 16l5-5 4 4 3-3 5 5m-1-15v6m-3-3h6"/></svg></button>
+<button type="button" id="add" aria-label="เพิ่มช็อต" title="เพิ่มช็อต"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M3 9h9M6 4l3 5m9-7v6m-3-3h6"/></svg><span>ช็อต</span></button>
+</div>
+<button type="button" id="review" aria-label="ตรวจแผน" title="ตรวจแผน" class="primary"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM7 5H5v16h14V5h-2m-9 9 3 3 5-6"/></svg><span>ตรวจแผน</span></button>
+</div></header>
 <div id="message" role="status" hidden></div><div id="past" hidden><span></span><button id="back">กลับปัจจุบัน</button><button id="restore">นำฉบับนี้กลับมา</button></div>
 <section id="boardTake" class="take-signal" aria-label="สถานะเทคของกระดาน" hidden></section>
 <section id="boardQueue" aria-labelledby="queueHeading" hidden><div class="queue-heading"><strong id="queueHeading">คิวเรนเดอร์</strong><span id="queueCount"></span></div><ol id="queueTrack" aria-label="ลำดับคิวเรนเดอร์"></ol></section>
@@ -33,9 +46,13 @@
 <button class="primary" id="buildCut" hidden>สร้างคลิปรวม</button>
 <a id="saveCut" hidden>ดาวน์โหลด MP4</a>
 </dialog>
+<dialog id="photoLightbox" aria-labelledby="photoTitle">
+<div class="photo-toolbar"><h2 id="photoTitle"></h2><button id="photoScale" type="button" aria-pressed="false" aria-label="ดูภาพที่ขนาดจริง" title="ดูภาพที่ขนาดจริง">1:1</button><button id="closePhoto" type="button" autofocus aria-label="ปิดภาพขยาย" title="ปิดภาพขยาย">×</button></div>
+<div id="photoStage"><img id="lightboxImage" alt=""></div>
+</dialog>
 <dialog id="liveDialog" aria-labelledby="liveTitle">
-<div class="live-head"><div><small>COLAB · L4</small><h2 id="liveTitle">Live Colab</h2></div><button id="closeLive" aria-label="ปิด">×</button></div>
-<p class="connection" role="status" id="dialogConnection">ตรวจสถานะ…</p><section id="dialogTake" class="take-signal" aria-label="สถานะเทค" hidden></section><div id="liveBody"></div><p id="liveError" role="alert"></p><div id="takePlayer"></div>
+<div class="live-head"><div><h2 id="liveTitle">Live Colab</h2><p id="liveSubtitle"></p></div><div class="live-head-tools"><span class="connection" role="status" id="dialogConnection">ตรวจสถานะ…</span><button id="closeLive" aria-label="ปิด" title="ปิด">×</button></div></div>
+<section id="dialogTake" class="take-signal" aria-label="สถานะเทค" hidden></section><div id="liveBody"></div><p id="liveError" role="alert"></p><div id="takePlayer"></div>
 </dialog>
 <dialog id="driveDialog" aria-labelledby="driveTitle"><form id="driveForm">
 <div class="dialoghead"><h2 id="driveTitle">ตั้งค่า Drive ของโปรเจกต์</h2><button type="button" id="closeDrive" aria-label="ปิด">×</button></div>

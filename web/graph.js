@@ -1,9 +1,24 @@
 'use strict';
 
 let focusedNode='';
-const refTabs=new Set();
+const shotIcons = {
+  raw: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
+  takes: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/>',
+  edit: '<path d="m14.5 5.5 4 4M4 20l4.8-1 12-12a2.8 2.8 0 0 0-4-4l-12 12z"/>'
+};
+function shotAction(icon, attr, id, label, disabled=false){
+  const name=esc(label+' · '+id);
+  return '<button type="button" class="shot-action" '+attr+'="'+esc(id)+'" aria-label="'+name+'" title="'+name+'"'+
+    (disabled?' disabled':'')+'><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">'+shotIcons[icon]+'</svg></button>';
+}
 const shotPicture=input=>input.first_frame||input.references[0]?.image;
 const thumbUrl=path=>url()+'/cover/'+encodeURIComponent(path.split('/').pop());
+
+function expandPhotoButton(path,label){
+  const title=esc('ขยายภาพ · '+label);
+  return '<button type="button" class="expand-photo" data-expand-photo="'+esc(path)+'" data-image-label="'+esc(label)+'" aria-label="'+title+'" title="'+title+'">'+
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>';
+}
 
 function promptMarkup(prompt){
   return prompt.split(/(^[a-z_]+:(?=\n)|<d>[^]*?<\/d>|<Picture \d+>|\[Shot \d+\])/gm)
@@ -20,10 +35,10 @@ function graphMarkup(){
   const nodes=Object.entries(graph.nodes);
   const shots=plan.shots;
   const horizontal=plan.layout_direction==='horizontal';
-  const shotX=index=>24+index*550;
+  const shotX=index=>24+index*408;
   function panel(key,position,classes,label,html){
     const [x,y]=plan.layout?.[key]||position;
-    return '<article class="card graph-card '+classes+'" data-key="'+esc(key)+'" style="left:'+Number(x)+'px;top:'+Number(y)+'px"><div class="handle"><span>'+esc(label)+'</span><span>⠿</span></div>'+html+'</article>';
+    return '<article class="card graph-card '+classes+'" data-key="'+esc(key)+'" style="left:'+Number(x)+'px;top:'+Number(y)+'px"><div class="handle"><span>'+esc(label)+'</span><span aria-hidden="true">⠿</span></div>'+html+'</article>';
   }
   function port(attr,value,title,side){
     return '<button type="button" class="port '+side+'" '+attr+'="'+esc(value)+'" aria-label="'+esc(title)+'" title="'+esc(title)+'"></button>';
@@ -40,15 +55,15 @@ function graphMarkup(){
       // Keep each opening above its first linked shot, even if the library has a different order.
       if(ff){
         const column=firstUse>=0?firstUse:shots.length+frameRow++;
-        pos=[shotX(column)+138,24];
+        pos=[shotX(column)+92,24];
       }else{
-        pos=[shotX(mediaRow++)+138,960];
+        pos=[shotX(mediaRow++)+92,608];
       }
     }else if(ff){
-      pos=[864,26+frameRow++*620];
+      pos=[746,26+frameRow++*420];
     }else pos=[22,26+mediaRow++*189];
     const side=horizontal?(ff?'south':'north'):(ff?'left':'right');
-    const image='<button class="media-photo" data-ref="'+esc(r.image)+'" title="ดูภาพเต็ม"><img src="'+esc(thumbUrl(r.image))+'" alt="'+esc(r.label)+'"></button>';
+    const image='<div class="photo-wrap"><button type="button" class="media-photo" data-ref="'+esc(r.image)+'" title="ดูภาพและช็อตที่ใช้"><img src="'+esc(thumbUrl(r.image))+'" alt="'+esc(r.label)+'"></button>'+expandPhotoButton(r.image,r.label)+'</div>';
     const detail='<div class="media-info"><strong>'+esc(r.label)+'</strong><small>'+esc([...new Set(targets)].join(' · ')||'ยังไม่ได้ผูกช็อต')+'</small></div>';
     const kinds=new Set(outgoing.map(e=>e.kind));
     const pinStyle=kinds.size===2?'mixed-pin':kinds.has('context')?'context-pin':'';
@@ -56,28 +71,26 @@ function graphMarkup(){
   }
   shots.forEach((s,i)=>{
     const input=raw[s.id];
-    const bindings={references:input.references,first_frame:input.first_frame};
     const edges=graph.edges.filter(e=>e.target===s.id);
     const pic=shotPicture(input),refCount=Number(Boolean(input.first_frame))+input.references.length;
-    const poster=pic?'<button class="shot-poster" data-ref="'+esc(pic)+'" aria-label="เปิดภาพของ '+esc(s.id)+'"><img src="'+esc(thumbUrl(pic))+'" alt=""><span>'+ (input.first_frame?'First Frame':'ภาพอ้างอิง')+'</span></button>':'<div class="shot-poster no-picture">ยังไม่ได้ผูกภาพ</div>';
-    const header=poster+'<div class="shot-name"><h3>'+esc(s.title)+'</h3><small>'+s.seconds+' วิ · '+esc(s.aspect)+'</small></div>';
+    const imageLabel=(input.first_frame?'เปิด First Frame':'เปิดภาพอ้างอิง')+' · '+s.id;
+    const poster=pic?'<button type="button" class="shot-poster" data-ref="'+esc(pic)+'" aria-label="'+esc(imageLabel)+'" title="'+esc(imageLabel)+'"><img src="'+esc(thumbUrl(pic))+'" alt=""></button>':'<div class="shot-poster no-picture">ยังไม่ได้ผูกภาพ</div>';
+    const header='<div class="shot-visual">'+poster+(pic?expandPhotoButton(pic,s.id+' · '+s.title):'')+'<span class="shot-state" hidden></span></div>'+
+      '<div class="shot-name"><h3>'+esc(s.title)+'</h3><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
     const chips=edges.map(e=>{
       const node=graph.nodes[e.source],type=e.kind==='input'?'ส่งเข้า H3':'ความต่อเนื่อง';
-      return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" aria-label="'+esc(type+' · '+node.label+' · ไปที่การ์ดต้นทาง')+'" title="'+esc(type+' · '+node.label)+'">'+
-        '<img src="'+esc(thumbUrl(node.image))+'" alt="">'+esc(node.label)+'</button>';
+      const label=esc(type+' · '+node.label);
+      return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" aria-label="'+label+' · ไปที่การ์ดต้นทาง" title="'+label+'"><img src="'+esc(thumbUrl(node.image))+'" alt=""></button>';
     }).join('');
-    const showRef=refTabs.has(s.id);
-    const preview='<div class="raw-block"><div class="raw-switch"><button data-pane="prompt" aria-pressed="'+!showRef+'">Raw prompt</button>'+
-      '<button data-pane="ref" aria-pressed="'+showRef+'">Raw ref · '+refCount+'</button><button class="raw-reader" data-raw="'+esc(s.id)+'">เปิดทั้งหมด ↗</button></div>'+
-      '<pre class="shot-text" data-content="prompt" aria-label="Raw prompt '+esc(s.id)+'" tabindex="0" '+(showRef?'hidden':'')+'>'+promptMarkup(input.prompt)+'</pre>'+
-      '<pre class="shot-text" data-content="ref" aria-label="Raw ref '+esc(s.id)+'" tabindex="0" '+(showRef?'':'hidden')+'>'+esc(JSON.stringify(bindings,null,2))+'</pre></div>';
-    const actions='<div class="ports-row"><div class="source-chips">'+chips+'</div><button data-live-shot="'+esc(s.id)+'" '+(past?'disabled':'')+'>ดูเทค</button><button data-edit="'+esc(s.id)+'">แก้ช็อต</button></div>';
-    html+=panel(s.id,horizontal?[shotX(i),290]:[295,26+i*620],'shot-node',s.id+' · MiniMax H3',
-      header+preview+actions+port('data-in','context','อ้างอิงความต่อเนื่องบนกระดาน',horizontal?'south context':'left context')+
+    const actions='<div class="shot-tools"><div class="source-chips">'+chips+'</div><div class="shot-actions">'+
+      shotAction('raw','data-raw',s.id,'Raw prompt / ref ('+refCount+')')+
+      shotAction('takes','data-live-shot',s.id,'ดูเทค',past)+shotAction('edit','data-edit',s.id,'แก้ช็อต',past)+'</div></div>';
+    html+=panel(s.id,horizontal?[shotX(i),246]:[295,26+i*420],'shot-node',s.id+' · MiniMax H3',
+      header+actions+port('data-in','context','อ้างอิงความต่อเนื่องบนกระดาน',horizontal?'south context':'left context')+
       port('data-in','input','ส่งภาพเข้า H3',horizontal?'north':'right')+
       port('data-in','input','ส่งภาพเข้า H3',horizontal?'south secondary':'left secondary'));
   });
-  html+=panel('@script',horizontal?[-240,290]:[22,46+mediaRow*189],'script-card','บทของโปรเจกต์',
+  html+=panel('@script',horizontal?[-240,246]:[22,46+mediaRow*189],'script-card','บทของโปรเจกต์',
     '<div class="content"><p class="excerpt">'+esc(event.script)+'</p><button data-edit="@script">เปิดบท</button></div>');
   return html;
 }
@@ -168,16 +181,9 @@ function setupGraph(){
   world.addEventListener('pointerout',e=>{if(!e.relatedTarget?.closest?.('.graph-card'))paintLinks(focusedNode);});
   world.addEventListener('click',e=>{
     const out=e.target.closest('[data-out]'),pin=e.target.closest('[data-in]');
-    const c=e.target.closest('.graph-card'),pane=e.target.closest('[data-pane]'),source=e.target.closest('[data-source-jump]');
+    const c=e.target.closest('.graph-card'),source=e.target.closest('[data-source-jump]');
     if(source){jump(source.dataset.sourceJump);return;}
     if(c&&!pin&&!out){focusedNode=c.dataset.key;paintLinks(focusedNode);markSequence();}
-    if(pane){
-      const name=pane.dataset.pane;
-      if(name==='ref')refTabs.add(c.dataset.key);else refTabs.delete(c.dataset.key);
-      for(const button of c.querySelectorAll('[data-pane]'))button.setAttribute('aria-pressed',String(button===pane));
-      for(const block of c.querySelectorAll('[data-content]'))block.hidden=block.dataset.content!==name;
-      return;
-    }
     if(e.target.closest('[data-raw]')){rawDialog(e.target.closest('[data-raw]').dataset.raw);return;}
     if(past||saving)return;
     if(pin && armed){attach(pin);return;}

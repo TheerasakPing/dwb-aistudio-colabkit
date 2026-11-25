@@ -17,9 +17,7 @@ async function select(key){
   document.body.classList.remove('at-home');
   $('dashboard').hidden=true;
   const entering=id!==key;
-  if(entering){
-    focusedNode=''; refTabs.clear();
-  }
+  if(entering)focusedNode='';
   id=key; past=false; const target=url(); const data=await api(target); if(target!==url())return;
   if(decodeURIComponent(location.hash.slice(1))!==key)return;
   live=data.number; event=data; document.title=data.plan.title+' · DWB Colab Kit'; message(); render();
@@ -80,7 +78,7 @@ function openBoardView(){
   if(!shot){fitCards(cards);return;}
   if(event.plan.layout_direction==='horizontal'){
     if(pane.clientWidth<620){fitCards([shot]);return;}
-    const count=Math.max(1,Math.floor((pane.clientWidth+50)/465));
+    const count=Math.max(1,Math.floor((pane.clientWidth+48)/400));
     const start=cards.filter(c=>c.classList.contains('shot-node')).slice(0,count);
     const frames=new Set(start.map(c=>event.raw[c.dataset.key].first_frame).filter(Boolean));
     fitCards([...start,...cards.filter(c=>c.classList.contains('ff-card') && frames.has(event.graph.nodes[c.dataset.key]?.image))]);
@@ -145,10 +143,34 @@ $('connections').onclick=()=>{
 function photoUses(path){
   const uses=event.plan.shots.filter(s=>s.image===path||[...(s.references||[]),...(s.context||[])].some(r=>r.image===path));
   const ref=Object.values(event.graph.nodes).find(r=>r.image===path);
-  modal(ref?.label||'ภาพของช็อต','<img class="fullref" src="'+url()+'/'+esc(path)+'" alt="'+esc(ref?.label||'ภาพของช็อต')+'"><h3>ใช้ในช็อต</h3>'+
+  const label=ref?.label||'ภาพของช็อต';
+  modal(label,'<div class="photo-wrap"><img class="fullref" src="'+url()+'/'+esc(path)+'" alt="'+esc(label)+'">'+expandPhotoButton(path,label)+'</div><h3>ใช้ในช็อต</h3>'+
     uses.map(s=>'<button type="button" class="histrow" data-jump="'+esc(s.id)+'">'+esc(s.id+' · '+s.title)+'</button>').join(''),'',null);
   $('fields').onclick=e=>{const k=e.target.closest('[data-jump]')?.dataset.jump;if(k){$('editor').close();jump(k);}};
 }
+const lightbox=$('photoLightbox');
+function setPhotoScale(original){
+  lightbox.classList.toggle('original-size',original);
+  $('photoScale').setAttribute('aria-pressed',String(original));
+  $('photoStage').scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-expand-photo]');
+  if(!button)return;
+  const label=button.dataset.imageLabel;
+  $('photoTitle').textContent=label;
+  $('lightboxImage').alt=label;
+  $('lightboxImage').src=url()+'/'+button.dataset.expandPhoto;
+  setPhotoScale(false);
+  lightbox.showModal();
+});
+$('photoScale').onclick=()=>setPhotoScale(!lightbox.classList.contains('original-size'));
+$('closePhoto').onclick=()=>lightbox.close();
+lightbox.addEventListener('click',e=>{
+  if(e.target===lightbox||e.target===$('photoStage'))lightbox.close();
+});
+lightbox.addEventListener('close',()=>$('lightboxImage').removeAttribute('src'));
+window.addEventListener('hashchange',()=>{if(lightbox.open)lightbox.close();});
 $('world').onclick=e=>{const path=e.target.closest('[data-ref]')?.dataset.ref;if(path){photoUses(path);return;}const k=e.target.closest('[data-edit]')?.dataset.edit;if(k) k==='@script'?scriptForm():shotForm(k);};
 $('world').onpointerdown=e=>{
   const handle=e.target.closest('.handle');if(!handle||past||saving||e.button!==0)return;
@@ -279,7 +301,6 @@ $('agent').onclick=()=>{
     '<p class="note">ให้ agent อ่าน AGENTS.md และตรวจฉบับล่าสุดก่อนแก้ กระดานจะอัปเดตเมื่อบันทึก</p>','',null);
 };
 pane.addEventListener('wheel',e=>{
-  if(!e.ctrlKey && e.target.closest('.shot-text')===document.activeElement)return;
   e.preventDefault();
   if(dragging||$('world').classList.contains('wiring'))return;
   const rect=pane.getBoundingClientRect();
