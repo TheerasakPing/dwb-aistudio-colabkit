@@ -5,6 +5,8 @@ const takeLabels = {queued:'รอคิว',sending:'กำลังส่ง�
 const inQueue=j=>['queued','sending','running'].includes(j.status);
 const submissionKey=(board,session,shot,version)=>JSON.stringify(['enqueue',board,session,shot,version]);
 let seenSession='',lastActivity=null;
+let thenUpscale=false;
+const jobMode=j=>j.source?' · 2×':'';
 const takeClock=new Intl.DateTimeFormat('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function duration(seconds){
   const s=Math.max(0,Math.floor(seconds));
@@ -16,7 +18,9 @@ function timeDetails(j){
   if(j.published_at)items.push('ส่ง '+at(j.published_at));
   if(j.started_at)items.push('เริ่ม L4 '+at(j.started_at));
   else if(j.claim_file_at)items.push('L4 รับงานประมาณ '+at(j.claim_file_at));
-  if(j.render_seconds!=null)items.push('เรนเดอร์ '+duration(j.render_seconds));
+  if(j.prepare_seconds!=null)items.push('เตรียมโมเดล '+duration(j.prepare_seconds));
+  if(j.process_seconds!=null)items.push((j.source?'อัปสเกล ':'สร้างคลิป ')+duration(j.process_seconds));
+  else if(j.render_seconds!=null)items.push('เรนเดอร์ '+duration(j.render_seconds));
   if(j.ended_at)items.push((j.status==='done'?'รับคลิป':'สิ้นสุด')+(j.time_source==='file'?'ประมาณ ':' ')+at(j.ended_at));
   return items.join(' · ');
 }
@@ -33,14 +37,15 @@ function takeSignal(el,j,state,previousClip){
   const label=waiting?'รอยืนยันสถานะจาก Colab':j.status==='done'?'เสร็จแล้ว · คลิปพร้อมดู':
     j.status==='running'?'Colab รับแล้ว · กำลังเรนเดอร์':j.status==='sending'&&j.published_at?'ส่งแล้ว · รอ Colab รับ':takeLabels[j.status];
   const clip=j.status==='done'?j:previousClip;
-  const signature=JSON.stringify([phase,j,clip?.id]);
+  const detail=state.pulse?.job===j.id && inQueue(j)?state.pulse.detail:'';
+  const signature=JSON.stringify([phase,j,clip?.id,detail]);
   if(!el.hidden && el.dataset.key===signature)return;
   el.hidden=false;el.dataset.key=signature;el.dataset.phase=phase;
   const clock=j.ended_at?duration(j.ended_at-j.created):inQueue(j)?duration(Date.now()/1000-j.created):'—';
   const icon={done:'✓',failed:'!',cancelled:'×',waiting:'…',queued:'…',sending:'↑',running:'▶'}[phase];
-  el.innerHTML='<span class="take-symbol" aria-hidden="true">'+icon+'</span><div class="take-info"><strong role="status">'+esc(label)+' · '+esc(j.shot)+' / เทค '+j.take+'</strong>'+
+  el.innerHTML='<span class="take-symbol" aria-hidden="true">'+icon+'</span><div class="take-info"><strong role="status">'+esc(detail||label)+' · '+esc(j.shot)+' / เทค '+j.take+jobMode(j)+'</strong>'+
     '<span>'+esc(timeDetails(j))+'</span></div><div class="take-time"><small>รวมตั้งแต่กดรัน</small><b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></div>'+
-    (clip?'<button class="finished-clip" data-open-clip="'+esc(clip.id)+'" data-shot="'+esc(clip.shot)+'">✓ เปิดคลิป '+esc(clip.shot)+' · เทค '+clip.take+'</button>':'');
+    (clip?'<button class="finished-clip" data-open-clip="'+esc(clip.id)+'" data-shot="'+esc(clip.shot)+'">✓ เปิดคลิป '+esc(clip.shot)+' · เทค '+clip.take+jobMode(clip)+'</button>':'');
 }
 function updateSignals(state){
   function pick(jobs){
@@ -81,7 +86,7 @@ function queueItems(state,detail=false){
     const phase=active&&(!state.pulse||state.pulse.phase==='stopped')?'waiting':job.status;
     const status=active?(phase==='waiting'?'รอยืนยันจาก Colab':job.status==='running'?'Colab รับแล้ว':job.published_at?'รอ Colab รับ':'กำลังส่ง'):'รอคิว '+(++waiting);
     const photo='<span class="queue-frame">'+(pic?'<img alt="" src="'+esc(thumbUrl(pic))+'">':'')+'</span>';
-    const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · เทค '+job.take+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(status)+'</span></span>';
+    const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · เทค '+job.take+jobMode(job)+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(state.pulse?.job===job.id?state.pulse.detail:status)+'</span></span>';
     const card=detail?'<div class="queue-card">'+photo+'<div class="queue-detail">'+info+'<small>'+esc(timeDetails(job))+'</small></div></div>':'<button class="queue-card" data-queue-shot="'+esc(job.shot)+'">'+photo+info+'</button>';
     const actions=detail?'<div class="queue-tools"><button data-op="snapshot" data-job="'+esc(job.id)+'">อินพุตของเทค</button>'+
       (!active?'<button data-op="cancel" data-job="'+esc(job.id)+'">นำออกจากคิว</button>':'')+'</div>':'';
@@ -144,7 +149,7 @@ function applyTakeLabels(state){
     const chosen=jobs.find(j=>j.id===state.selected[shot]);
     button.dataset.phase=latest.status;
     button.closest('.shot-node').dataset.takePhase=latest.status;
-    button.textContent=(chosen&&!inQueue(latest)?'ใช้เทค '+chosen.take:'เทค '+latest.take+' · '+takeLabels[latest.status]);
+    button.textContent=(chosen&&!inQueue(latest)&&!latest.source?'ใช้เทค '+chosen.take:'เทค '+latest.take+jobMode(latest)+' · '+takeLabels[latest.status]);
   }
 }
 function livePanel(state) {
@@ -155,7 +160,8 @@ function livePanel(state) {
   const signature = JSON.stringify([state.jobs,state.selected,session,state.drive,state.settings,state.configured,state.sessionRoute,pulse?.phase,pulse?.detail,liveShot,live,past]);
   if(signature===liveSignature)return;
   liveSignature=signature;
-  const status = ready?'เชื่อมต่อ Notebook บน L4 แล้ว':pulse?.detail || (session ? (session.worker?'ขาดการติดต่อ · รอ Notebook เดิมซิงก์ผล':'รอเปิด Notebook บน L4') : 'ยังไม่ได้เชื่อมต่อ');
+  const dual=ready && pulse.upscale===true;
+  const status = ready?(pulse.job?pulse.detail:'เชื่อมต่อ Notebook บน L4 แล้ว'):pulse?.detail || (session ? (session.worker?'ขาดการติดต่อ · รอ Notebook เดิมซิงก์ผล':'รอเปิด Notebook บน L4') : 'ยังไม่ได้เชื่อมต่อ');
   let html = '<section class="live-session"><strong>'+esc(status)+'</strong>';
   html += '<div class="drive-summary">'+(state.configured?'<small>โฟลเดอร์งาน · My Drive / '+esc(state.settings.relative)+'</small>':'<p>เลือก My Drive ของคุณบนเครื่องนี้ก่อนเตรียม Notebook</p>')+
     '<button data-op="settings">'+(state.configured?'ตั้งค่า Drive':'เลือกโฟลเดอร์ Drive')+'</button></div>';
@@ -166,11 +172,12 @@ function livePanel(state) {
     const changed=state.sessionRoute.local!==state.settings.local || state.sessionRoute.relative!==state.settings.relative;
     html += '<p>เซสชันปัจจุบัน · My Drive / '+esc(state.sessionRoute.relative)+'</p><p>เปิดไฟล์ใน Colab ผ่าน File → Upload notebook เลือก L4 แล้วกด Run all เพียงครั้งเดียวต่อเซสชัน</p>'+
       '<a download href="'+url()+'/live/notebook.ipynb">ดาวน์โหลด Notebook</a>'+
-      (state.drive && (!ready||changed)?'<button data-op="replace">เริ่มเซสชันใหม่</button>':'');
+      (ready&&!dual?'<p>Notebook รุ่นเดิมรองรับการสร้างวิดีโอ หากต้องการ 2× ให้เริ่มเซสชันใหม่แล้วดาวน์โหลด Notebook</p>':'')+
+      (state.drive && (!ready||changed||(!dual&&!sessionQueue(state).length))?'<button data-op="replace">เริ่มเซสชันใหม่</button>':'');
   }
   html += '</section>';
   if(shot){
-    const takes=state.jobs.filter(j=>j.shot===shot.id && j.session===session?.id);
+    const takes=state.jobs.filter(j=>!j.source && j.shot===shot.id && j.session===session?.id);
     const key=submissionKey(id,session?.id,shot.id,live);
     const pendingId=sessionStorage.getItem(key);
     if(pendingId&&takes.some(j=>j.id===pendingId))sessionStorage.removeItem(key);
@@ -181,6 +188,7 @@ function livePanel(state) {
     const detail=latest?'เทค '+latest.take+' · '+takeLabels[latest.status]:'ฉบับ '+live+' · '+shot.seconds+' วินาที · เสียงจาก H3';
     html += '<section class="live-run"><div><strong>'+esc(shot.id+' · '+shot.title)+'</strong><small>'+
       esc(reason||detail)+'</small></div><button class="primary" data-op="enqueue" data-phase="'+esc(active?.status||'')+'" '+(reason?'disabled':'')+'>'+esc(caption)+'</button></section>';
+    html += '<label class="upscale-option"><input type="checkbox" id="thenUpscale" '+(dual&&thenUpscale?'checked ':'')+(dual&&!reason?'':'disabled')+'> อัปสเกล 2× เมื่อเทคเสร็จ</label>';
   }
   const pending = sessionQueue(state);
   html += '<h3>คิวของกระดาน <small>'+pending.length+'</small></h3>';
@@ -188,11 +196,14 @@ function livePanel(state) {
     const chosen = state.selected[j.shot]===j.id;
     let label = takeLabels[j.status];
     if(['running','sending'].includes(j.status) && (j.session!==session?.id || !pulse || pulse.phase==='stopped'))label='รอผลจากเซสชันเดิม';
-    return '<div class="take-row"><div><strong>'+esc(j.shot+' · เทค '+j.take)+'</strong><small>'+esc('ฉบับ '+j.version+' · '+label+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
+    const child=state.jobs.find(x=>x.source===j.id&&(x.status==='done'||(x.session===session?.id&&inQueue(x))));
+    const upscaleButton=child?.status==='done'?'<button data-op="compare" data-job="'+esc(child.id)+'">เทียบต้นฉบับ / 2×</button>':
+      '<button data-op="upscale" data-job="'+esc(j.id)+'" '+(!dual||child?'disabled':'')+'>'+esc(child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×')+'</button>';
+    return '<div class="take-row"><div><strong>'+esc(j.shot+' · เทค '+j.take+jobMode(j))+'</strong><small>'+esc('ฉบับ '+j.version+' · '+label+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
       '<small>'+esc(timeDetails(j))+(j.ended_at?' · รวม '+duration(j.ended_at-j.created):'')+'</small>'+
       (j.error?'<small>'+esc(j.error)+'</small>':'')+'</div><div><button data-op="snapshot" data-job="'+esc(j.id)+'">อินพุตของเทค</button> '+
       (j.status==='queued'?'<button data-op="cancel" data-job="'+esc(j.id)+'">นำออกจากคิว</button>':'')+
-      (j.status==='done'?'<button data-op="play" data-job="'+esc(j.id)+'">ดูคลิป</button> '+(chosen?'':'<button data-op="select" data-job="'+esc(j.id)+'">เลือกใช้</button>'):'')+'</div></div>';
+      (j.status==='done'?'<button data-op="play" data-job="'+esc(j.id)+'">ดูคลิป</button> '+(j.source?'<button data-op="compare" data-job="'+esc(j.id)+'">เทียบต้นฉบับ / 2×</button>':upscaleButton+(chosen?'':' <button data-op="select" data-job="'+esc(j.id)+'">เลือกใช้</button>')):'')+'</div></div>';
   }
   html += pending.length?'<ol class="queue-list" aria-label="ลำดับคิวเรนเดอร์">'+queueItems(state,true)+'</ol>':'<p>คิวว่าง</p>';
   const takes = state.jobs.filter(j=>(!shot||j.shot===shot.id)&&!pending.includes(j)).reverse();
@@ -217,7 +228,7 @@ async function refreshLive(){
 }
 async function showLive(shot=''){
   if(!event || past)return;
-  liveShot=shot;liveBoard=id;liveSignature='';liveState=null;$('dialogTake').hidden=true;
+  thenUpscale=false;liveShot=shot;liveBoard=id;liveSignature='';liveState=null;$('dialogTake').hidden=true;
   $('liveTitle').textContent=shot?'เทคของ '+shot:'Live Colab';
   $('liveBody').textContent='กำลังอ่านคิว…';$('takePlayer').replaceChildren();$('liveError').textContent='';
   liveDialog.showModal();
@@ -231,6 +242,28 @@ function playTake(job){
   const video=document.createElement('video');video.controls=true;video.src=url()+'/takes/'+job;
   $('takePlayer').replaceChildren(video);video.scrollIntoView({block:'nearest'});
 }
+$('liveBody').addEventListener('change',e=>{if(e.target.id==='thenUpscale')thenUpscale=e.target.checked;});
+function compareTake(job){
+  const holder=$('takePlayer'), video=document.createElement('video'), toggle=document.createElement('button');
+  let original=false;
+  video.controls=true;
+  video.src=url()+'/takes/'+job.id;
+  toggle.textContent='กำลังดู 2× · ดูต้นฉบับ';
+  toggle.onclick=()=>{
+    const time=video.currentTime,playing=!video.paused;
+    original=!original;
+    toggle.disabled=true;
+    video.onloadedmetadata=()=>{
+      video.currentTime=Math.min(time,video.duration);
+      if(playing)video.play().catch(()=>{});
+      toggle.disabled=false;
+    };
+    video.onerror=()=>{toggle.disabled=false;};
+    video.src=url()+'/takes/'+(original?job.source:job.id);
+    toggle.textContent=original?'กำลังดูต้นฉบับ · ดู 2×':'กำลังดู 2× · ดูต้นฉบับ';
+  };
+  holder.replaceChildren(toggle,video);video.scrollIntoView({block:'nearest'});
+}
 for(const el of [$('boardTake'),$('dialogTake')])el.onclick=async e=>{
   const button=e.target.closest('[data-open-clip]');if(!button)return;
   const board=id;
@@ -242,6 +275,7 @@ $('liveBody').addEventListener('click',async e=>{
   const b=e.target.closest('[data-op]');if(!b||liveBusy||id!==liveBoard)return;
   const op=b.dataset.op, job=b.dataset.job;
   if(op==='settings'){openDriveSettings();return;}
+  if(op==='compare'){compareTake(liveState.jobs.find(j=>j.id===job));return;}
   if(op==='play'){
     playTake(job);return;
   }
@@ -260,17 +294,18 @@ $('liveBody').addEventListener('click',async e=>{
   const body={op,id:job};
   if(op==='replace')Object.assign(body,{op:'connect',replace:true,session:liveState.session.id});
   const board=id;
-  const retryKey=submissionKey(id,liveState?.session?.id,liveShot,live);
-  if(op==='enqueue'){
+  const retryKey=submissionKey(id,liveState?.session?.id,op==='upscale'?'2x/'+job:liveShot,live);
+  if(op==='enqueue'||op==='upscale'){
     const request=sessionStorage.getItem(retryKey)||crypto.randomUUID().replaceAll('-','');
     sessionStorage.setItem(retryKey,request);
-    Object.assign(body,{session:liveState.session.id,shot:liveShot,version:live,request});
+    Object.assign(body,{session:liveState.session.id,shot:liveShot,version:live,request,
+      then_upscale:op==='enqueue'&&thenUpscale&&liveState.pulse?.upscale===true});
     b.textContent='กำลังเข้าคิว…';b.dataset.phase='queued';
   }
   liveBusy=true;++liveSequence;b.disabled=true;$('liveError').textContent='';
   try{
     const data=await api(url()+'/live',body);
-    if(op==='enqueue')sessionStorage.removeItem(retryKey);
+    if(op==='enqueue'||op==='upscale')sessionStorage.removeItem(retryKey);
     if(board===id){
       liveSignature='';updateConnection(data);applyTakeLabels(data);
       if(liveDialog.open&&liveBoard===board)livePanel(data);

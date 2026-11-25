@@ -13,6 +13,7 @@ from uuid import uuid4
 import dwb
 import graph
 import history
+import relay
 from live_recipe import RECIPE, checksum, make_graph, media_paths
 
 TOKEN = re.compile("[a-f0-9]{32}")
@@ -162,6 +163,12 @@ def binary_copy(source, target, digest):
         partial.unlink(missing_ok=True)
 
 
+def upscale_job(source, key, session, worker):
+    return dict(id=key,session=session["id"],relative=session.get("relative"),worker=worker,
+                shot=source["shot"],take=source["take"],version=source["version"],source=source["id"],
+                source_sha256=source["sha256"],recipe=relay.RECIPE,status="queued",created=time.time())
+
+
 def action(root, drive, body):
     state = load(root)
     op, session = body["op"], state["session"]
@@ -180,7 +187,7 @@ def action(root, drive, body):
             session = state["session"] = {"id":uuid4().hex, "worker":None}
             drive.create(session["id"])
             session["relative"] = drive.settings()["relative"]
-    elif op == "enqueue":
+    elif op in ("enqueue","upscale"):
         key = body["request"]
         if not TOKEN.fullmatch(key):
             raise ValueError("รหัสคำขอไม่ถูกต้อง")
@@ -191,13 +198,30 @@ def action(root, drive, body):
         pulse = worker_status(drive, session)
         if not pulse or pulse.get("phase") not in ("ready", "rendering"):
             raise ValueError("รอให้ Notebook พร้อมรับเทค")
+        if (op == "upscale" or body.get("then_upscale")) and not pulse.get("upscale"):
+            raise ValueError("เริ่มเซสชันใหม่และดาวน์โหลด Notebook รุ่นที่รองรับ 2×")
+        session["worker"] = pulse["worker"]
+        if op == "upscale":
+            source = next((j for j in state["jobs"] if j["id"] == body.get("id") and
+                           not j.get("source") and j["status"] == "done"), None)
+            if not source or not (root/"renders"/(source["id"]+".mp4")).is_file():
+                raise ValueError("ต้องมี MP4 ของเทคต้นฉบับบนเครื่องก่อนอัปสเกล")
+            existing = [j for j in state["jobs"] if j.get("source")==source["id"]]
+            if any((j["status"]=="done" and (root/"renders"/(j["id"]+".mp4")).is_file()) or
+                   (j["session"]==session["id"] and j["status"] in IN_FLIGHT|{"queued"}) for j in existing):
+                return public(state,drive)
+            if not source.get("sha256"):
+                source["sha256"] = checksum(root/"renders"/(source["id"]+".mp4"))
+            state["jobs"].append(upscale_job(source,key,session,pulse["worker"]))
+            save(root,state)
+            return public(state,drive)
         current = history.current(root)
         if current["number"] != body["version"] or current["review"]["status"] != "approved":
             raise FileExistsError("ตรวจและรับกระดานฉบับปัจจุบันก่อนรัน")
         shot = next((s for s in current["plan"]["shots"] if s["id"] == body["shot"]), None)
         if not shot:
             raise ValueError("ไม่พบช็อต")
-        takes = [j for j in state["jobs"] if j["shot"] == shot["id"]]
+        takes = [j for j in state["jobs"] if j["shot"] == shot["id"] and not j.get("source")]
         if any(j["session"] == session["id"] and j["version"] == current["number"] and
                j["status"] in IN_FLIGHT | {"queued"} for j in takes):
             return public(state, drive)
@@ -207,14 +231,15 @@ def action(root, drive, body):
         session["worker"] = pulse["worker"]
         state["jobs"].append(dict(id=key, session=session["id"], relative=session.get("relative"), worker=session["worker"],
             shot=shot["id"], take=len(takes)+1, version=current["number"], seed=seed,
-            recipe=RECIPE, raw=raw, status="queued", created=int(time.time())))
+            recipe=RECIPE, raw=raw, status="queued", created=int(time.time()),
+            then_upscale=body.get("then_upscale") is True))
     elif op in ("cancel", "select"):
         job = next((j for j in state["jobs"] if j["id"] == body["id"]), None)
         if not job:
             raise ValueError("ไม่พบเทค")
         if op == "cancel" and job["status"] == "queued":
             job.update(status="cancelled",ended_at=time.time())
-        elif op == "select" and job["status"] == "done":
+        elif op == "select" and job["status"] == "done" and not job.get("source"):
             state["selected"][job["shot"]] = job["id"]
         else:
             raise FileExistsError("สถานะเทคเปลี่ยนแล้ว")
@@ -281,9 +306,12 @@ def sync_job(root, drive, state, j, current, available):
                 binary_copy(video, root / "renders" / (j["id"]+".mp4"), result["sha256"])
                 j.pop("error", None)
                 j.update(status="done", sha256=result["sha256"])
+                if j.get("then_upscale") and j["session"] == current:
+                    child = upscale_job(j,uuid4().hex,state["session"],j["worker"])
+                    state["jobs"].insert(state["jobs"].index(j)+1,child)
         else:
             return
-        for key in ("started_at","render_finished_at","render_seconds"):
+        for key in ("started_at","render_finished_at","render_seconds","prepare_seconds","process_seconds"):
             value = result.get(key)
             if type(value) in (int,float) and 0 <= value < 1.e11:
                 j[key] = value
@@ -305,12 +333,19 @@ def sync_job(root, drive, state, j, current, available):
         j["published_at"] = (box/"request.json").stat().st_mtime
         save(root,state)
     elif j["session"] == current and available and not (box / "request.json").exists():
-        for path in media_paths(j["raw"]):
-            target = box / path
-            if not target.exists() or checksum(target) != target.stem:
-                binary_copy(root/path, target, target.stem)
-        dwb.save(box/"request.json", dwb.encoded({k:j[k] for k in
-            ("id","session","worker","shot","take","raw","seed","recipe","version")}))
+        payload = {k:j[k] for k in ("id","session","worker","shot","take","recipe","version")}
+        if j.get("source"):
+            target = box/"source.mp4"
+            if not target.exists() or checksum(target) != j["source_sha256"]:
+                binary_copy(root/"renders"/(j["source"]+".mp4"),target,j["source_sha256"])
+            payload.update(source=j["source"],source_sha256=j["source_sha256"])
+        else:
+            for path in media_paths(j["raw"]):
+                target = box / path
+                if not target.exists() or checksum(target) != target.stem:
+                    binary_copy(root/path, target, target.stem)
+            payload.update(raw=j["raw"],seed=j["seed"])
+        dwb.save(box/"request.json", dwb.encoded(payload))
         j["published_at"] = time.time()
         save(root,state)
 
@@ -321,13 +356,13 @@ def notebook(project, session_id, relative="DWBKit", check_session=False):
     def cell(code):
         return dict(cell_type="code", execution_count=None, metadata={}, outputs=[], source=code.splitlines(True))
     install = "from pathlib import Path\nimport sys\nbase = Path('/content/dwbkit')\nbase.mkdir(exist_ok=True)\n"
-    for name in ("live_recipe.py", "live_worker.py"):
+    for name in ("live_recipe.py", "relay.py", "live_worker.py"):
         install += f"(base / {name!r}).write_text({(HERE/name).read_text(encoding='utf-8-sig')!r}, encoding='utf-8')\n"
     install += "sys.path.insert(0, str(base))\nfrom live_worker import run_colab"
     slug = re.sub(r"[^a-z0-9-]+","-",project.lower()).strip("-") or "project"
     title = f"dwb-colabkit-{slug}-redcraft-l4-{session_id[:8]}"
     cells = [dict(cell_type="markdown",metadata={},source=[f"# {title}\n",
-        "เลือก Runtime → Change runtime type → L4 GPU แล้วกด Run all และอนุญาต Google Drive เมื่อขึ้น พร้อมรับเทค ให้กลับไปกดรันทีละช็อตบนกระดาน เปิดเซลล์สุดท้ายค้างไว้ ระบบคืน runtime เมื่อไม่มีงาน 20 นาที"]),
+        "เลือก L4 GPU กด Run all และอนุญาต Google Drive เมื่อขึ้น พร้อมรับเทค ให้กลับไปกดสร้างวิดีโอหรืออัปสเกล 2× บนกระดาน โมเดลดาวน์โหลดเมื่องานแรกของแต่ละชนิดมาถึง เปิดเซลล์สุดท้ายค้างไว้ ระบบคืน runtime เมื่อว่าง 20 นาที"]),
         cell("import subprocess\ngpu = subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).strip()\nassert gpu in ('L4','NVIDIA L4'), f'ต้องเลือก NVIDIA L4 (พบ {gpu})'\nfrom google.colab import drive\ndrive.mount('/content/drive')"),
         cell(install),cell(f"run_colab({session_id!r}, {relative_folder(relative)!r}, check_session={check_session!r})")]
     return dict(nbformat=4,nbformat_minor=4,metadata={"colab":{"name":title+".ipynb"},

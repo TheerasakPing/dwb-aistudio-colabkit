@@ -225,9 +225,9 @@ class Handler(BaseHTTPRequestHandler):
             if not (root / "shots.json").is_file():
                 raise FileNotFoundError()
             tail = parts[4:]
-            if tail == ["cut"]:
+            if tail in (["cut"], ["cut","2x"]):
                 with MUTATIONS, dwb.locked(root):
-                    result = review_cut.sequence(root, history.current(root)["plan"]["shots"])
+                    result = review_cut.sequence(root, history.current(root)["plan"]["shots"],len(tail)==2)
                 if post:
                     if not result["key"] or result["key"] != body.get("key"):
                         raise FileExistsError("รายการเทคเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")
@@ -276,7 +276,9 @@ class Handler(BaseHTTPRequestHandler):
                     job = next((j for j in live_queue.load(root)["jobs"] if j["id"]==tail[2]), None)
                     if job is None:
                         raise FileNotFoundError()
-                    result = dict(raw=job["raw"],seed=str(job["seed"]),recipe=job["recipe"],version=job["version"])
+                    result = (dict(source=job["source"],source_sha256=job["source_sha256"],scale=2,
+                                   recipe=job["recipe"],version=job["version"]) if job.get("source") else
+                              dict(raw=job["raw"],seed=str(job["seed"]),recipe=job["recipe"],version=job["version"]))
                 elif post and not tail:
                     result = change(root, history.current(root), body)
                 elif post and tail==["archive"]:

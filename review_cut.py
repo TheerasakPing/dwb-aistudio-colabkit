@@ -14,17 +14,21 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots):
+def sequence(root, shots, upscale=False):
     state = live_queue.load(root)
     rows = []
     for shot in shots:
         sid = shot["id"]
         selected = state["selected"].get(sid)
-        jobs = (j for j in state["jobs"] if j["shot"] == sid and j["status"] == "done"
+        jobs = (j for j in state["jobs"] if j["shot"] == sid and j["status"] == "done" and not j.get("source")
                 and (not selected or selected == j["id"]) and live_queue.TOKEN.fullmatch(j["id"])
                 and (root / "renders" / (j["id"] + ".mp4")).is_file())
         job = max(jobs, key=lambda j: j["take"], default=None)
-        rows.append(dict(shot=sid, title=shot["title"], id=job and job["id"],
+        native = job and job["id"]
+        if upscale and job:
+            job = next((j for j in reversed(state["jobs"]) if j.get("source")==native and j["status"]=="done"
+                        and live_queue.TOKEN.fullmatch(j["id"]) and (root/"renders"/(j["id"]+".mp4")).is_file()),None)
+        rows.append(dict(shot=sid, title=shot["title"], native=native,id=job and job["id"],
                          take=job and job["take"], selected=bool(selected)))
     key = None
     if rows and all(row["id"] for row in rows):

@@ -2,6 +2,7 @@
 (() => {
   const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut');
   const status = $('cutStatus');
+  const quality = $('cutQuality');
   let request = 0, spec = null;
   const install = $('installFFmpeg'), toolStatus = $('ffmpegStatus');
   let tools = {}, toolRequest = 0, poll = 0, building = false, mergeAfterInstall = false;
@@ -53,21 +54,27 @@
       const item = document.createElement('li');
       const name = document.createElement('strong'), take = document.createElement('span');
       name.textContent = row.shot + ' · ' + row.title;
-      take.textContent = row.id ? 'เทค ' + row.take + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') : 'รอเทค';
+      take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') : row.native?'รอ 2×':'รอเทค';
       item.append(name, take);
+      if(row.native){
+        const btn=document.createElement('button');
+        btn.textContent='ดูเทค / อัปสเกล';
+        btn.onclick=()=>{dialog.close();showLive(row.shot);};
+        item.append(btn);
+      }
       return item;
     }));
     actions();
     if (data.ready) {
       const src = url() + '/cuts/' + data.key;
       player.src = save.href = src;
-      save.download = id.split('/').pop() + '-review-' + data.key.slice(0, 8) + '.mp4';
+      save.download = id.split('/').pop() + '-review-' + quality.value + '-' + data.key.slice(0, 8) + '.mp4';
       player.hidden = save.hidden = false;
       status.textContent = 'พร้อมดูต่อเนื่อง · ' + data.rows.length + ' ช็อต';
     } else if (data.key) {
       status.textContent = 'พร้อมรวม ' + data.rows.length + ' ช็อต พร้อมเสียงของแต่ละเทค';
     } else {
-      status.textContent = data.rows.length ? 'ต้องมีเทคที่เสร็จแล้วครบทุกช็อตจึงจะรวมคลิปได้' : 'เพิ่มช็อตบนกระดานก่อนรวมคลิป';
+      status.textContent = data.rows.length ? (quality.value==='2x'?'รอไฟล์ 2× ของเทคที่เลือกให้ครบทุกช็อต':'ต้องมีเทคที่เสร็จแล้วครบทุกช็อตจึงจะรวมคลิปได้') : 'เพิ่มช็อตบนกระดานก่อนรวมคลิป';
     }
   }
   async function fetchCut(create) {
@@ -76,7 +83,7 @@
     actions();
     status.textContent = create ? 'กำลังรวมภาพและเสียงบนเครื่อง…' : 'กำลังตรวจเทค…';
     try {
-      const data = await api(base + '/cut', create ? {key:spec.key} : undefined);
+      const data = await api(base + (quality.value==='2x'?'/cut/2x':'/cut'), create ? {key:spec.key} : undefined);
       if (token === request && base === url()) show(data);
     } catch (err) {
       if (token === request) {
@@ -87,6 +94,7 @@
     }
   }
   $('openCut').onclick = () => {
+    quality.value='native';
     spec = null;
     tools = {};
     building = mergeAfterInstall = false;
@@ -98,6 +106,12 @@
     dialog.showModal();
     fetchCut(false);
     checkTools();
+  };
+  quality.onchange=()=>{
+    mergeAfterInstall=false;spec=null;
+    player.pause();player.removeAttribute('src');player.load();
+    build.hidden=player.hidden=save.hidden=true;
+    fetchCut(false);
   };
   install.onclick = () => {
     if (tools.state === 'unavailable') { checkTools(); return; }

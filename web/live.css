@@ -101,6 +101,10 @@
 #cutList li {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 #cutList span {white-space:nowrap}
 #saveCut {color:var(--cyan)}
+.upscale-option {display:flex;align-items:center;gap:8px;margin:10px 0}
+.upscale-option input {width:auto;margin:0;accent-color:var(--cyan)}
+#cutList li strong {flex:1}
+#cutList li button {padding:4px 8px;font-size:12px}
 .cut-tools {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;background:var(--navy);border:1px solid var(--line);border-radius:8px}
 .cut-tools strong,.cut-tools span {display:block}
 .cut-tools span {font-size:13px;color:var(--mist)}

@@ -1,6 +1,7 @@
 """Colab-side worker. Drive carries only addresses, shot data, pictures and receipts."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from live_recipe import RECIPE, WEIGHTS, checksum, make_graph, media_paths
+import relay
 
 COMFY = Path("/content/dwbkit/ComfyUI")
 API = "http://127.0.0.1:8188"
@@ -41,16 +43,21 @@ def checkout(path, url, commit):
         subprocess.run([sys.executable,"-m","pip","install","-q","-r",str(path/"requirements.txt")],check=True)
 
 
-def setup(report):
-    checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", "6b747c0428c343e1417219641db93a4fb7cb69ae")
+def install_comfy(recipe):
+    # Keep the tested H3 runtime while Relay uses a revision with native VSR nodes.
+    commit = ("b27006af3d753e4a94cd703d9a2432b68a7e6865" if recipe == relay.RECIPE
+              else "6b747c0428c343e1417219641db93a4fb7cb69ae")
+    checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", commit)
     checkout(COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
              "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b")
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise RuntimeError("ต้องมี ffmpeg และ ffprobe ใน runtime")
-    required = sum(size for name,_,_,size in WEIGHTS if not (COMFY/"models"/name).exists())
+def setup(report, recipe):
+    weights = relay.WEIGHTS if recipe == relay.RECIPE else WEIGHTS
+    required = sum(size for name,_,_,size in weights if not (COMFY/"models"/name).is_file())
     if shutil.disk_usage(COMFY).free < required + 2*1024**3:
-        raise RuntimeError("พื้นที่ runtime ไม่พอสำหรับน้ำหนักโมเดลและไฟล์เรนเดอร์")
-    for name,url,digest,size in WEIGHTS:
+        raise RuntimeError("พื้นที่ runtime ไม่พอสำหรับโมเดลและไฟล์ผลลัพธ์")
+    for name,url,digest,size in weights:
         dest = COMFY/"models"/name
         if dest.is_file() and dest.stat().st_size == size and checksum(dest) == digest:
             continue
@@ -82,16 +89,19 @@ def setup(report):
             except OSError:
                 time.sleep(2)
                 continue
-            example = {"references":[{"picture":1,"image":"assets/"+"1"*64+".png"}],
-                       "first_frame":"assets/"+"0"*64+".png","seconds":5,"aspect_ratio":"16:9","prompt":"test"}
-            needed = {v["class_type"] for v in make_graph(example,1,"f"*32).values()} | {"MiniMaxH3ImageToVideo"}
-            missing = needed.difference(types)
-            if missing:
-                raise RuntimeError("ขาด Comfy node " + ", ".join(sorted(missing)))
-            spec = types["ModelAttentionBackend"]["input"]["required"]["attention"]
-            options = spec[0] if isinstance(spec[0], list) else spec[1].get("options", [])
-            if "comfy kitchen attention" not in options:
-                raise RuntimeError("runtime นี้ยังเปิด attention backend ตาม RedCraft preset ไม่ได้")
+            if recipe == relay.RECIPE:
+                needed = {n["class_type"] for n in relay.workflow("test.mp4",0,31,30,24,"test").values()}
+            else:
+                example = {"references":[{"picture":1,"image":"assets/"+"1"*64+".png"}],
+                           "first_frame":"assets/"+"0"*64+".png","seconds":5,"aspect_ratio":"16:9","prompt":"test"}
+                needed = {v["class_type"] for v in make_graph(example,1,"f"*32).values()} | {"MiniMaxH3ImageToVideo"}
+            if needed.difference(types):
+                raise RuntimeError("ขาด Comfy node " + ", ".join(sorted(needed.difference(types))))
+            if recipe == RECIPE:
+                spec = types["ModelAttentionBackend"]["input"]["required"]["attention"]
+                options = spec[0] if isinstance(spec[0], list) else spec[1].get("options", [])
+                if "comfy kitchen attention" not in options:
+                    raise RuntimeError("runtime นี้ยังเปิด attention backend ตาม RedCraft preset ไม่ได้")
             return proc
         raise RuntimeError("ComfyUI ไม่พร้อมภายในห้านาที")
     except BaseException:
@@ -103,6 +113,10 @@ def render(job, box):
     workflow = make_graph(job["raw"],job["seed"],job["id"])
     for name in media_paths(job["raw"]):
         shutil.copyfile(box/name, COMFY/"input"/Path(name).name)
+    return run_graph(workflow,"kit_"+job["id"])
+
+
+def run_graph(workflow, prefix):
     prompt_id = request("/prompt",{"prompt":workflow})["prompt_id"]
     while True:
         record = request("/history/"+prompt_id).get(prompt_id)
@@ -115,7 +129,7 @@ def render(job, box):
         for clip in reversed(clips):
             dest = (COMFY/"output"/clip["subfolder"]/clip["filename"]).resolve()
             if (dest.is_relative_to((COMFY/"output").resolve()) and clip["type"] == "output"
-                    and dest.name.startswith("kit_"+job["id"]) and dest.suffix == ".mp4"):
+                    and dest.name.startswith(prefix) and dest.suffix == ".mp4"):
                 return dest
         raise RuntimeError("ComfyUI ไม่ส่ง MP4 กลับ")
 
@@ -124,16 +138,22 @@ def consume(box, session, worker, render_fn=render):
     if (box/"claim.json").exists() or (box/"result.json").exists():
         return False
     job = json.loads((box/"request.json").read_text(encoding="utf-8"))
-    if (job["id"],job["session"],job["worker"],job["recipe"]) != (box.name,session,worker,RECIPE):
+    if (not re.fullmatch(r"[a-f0-9]{32}",box.name) or job["recipe"] not in (RECIPE, relay.RECIPE)
+            or (job["id"],job["session"],job["worker"]) != (box.name,session,worker)):
         raise ValueError("คำขอไม่ตรงกับเซสชัน")
-    for name in media_paths(job["raw"]):
+    if job["recipe"] == relay.RECIPE:
+        inputs = [("source.mp4",job["source_sha256"])]
+    else:
+        inputs = [(name,Path(name).stem) for name in media_paths(job["raw"])]
+    for name,digest in inputs:
         path = box/name
-        if not path.is_file() or checksum(path) != path.stem:
+        if not path.is_file() or checksum(path) != digest:
             return False  # Drive may sync the marker before the PNG.
     started_at = time.time()
     write_json(box/"claim.json", {"id":box.name,"started_at":started_at})
     clock_start = time.monotonic()
     timing = {"started_at":started_at}
+    job["_timing"] = timing
     try:
         movie = render_fn(job, box)
         timing.update(render_finished_at=time.time(),render_seconds=round(time.monotonic()-clock_start,2))
@@ -179,7 +199,7 @@ def run_colab(session, relative="DWBKit", check_session=False):
     worker = uuid4().hex
     base = session_folder(Path("/content/drive/MyDrive"),session,relative,check_session)
     pulse = base/"workers"/(worker+".json")
-    status = dict(worker=worker, session=session, phase="setup", detail="ติดตั้ง ComfyUI")
+    status = dict(worker=worker, session=session, phase="setup", detail="เชื่อม Drive", upscale=True)
     stopped = threading.Event()
 
     def heartbeat():
@@ -192,28 +212,61 @@ def run_colab(session, relative="DWBKit", check_session=False):
 
     def report(detail):
         status.update(detail=detail)
+        try:
+            write_json(pulse,dict(status,time=time.time()))
+        except OSError:
+            pass  # The heartbeat retries a transient Drive write.
         print(detail,flush=True)
 
     proc = None
+    loaded = None
+
+    def process(job, box):
+        nonlocal loaded, proc
+        recipe = job["recipe"]
+        label = "RelayVSR 2×" if recipe == relay.RECIPE else "RedCraft H3"
+        status.update(job=job["id"],phase="rendering")
+        before = time.monotonic()
+        if loaded != recipe:
+            report("เตรียม " + label + " · " + job["shot"])
+            if proc is not None:
+                proc.terminate()
+                proc.wait(timeout=60)
+                proc = None
+            install_comfy(recipe)
+            proc = setup(lambda detail: report(label+" · "+job["shot"]+" · "+detail), recipe)
+            loaded = recipe
+        start = time.monotonic()
+        metrics = job["_timing"]
+        metrics["prepare_seconds"] = round(start-before,2)
+        try:
+            if recipe == relay.RECIPE:
+                return relay.upscale(job, box, COMFY, run_graph, report)
+            report("กำลังสร้างวิดีโอ H3 · "+job["shot"])
+            return render(job, box)
+        finally:
+            metrics["process_seconds"] = round(time.monotonic()-start,2)
     thread = threading.Thread(target=heartbeat,daemon=True)
     thread.start()
     try:
-        proc = setup(report)
         status.update(phase="ready")
         report("พร้อมรับเทค · กลับไปกดรันบนกระดาน")
         idle = time.monotonic()
         while time.monotonic()-idle < 1200:
-            if proc.poll() is not None:
+            if proc is not None and proc.poll() is not None:
                 raise RuntimeError("ComfyUI หยุดทำงาน")
             for marker in sorted((base/"to"/worker).glob("*/request.json")):
                 box = marker.parent
                 if (box/"result.json").exists() or (box/"claim.json").exists():
                     continue
                 status.update(phase="rendering",detail="กำลังรับหรือเรนเดอร์เทค")
-                if consume(box,session,worker):
+                if consume(box,session,worker,process):
                     idle = time.monotonic()
                     print("ส่งเทคกลับกระดานแล้ว",flush=True)
-                status.update(phase="ready",detail="พร้อมรับเทค")
+                    status.update(phase="ready",job=None)
+                    report("พร้อมรับเทค")
+                else:
+                    status.update(phase="ready",detail="กำลังซิงก์อินพุต",job=None)
             time.sleep(3)
         status.update(phase="stopped",detail="คืน GPU หลังว่าง 20 นาที")
     except BaseException as exc:
