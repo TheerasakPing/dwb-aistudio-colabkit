@@ -1,0 +1,203 @@
+{
+  "number": 1,
+  "time": "2026-11-25T03:40:05+00:00",
+  "author": "agent",
+  "action": "วางทีเซอร์ 30 วินาที พร้อมภาพอ้างอิง",
+  "plan": {
+    "version": 1,
+    "title": "เว้นท่อนสองไว้ให้ฉัน",
+    "target": {
+      "model": "MiniMax H3",
+      "gpu": "Google Colab NVIDIA L4",
+      "audio": "native",
+      "fps": 24,
+      "megapixels": 0.9
+    },
+    "shots": [
+      {
+        "id": "S01",
+        "aspect": "16:9",
+        "seconds": 4,
+        "title": "กระเป๋าข้างประตู",
+        "action": "กระเป๋าเดินทางตั้งชิดประตู ขอบแสงจากจอไล่ผ่านร่องบนฝา เสียงล้อลูกสุดท้ายหยุดหมุน",
+        "camera": "อินเสิร์ตระดับพื้น ล็อกเฟรมที่กระเป๋า เก็บไมค์บนโต๊ะไว้ริมภาพ",
+        "sound": "ห้องเงียบ เสียงล้อแกรก ซากุระนอกภาพถามเบา ๆ “จะไปกี่วัน?”",
+        "role": "first_frame",
+        "image": "assets/6130113e4b49450d0b3fe8a27916b35cb7c768e74bdc3ae0638c5635d6f440d5.png",
+        "references": [
+          {
+            "role": "location",
+            "label": "ห้องคาราโอเกะ",
+            "image": "assets/864479fc58698d1246c2e397b7f723f03541f95e6f5bf67da79f00e6ef639f14.png"
+          },
+          {
+            "role": "prop",
+            "label": "กระเป๋าเดินทาง",
+            "image": "assets/6627b01383b4fd10ab2dbb262df798465c9e45146a2f898fc8b61bc1914dd4b6.png"
+          }
+        ]
+      },
+      {
+        "id": "S02",
+        "aspect": "16:9",
+        "seconds": 6,
+        "title": "คำตอบที่ไม่ได้ซ้อม",
+        "action": "ยูนะนั่งซ้าย ซากุระขวา ยูนะเม้มปากก่อนตอบลงไมค์ พูดจบค่อยลดไมค์ สายตายังค้างที่เพื่อน",
+        "camera": "ภาพคู่ครึ่งตัวจากหน้าโซฟา กล้องนิ่ง เห็นสายตาทั้งคู่",
+        "sound": "ยูนะ “เขาให้ตั๋วขาเดียวมา” เสียงท้ายคำก้องผ่านลำโพงแล้วเงียบ",
+        "role": "first_frame",
+        "image": "assets/9dfdfbb034851caf64e798f16c6e52babcc8f70d017461d50c8b503f3a646a98.png",
+        "references": [
+          {
+            "role": "character_reference",
+            "label": "ยูนะ · ต้นแบบใบหน้า",
+            "image": "assets/44cc495fb4ba52c2f5c4127e6298e1c1668248ea14380e435b206ae4ada0234c.png"
+          },
+          {
+            "role": "wardrobe",
+            "label": "ยูนะ · ชุดขาวในทีเซอร์",
+            "image": "assets/3b8a31e43642f62b25d20f190687a73eb224abaf42051befd9b4d53f6dc89fde.png"
+          },
+          {
+            "role": "character_reference",
+            "label": "ซากุระ",
+            "image": "assets/4ec7150d42f1868bb051d254980beb435c991dad46f5f4f9bdad06c1b31c7a01.png"
+          },
+          {
+            "role": "location",
+            "label": "ห้องคาราโอเกะ",
+            "image": "assets/864479fc58698d1246c2e397b7f723f03541f95e6f5bf67da79f00e6ef639f14.png"
+          },
+          {
+            "role": "prop",
+            "label": "ไมค์เงิน",
+            "image": "assets/f7b9134e8b5eb97532f6dac6b1443d155afd45f219549d5cd6fc34e54b0beb43.png"
+          }
+        ]
+      },
+      {
+        "id": "S03",
+        "aspect": "16:9",
+        "seconds": 4,
+        "title": "ขอไว้หนึ่งท่อน",
+        "action": "ซากุระกลั้นน้ำตา มองยูนะทางซ้ายจอ แกล้งยิ้มตอนให้คำสัญญา",
+        "camera": "รับหน้าซากุระจากแกนเดิม เก็บพื้นที่สายตาด้านซ้าย กล้องนิ่ง",
+        "sound": "ซากุระ “งั้นท่อนสอง ฉันจะเว้นไว้” เว้นเงียบหนึ่งจังหวะ",
+        "role": "first_frame",
+        "image": "assets/fb35ea2de978c81d5eb6b64cc98323eefc6faee339967c87eeb2ed16b95e07b1.png",
+        "references": [
+          {
+            "role": "character_reference",
+            "label": "ซากุระ",
+            "image": "assets/4ec7150d42f1868bb051d254980beb435c991dad46f5f4f9bdad06c1b31c7a01.png"
+          },
+          {
+            "role": "location",
+            "label": "ห้องคาราโอเกะ",
+            "image": "assets/864479fc58698d1246c2e397b7f723f03541f95e6f5bf67da79f00e6ef639f14.png"
+          }
+        ]
+      },
+      {
+        "id": "S04",
+        "aspect": "16:9",
+        "seconds": 6,
+        "title": "ก่อนประตูรถไฟปิด",
+        "action": "รุ่งเช้า ยูนะซ้าย ซากุระขวา ยืนเผชิญหน้ากัน ยูนะเคาะสองจังหวะลงบนฝ่ามือตัวเองเบา ๆ ซากุระพยักหน้า",
+        "camera": "ภาพคู่ระดับสายตาบนชานชาลา เก็บรถไฟสีขาวด้านหลัง ตัดจากสายตาค้างของซากุระ",
+        "sound": "สัญญาณประตูรถไฟดังสองครั้ง ยูนะ “ยังจำจังหวะเข้าได้ไหม?”",
+        "role": "first_frame",
+        "image": "assets/611589b0dac3fed1b28ec76710d99d01be85bc8821e9daed4b8ff464dc593814.png",
+        "references": [
+          {
+            "role": "character_reference",
+            "label": "ยูนะ · ต้นแบบใบหน้า",
+            "image": "assets/44cc495fb4ba52c2f5c4127e6298e1c1668248ea14380e435b206ae4ada0234c.png"
+          },
+          {
+            "role": "wardrobe",
+            "label": "ยูนะ · ชุดขาวในทีเซอร์",
+            "image": "assets/3b8a31e43642f62b25d20f190687a73eb224abaf42051befd9b4d53f6dc89fde.png"
+          },
+          {
+            "role": "character_reference",
+            "label": "ซากุระ",
+            "image": "assets/4ec7150d42f1868bb051d254980beb435c991dad46f5f4f9bdad06c1b31c7a01.png"
+          },
+          {
+            "role": "location",
+            "label": "ชานชาลารุ่งเช้า",
+            "image": "assets/7baa3cc0f620b43ea05f34acd789d92e3013152f485146bf410d41f8a974e5f4.png"
+          }
+        ]
+      },
+      {
+        "id": "S05",
+        "aspect": "16:9",
+        "seconds": 5,
+        "title": "ที่นั่งว่าง",
+        "action": "หลายสัปดาห์ต่อมา ซากุระกลับมาที่โซฟาตัวเดิมเพียงลำพัง ยกไมค์ มองไปยังที่นั่งซ้ายที่ว่าง แล้วเว้นท่อนร้องจริง ๆ",
+        "camera": "เดี่ยวซากุระฝั่งขวา ให้ความว่างซ้ายจอกินพื้นที่ ค้างกล้องผ่านความเงียบ",
+        "sound": "ซากุระฮัมโน้ตสั้น ๆ แล้วหยุด เสียงเคาะประตูสองครั้งรับจังหวะเดิม",
+        "role": "first_frame",
+        "image": "assets/04629e5813f41190a8abc4d10730958c1d82be3d13a62396e50336d11969f3eb.png",
+        "references": [
+          {
+            "role": "character_reference",
+            "label": "ซากุระ",
+            "image": "assets/4ec7150d42f1868bb051d254980beb435c991dad46f5f4f9bdad06c1b31c7a01.png"
+          },
+          {
+            "role": "location",
+            "label": "ห้องคาราโอเกะ",
+            "image": "assets/864479fc58698d1246c2e397b7f723f03541f95e6f5bf67da79f00e6ef639f14.png"
+          },
+          {
+            "role": "prop",
+            "label": "ไมค์เงิน",
+            "image": "assets/f7b9134e8b5eb97532f6dac6b1443d155afd45f219549d5cd6fc34e54b0beb43.png"
+          }
+        ]
+      },
+      {
+        "id": "S06",
+        "aspect": "16:9",
+        "seconds": 5,
+        "title": "คนที่เข้าท่อนสอง",
+        "action": "ยูนะยืนตรงประตู มือจับกระเป๋า เงยหน้ามองซากุระ ยิ้มเมื่อจำจังหวะได้ ตัดดำทันทีที่เธอสูดลมจะร้อง",
+        "camera": "ภาพครึ่งตัวเปิดพื้นที่ให้เห็นธรณีประตูกับกระเป๋า กล้องนิ่งจนตัดดำ",
+        "sound": "ยูนะ “ทันไหม ท่อนของฉัน?” เว้นครึ่งจังหวะ ได้ยินเพื่อนหัวเราะเบา ๆ จากในห้อง",
+        "role": "first_frame",
+        "image": "assets/e0b993b154514b566182c47cb32a7280aab7f3c167e5cba31e529d3c18e458fc.png",
+        "references": [
+          {
+            "role": "character_reference",
+            "label": "ยูนะ · ต้นแบบใบหน้า",
+            "image": "assets/44cc495fb4ba52c2f5c4127e6298e1c1668248ea14380e435b206ae4ada0234c.png"
+          },
+          {
+            "role": "wardrobe",
+            "label": "ยูนะ · ชุดขาวในทีเซอร์",
+            "image": "assets/3b8a31e43642f62b25d20f190687a73eb224abaf42051befd9b4d53f6dc89fde.png"
+          },
+          {
+            "role": "location",
+            "label": "ห้องคาราโอเกะ",
+            "image": "assets/864479fc58698d1246c2e397b7f723f03541f95e6f5bf67da79f00e6ef639f14.png"
+          },
+          {
+            "role": "prop",
+            "label": "กระเป๋าเดินทาง",
+            "image": "assets/6627b01383b4fd10ab2dbb262df798465c9e45146a2f898fc8b61bc1914dd4b6.png"
+          }
+        ]
+      }
+    ]
+  },
+  "script": "คืนสุดท้ายก่อนยูนะขึ้นรถไฟ เธอเอากระเป๋ามาห้องคาราโอเกะที่เคยแบ่งกันร้องคนละท่อน ซากุระเพิ่งรู้ว่าตั๋วของเพื่อนไม่มีเที่ยวกลับ จึงสัญญาว่าจะเว้นท่อนสองไว้ให้\n\nยามเช้าบนชานชาลา เสียงสัญญาณสองครั้งกลายเป็นจังหวะนับเข้าที่ทั้งคู่จำได้ หลายสัปดาห์ต่อมา ซากุระร้องคนเดียวแล้วหยุดตรงท่อนเดิม คราวนี้เสียงนับเข้าดังมาจากประตู",
+  "review": {
+    "revision": "090fb8da81c03808",
+    "status": "pending",
+    "note": ""
+  }
+}

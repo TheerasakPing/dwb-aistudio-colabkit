@@ -1,0 +1,111 @@
+"""Assemble finished local takes in board order for review."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import threading
+
+import live_queue
+import ffmpeg_setup
+
+
+EXPORT_LOCK = threading.Lock()
+
+
+def sequence(root, shots):
+    state = live_queue.load(root)
+    rows = []
+    for shot in shots:
+        sid = shot["id"]
+        selected = state["selected"].get(sid)
+        jobs = (j for j in state["jobs"] if j["shot"] == sid and j["status"] == "done"
+                and (not selected or selected == j["id"]) and live_queue.TOKEN.fullmatch(j["id"])
+                and (root / "renders" / (j["id"] + ".mp4")).is_file())
+        job = max(jobs, key=lambda j: j["take"], default=None)
+        rows.append(dict(shot=sid, title=shot["title"], id=job and job["id"],
+                         take=job and job["take"], selected=bool(selected)))
+    key = None
+    if rows and all(row["id"] for row in rows):
+        ids = [row["id"] for row in rows]
+        key = hashlib.sha256(("review-v1:" + ",".join(ids)).encode()).hexdigest()
+    return dict(rows=rows, key=key, ready=bool(key and movie_path(root, key).is_file()))
+
+
+def movie_path(root, key):
+    return root / "renders" / "cuts" / ("review-" + key + ".mp4")
+
+
+def run(command, folder):
+    result = subprocess.run(command, cwd=folder, capture_output=True, encoding="utf-8",
+                            errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if result.returncode:
+        raise ValueError("รวมคลิปไม่ได้ · " + result.stderr.strip()[-750:])
+    return result.stdout
+
+
+def streams(probe, path):
+    output = run([probe, "-v", "error", "-show_streams", "-show_data_hash", "sha256",
+                  "-of", "json", str(path)], path.parent)
+    tracks = json.loads(output)["streams"]
+    video = next((s for s in tracks if s["codec_type"] == "video"), None)
+    if video is None:
+        raise ValueError("เทคนี้ไม่มีภาพวิดีโอ")
+    return video, next((s for s in tracks if s["codec_type"] == "audio"), {})
+
+
+def signature(tracks):
+    video, audio = tracks
+    return ([video.get(k) for k in ("codec_name", "extradata_hash", "width", "height", "pix_fmt",
+                                    "sample_aspect_ratio", "r_frame_rate", "time_base", "color_space")],
+            [audio.get(k) for k in ("codec_name", "extradata_hash", "sample_rate", "channels",
+                                    "channel_layout", "time_base")])
+
+
+def export(root, spec):
+    renders = root / "renders"
+    target = movie_path(root, spec["key"])
+    with EXPORT_LOCK:
+        if target.is_file():
+            return
+        tools, _ = ffmpeg_setup.find()
+        if not tools:
+            raise ValueError("กดติดตั้ง FFmpeg ในหน้ารวมคลิปก่อนสร้าง MP4")
+        ffmpeg, probe = tools
+        inputs = [renders / (row["id"] + ".mp4") for row in spec["rows"]]
+        tracks = [streams(probe, path) for path in inputs]
+        target.parent.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+            work = Path(temp)
+            ff = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error"]
+            video, audio = tracks[0]
+            compatible = (video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
+                          and all(signature(pair) == signature(tracks[0]) for pair in tracks))
+            # Generated IDs and temporary filenames contain only ASCII hex or digits.
+            names = [os.path.relpath(p, work).replace(os.sep, "/") for p in inputs]
+            if not compatible:
+                width, height = ((video[k] + 1) // 2 * 2 for k in ("width", "height"))
+                vf = (f"scale={width}:{height}:force_original_aspect_ratio=decrease:"
+                      f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24")
+                names = []
+                for index, (path, (v, a)) in enumerate(zip(inputs, tracks)):
+                    name = f"{index}.mp4"
+                    length = max(float(v["duration"]), float(a.get("duration", 0)))
+                    cmd = ff + ["-i", str(path)]
+                    if not a:
+                        cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+                    run(cmd + ["-map", "0:v:0", "-map", "0:a:0" if a else "1:a:0",
+                               "-vf", vf + ",tpad=stop_mode=clone:stop_duration=" + str(length),
+                               "-af", "apad", "-t", str(length), "-c:v", "libx264", "-preset", "veryfast",
+                               "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000",
+                               "-ac", "2", "-b:a", "192k", name], work)
+                    names.append(name)
+            (work / "clips.txt").write_text("".join(f"file '{name}'\n" for name in names), encoding="ascii")
+            run(ff + ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-map", "0:v:0",
+                      "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", "review.mp4"], work)
+            result = work / "review.mp4"
+            out_video, out_audio = streams(probe, result)
+            if not out_audio or float(out_video["duration"]) <= 0:
+                raise ValueError("ตรวจภาพและเสียงของคลิปรวมไม่ผ่าน")
+            os.replace(result, target)

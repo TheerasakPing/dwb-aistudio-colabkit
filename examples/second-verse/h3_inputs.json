@@ -1,0 +1,44 @@
+{
+  "S01": {
+    "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description:\n[Shot 1] Begin from <Picture 1>. Keep the low, locked insert from the opening frame. The upright suitcase is in focus beside the closed karaoke room door; the microphone on the table stays soft in the left foreground.\nThe suitcase settles onto its wheels. A narrow band of blue light slides across its ridged shell. As the last wheel clicks to a stop, Sakura, a young woman seated off screen in the room (S1), asks softly in a clear mid-range voice with a natural Thai accent: <d>[Thai] จะไปกี่วัน?</d> The camera stays on the suitcase through the pause that follows. Both women remain out of frame.\n\noverall_soundscape:\nA small wheel rattles once against the floor. Sakura's question comes from the sofa, a little farther from the camera than the suitcase. Quiet room tone returns.\n\nnon_diegetic_music:\nN/A",
+    "first_frame": "assets/6130113e4b49450d0b3fe8a27916b35cb7c768e74bdc3ae0638c5635d6f440d5.png",
+    "references": [],
+    "seconds": 4,
+    "aspect_ratio": "16:9"
+  },
+  "S02": {
+    "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description:\n[Shot 1] Begin from <Picture 1>. Hold the opening eye-level medium two-shot across the karaoke sofa in one locked take. Yuna sits on screen left with her microphone at her lips. Sakura sits on screen right with her microphone resting in her lap.\nYuna briefly presses her lips together. Yuna, the young woman on the left (S1), says quietly into the microphone in a low, slightly breathy voice, slowly and with a natural Thai accent: <d>[Thai] เขาให้ตั๋วขาเดียวมา</d> Sakura watches Yuna with her lips closed throughout, her microphone still in her lap. On the final word Yuna lowers her microphone slightly and looks over at Sakura. Hold on the two women in silence.\n\noverall_soundscape:\nQuiet karaoke room tone. Yuna's voice comes through the room speaker with a short, soft echo that fades into the room tone. The tagged line is the only intelligible speech.\n\nnon_diegetic_music:\nN/A",
+    "first_frame": "assets/9dfdfbb034851caf64e798f16c6e52babcc8f70d017461d50c8b503f3a646a98.png",
+    "references": [],
+    "seconds": 6,
+    "aspect_ratio": "16:9"
+  },
+  "S03": {
+    "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description:\n[Shot 1] Begin from <Picture 1>. Hold the locked close-up of Sakura on the right of the frame, with room on the left for her eyeline. The microphone stays on the table behind her.\nSakura looks toward Yuna just off screen left. Her eyes glisten. Sakura, the young woman in the cream sweater (S1), says with a small, deliberate smile, her clear mid-range voice steady at first and softer on the last word: <d>[Thai] งั้นท่อนสอง ฉันจะเว้นไว้</d> Her smile holds for a beat as she keeps looking at Yuna.\n\noverall_soundscape:\nSakura's unamplified voice is close and clear against the low hum of the karaoke room. Let the pause after her promise be audible.\n\nnon_diegetic_music:\nN/A",
+    "first_frame": "assets/fb35ea2de978c81d5eb6b64cc98323eefc6faee339967c87eeb2ed16b95e07b1.png",
+    "references": [],
+    "seconds": 4,
+    "aspect_ratio": "16:9"
+  },
+  "S04": {
+    "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description:\n[Shot 1] Begin from <Picture 1>. Hold an eye-level two-shot on the station platform at dawn. Yuna is on screen left, Sakura on screen right, the white train behind them. Keep both faces in the opening composition.\nTwo warning chimes sound from the train. Yuna answers the rhythm with two light fingertip taps against her own palm just below the frame. Looking at Sakura, Yuna, the young woman on the left (S1), asks in a low, slightly breathy voice with a natural Thai accent: <d>[Thai] ยังจำจังหวะเข้าได้ไหม?</d> Sakura keeps her lips closed and gives one small nod. Hold on their shared look.\n\noverall_soundscape:\nTwo distinct train-door chimes carry across the platform, followed by two much softer palm taps. The train idles under Yuna's question; the last word is clear.\n\nnon_diegetic_music:\nN/A",
+    "first_frame": "assets/611589b0dac3fed1b28ec76710d99d01be85bc8821e9daed4b8ff464dc593814.png",
+    "references": [],
+    "seconds": 6,
+    "aspect_ratio": "16:9"
+  },
+  "S05": {
+    "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description:\n[Shot 1] Begin from <Picture 1>. Hold the locked single from the opening frame. Sakura occupies the right side of the karaoke sofa, with the empty seat beside her visible on screen left.\nSakura brings the microphone the last inch to her mouth and hums one short, wordless note with closed lips. She looks at the empty seat to her left. Where the next phrase would start, she takes the microphone away and waits. Two knocks at the door break the silence. Her eyes lift toward the sound.\n\noverall_soundscape:\nOne softly amplified hum, then quiet room tone. Two dry knocks on the door repeat the count-in rhythm, with a small gap between them. No lyrics or dialogue.\n\nnon_diegetic_music:\nN/A",
+    "first_frame": "assets/04629e5813f41190a8abc4d10730958c1d82be3d13a62396e50336d11969f3eb.png",
+    "references": [],
+    "seconds": 5,
+    "aspect_ratio": "16:9"
+  },
+  "S06": {
+    "prompt": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description:\n[Shot 1] Begin from <Picture 1>. Hold the opening medium shot of Yuna in the doorway, one hand on the extended suitcase handle. Keep the door edge and suitcase in frame.\nYuna looks up toward Sakura inside the room. Her smile widens in recognition. Yuna, the young woman at the door (S1), asks in a low, slightly breathy voice with a natural Thai accent: <d>[Thai] ทันไหม ท่อนของฉัน?</d> After a short pause Sakura gives a soft, wordless laugh from off screen. Yuna hears it and draws a small expectant breath. Cut to black on the intake of breath, before the first note.\n\noverall_soundscape:\nYuna's voice is close at the doorway. Sakura's brief laugh comes from farther inside the room. End on Yuna's small intake of breath.\n\nnon_diegetic_music:\nN/A",
+    "first_frame": "assets/e0b993b154514b566182c47cb32a7280aab7f3c167e5cba31e529d3c18e458fc.png",
+    "references": [],
+    "seconds": 5,
+    "aspect_ratio": "16:9"
+  }
+}

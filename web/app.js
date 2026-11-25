@@ -1,0 +1,334 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels = {pending:'รอตรวจ',approved:'รับแผนแล้ว',changes:'ขอแก้ไข'};
+const roles = {character_reference:'ชีตตัวละคร',first_frame:'เฟรมเริ่มต้น'};
+const refRoles={...roles,location:'สถานที่',wardrobe:'ชุดที่ใช้ในฉาก',prop:'พร็อพ'};
+let id='', event=null, live=0, past=false, zoom=1, dragging=false, saving=false, submit=null;
+const url = () => '/api/boards/'+id.split('/').map(encodeURIComponent).join('/');
+async function api(path, body) {
+  const r = await fetch(path, body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await r.json(); if(!r.ok) throw Error(data.error || 'เปิดข้อมูลไม่ได้'); return data;
+}
+function message(s=''){ $('message').textContent=s; $('message').hidden=!s; }
+function error(e){if($('editor').open) $('error').textContent=e.message; else if(document.body.classList.contains('at-home')) $('catalogMessage').textContent=e.message; else message(e.message);}
+async function select(key){
+  if(decodeURIComponent(location.hash.slice(1))!==key){location.hash=key;return;}
+  document.body.classList.remove('at-home');
+  $('dashboard').hidden=true;
+  const entering=id!==key;
+  if(entering){
+    focusedNode=''; refTabs.clear();
+  }
+  id=key; past=false; const target=url(); const data=await api(target); if(target!==url())return;
+  if(decodeURIComponent(location.hash.slice(1))!==key)return;
+  live=data.number; event=data; document.title=data.plan.title+' · DWB Colab Kit'; message(); render();
+  if(entering){openBoardView();window.dispatchEvent(new Event('boardopened'));}
+}
+async function openHash(){
+  const key=decodeURIComponent(location.hash.slice(1));
+  if(/^(examples|projects)\/.+/.test(key)){
+    try {
+      if(id!==key||!event)await select(key);
+    } catch(err) {
+      if(decodeURIComponent(location.hash.slice(1))!==key)return;
+      history.replaceState(null,'',location.pathname);
+      await openHash();
+      error(err);
+    }
+    return;
+  }
+  id=''; event=null; live=0; past=false;
+  document.body.classList.add('at-home');$('dashboard').hidden=false;
+  document.title='คลังโปรเจกต์ · DWB Colab Kit';
+  await loadCatalog();
+}
+window.addEventListener('hashchange',()=>openHash().catch(error));
+function coords(key,i){return event.plan.layout?.[key] || (key==='@script'?[26,28]:[350+(i%3)*372,28+Math.floor(i/3)*625]);}
+function card(key,i,content,heading,cls=''){
+  const [x,y]=coords(key,i);
+  return '<article class="card '+cls+'" data-key="'+esc(key)+'" style="left:'+x+'px;top:'+y+'px"><div class="handle"><span>'+esc(heading)+'</span><span aria-hidden="true">⠿</span></div>'+content+'</article>';
+}
+const view = {x:0,y:0};
+const pane = $('canvas');
+function paintView(){
+  $('world').style.transform='translate('+view.x+'px,'+view.y+'px) scale('+zoom+')';
+  const spacing=18*zoom*Math.pow(2,Math.ceil(Math.log2(0.75/zoom)));
+  pane.style.backgroundSize=spacing+'px '+spacing+'px';
+  pane.style.backgroundPosition=view.x+'px '+view.y+'px';
+  $('scale').textContent=Math.round(zoom*100)+'%';
+}
+function frame(){
+  let w=1,h=1;
+  for(const c of $('world').querySelectorAll('.card')){w=Math.max(w,c.offsetLeft+c.offsetWidth+40);h=Math.max(h,c.offsetTop+c.offsetHeight+56);}
+  $('world').style.width=w+'px'; $('world').style.height=h+'px';
+  paintView();drawCables();
+}
+function fitCards(cards,maxZoom=1){
+  if(!cards.length)return;
+  const left=Math.min(...cards.map(c=>c.offsetLeft)),top=Math.min(...cards.map(c=>c.offsetTop));
+  const right=Math.max(...cards.map(c=>c.offsetLeft+c.offsetWidth)),bottom=Math.max(...cards.map(c=>c.offsetTop+c.offsetHeight));
+  const margin=pane.clientWidth<620?14:32;
+  zoom=Math.max(.025,Math.min(maxZoom,(pane.clientWidth-2*margin)/(right-left),(pane.clientHeight-2*margin)/(bottom-top)));
+  view.x=(pane.clientWidth-(right+left)*zoom)/2;
+  view.y=(pane.clientHeight-(bottom+top)*zoom)/2;
+  paintView();
+}
+function openBoardView(){
+  const cards=Array.from($('world').querySelectorAll('.card'));
+  const shot=cards.find(c=>c.classList.contains('shot-node'));
+  if(!shot){fitCards(cards);return;}
+  if(event.plan.layout_direction==='horizontal'){
+    if(pane.clientWidth<620){fitCards([shot]);return;}
+    const count=Math.max(1,Math.floor((pane.clientWidth+50)/465));
+    const start=cards.filter(c=>c.classList.contains('shot-node')).slice(0,count);
+    const frames=new Set(start.map(c=>event.raw[c.dataset.key].first_frame).filter(Boolean));
+    fitCards([...start,...cards.filter(c=>c.classList.contains('ff-card') && frames.has(event.graph.nodes[c.dataset.key]?.image))]);
+    return;
+  }
+  const opening=cards.filter(c=>c===shot || (c.classList.contains('media-card') &&
+    Math.abs(c.offsetTop-shot.offsetTop)<shot.offsetHeight/2 && Math.abs(c.offsetLeft-shot.offsetLeft)<1100));
+  fitCards(pane.clientWidth<620?[shot]:opening);
+}
+function zoomAt(value,x=pane.clientWidth/2,y=pane.clientHeight/2){
+  const next=Math.min(2.5,Math.max(.025,value)),factor=next/zoom;
+  view.x=x-(x-view.x)*factor;
+  view.y=y-(y-view.y)*factor;
+  zoom=next;paintView();
+}
+function render(){
+  const {plan,script,review,number}=event;
+  $('title').textContent=plan.title; $('status').textContent=labels[review.status]; $('status').dataset.state=review.status;
+  const total=plan.shots.reduce((t,s)=>t+s.seconds,0);
+  $('meta').textContent=plan.shots.length+' ช็อต · '+total+' วินาที · ฉบับ '+number;
+  let at=0;
+  $('sequence').hidden=!plan.shots.length; $('connections').hidden=!plan.shots.length;
+  $('shotCount').textContent=plan.shots.length;
+  $('sequence').innerHTML=plan.shots.map(s=>{
+    const start=at;at+=s.seconds;
+    const pic=shotPicture(event.raw[s.id]);
+    return '<button data-jump="'+esc(s.id)+'">'+(pic?'<img src="'+esc(thumbUrl(pic))+'" alt="">':'<i></i>')+
+      '<span><small>'+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
+  }).join(''); $('past').hidden=!past;
+  $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
+  for(const b of ['add','script','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  $('history').disabled=false; $('agent').disabled=false;
+  $('world').innerHTML=graphMarkup();frame();markSequence();
+}
+function jump(key){
+  const c=Array.from($('world').children).find(c=>c.dataset.key===key);
+  if(c){
+    focusedNode=key;paintLinks(key);markSequence();
+    fitCards([c],Math.max(1,zoom));
+  }
+}
+$('sequence').onclick=e=>{const key=e.target.closest('[data-jump]')?.dataset.jump;if(key)jump(key);};
+$('connections').onclick=()=>{
+  const shots=event.plan.shots;
+  const refs=new Map();
+  for(const s of shots)for(const r of [...(s.references||[]),...(s.context||[])]){
+    const k=JSON.stringify([r.role,r.image]);if(!refs.has(k))refs.set(k,{...r,shots:new Set()});
+    refs.get(k).shots.add(s.id);
+  }
+  const openShot=s=>'<button data-jump="'+esc(s.id)+'" type="button">'+esc(s.id)+'</button>';
+  const header='<tr><th>ภาพที่ใช้</th>'+shots.map(s=>'<th>'+openShot(s)+'</th>').join('')+'</tr>';
+  const first=s=>s.role==='first_frame'?s.image:(s.references||[]).find(r=>r.role==='first_frame')?.image;
+  const openings='<tr><th>First Frame</th>'+shots.map(s=>'<td>'+(first(s)?'<button data-jump="'+esc(s.id)+'" type="button"><img src="'+url()+'/'+esc(first(s))+'" alt="First Frame '+esc(s.id)+'"></button>':'—')+'</td>').join('')+'</tr>';
+  const rows=[...refs.values()].filter(r=>r.role!=='first_frame').map(r=>'<tr><th><button type="button" data-ref="'+esc(r.image)+'"><img src="'+url()+'/'+esc(r.image)+'" alt="">'+esc(r.label)+'<small>'+esc(refRoles[r.role])+'</small></button></th>'+
+    shots.map(s=>'<td>'+(r.shots.has(s.id)?'<button class="bound" type="button" data-jump="'+esc(s.id)+'" aria-label="'+esc(r.label+' ใช้ใน '+s.id)+'">●</button>':'—')+'</td>').join('')+'</tr>').join('');
+  modal('ภาพบนกระดานกับช็อต','<div class="refmatrix"><table><thead>'+header+'</thead><tbody>'+openings+rows+'</tbody></table></div>','',null);
+  $('editor').classList.add('wide');
+  $('fields').onclick=e=>{const r=e.target.closest('[data-ref]')?.dataset.ref,k=e.target.closest('[data-jump]')?.dataset.jump;
+    if(r)photoUses(r);else if(k){$('editor').close();jump(k);shotForm(k);}
+  };
+};
+function photoUses(path){
+  const uses=event.plan.shots.filter(s=>s.image===path||[...(s.references||[]),...(s.context||[])].some(r=>r.image===path));
+  const ref=Object.values(event.graph.nodes).find(r=>r.image===path);
+  modal(ref?.label||'ภาพของช็อต','<img class="fullref" src="'+url()+'/'+esc(path)+'" alt="'+esc(ref?.label||'ภาพของช็อต')+'"><h3>ใช้ในช็อต</h3>'+
+    uses.map(s=>'<button type="button" class="histrow" data-jump="'+esc(s.id)+'">'+esc(s.id+' · '+s.title)+'</button>').join(''),'',null);
+  $('fields').onclick=e=>{const k=e.target.closest('[data-jump]')?.dataset.jump;if(k){$('editor').close();jump(k);}};
+}
+$('world').onclick=e=>{const path=e.target.closest('[data-ref]')?.dataset.ref;if(path){photoUses(path);return;}const k=e.target.closest('[data-edit]')?.dataset.edit;if(k) k==='@script'?scriptForm():shotForm(k);};
+$('world').onpointerdown=e=>{
+  const handle=e.target.closest('.handle');if(!handle||past||saving||e.button!==0)return;
+  const c=handle.parentElement,startX=e.clientX,startY=e.clientY,x=c.offsetLeft,y=c.offsetTop;
+  const old=live; dragging=true;handle.setPointerCapture(e.pointerId);
+  handle.onpointermove=p=>{c.style.left=(x+(p.clientX-startX)/zoom)+'px';c.style.top=(y+(p.clientY-startY)/zoom)+'px'; drawCables();};
+  handle.onpointerup=async()=>{handle.onpointermove=null;dragging=false;const xy=[c.offsetLeft,c.offsetTop];
+    if(xy[0]===x && xy[1]===y)return;
+    try{await mutate({op:'move',key:c.dataset.key,xy},old);}catch(err){render();error(err);}
+  };
+  handle.onpointercancel=()=>{handle.onpointermove=null;dragging=false;render();};
+};
+$('minus').onclick=()=>zoomAt(zoom/1.2);
+$('plus').onclick=()=>zoomAt(zoom*1.2);
+$('scale').onclick=()=>zoomAt(1);
+$('fitBoard').onclick=()=>fitCards(Array.from($('world').querySelectorAll('.card')));
+async function mutate(body,version){
+  saving=true;
+  try{const key=id, data=await api(url(),{...body,version});if(id===key){live=data.number;event=data;past=false;message();render();}}
+  finally{saving=false;}
+}
+function modal(title,fields,action,handler){
+  $('fields').onclick=null; $('editor').classList.remove('wide');
+  $('dialogTitle').textContent=title;$('fields').innerHTML=fields;$('error').textContent='';
+  $('formActions').innerHTML=action?'<button class="primary" type="submit">'+esc(action)+'</button>':'';
+  submit=handler;if(!$('editor').open)$('editor').showModal();
+}
+$('close').onclick=()=>$('editor').close();
+$('form').onsubmit=async e=>{
+  e.preventDefault();if(!submit)return;
+  const btn=$('formActions').querySelector('[type=submit]');if(btn)btn.disabled=true;
+  try{await submit();$('editor').close();}catch(err){error(err);}finally{if(btn)btn.disabled=false;}
+};
+function field(name,title,value='',area=false,type='text'){
+  return '<label for="f-'+name+'">'+title+'</label>'+(area?'<textarea required id="f-'+name+'">'+esc(value)+'</textarea>':'<input required id="f-'+name+'" type="'+type+'" value="'+esc(value)+'">');
+}
+const val=k=>$('f-'+k).value;
+function scriptForm(create=false){
+  const v=live;
+  modal(create?'สร้างโปรเจกต์':'บทของโปรเจกต์',field('title','ชื่อโปรเจกต์',create?'':event.plan.title)+field('script',create?'บทหรือเรื่องย่อ (เพิ่มภายหลังได้)':'บท',create?'':event.script,true),
+    create?'สร้างกระดาน':past?'':'บันทึกบท',async()=>{
+    const body={title:val('title'),script:val('script')};
+    if(create){const p=await api('/api/boards',body);await select(p.id);}
+    else await mutate({op:'script',...body},v);
+  });
+  $('f-script').required=false;
+  if(past&&!create)readonly();
+}
+function readonly(){$('fields').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);submit=null;}
+function options(name,label,items,current){return '<label for="f-'+name+'">'+label+'</label><select id="f-'+name+'">'+Object.entries(items).map(([v,k])=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select>';}
+function nextId(){let i=1;while(event.plan.shots.some(s=>s.id==='S'+String(i).padStart(2,'0')))i++;return 'S'+String(i).padStart(2,'0');}
+function readUpload(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('อ่านรูปไม่ได้'));r.readAsDataURL(file);});}
+function shotForm(key){
+  const s=event.plan.shots.find(row=>row.id===key)||{id:nextId(),seconds:5,aspect:'16:9',role:'character_reference'};
+  const v=live, assets=Object.fromEntries(Object.values(event.graph.nodes).map(ref=>[ref.image,ref.label]));
+  for(const row of event.plan.shots){
+    assets[row.image]=roles[row.role]+' · '+row.id;
+    for(const ref of row.references||[]) assets[ref.image]=ref.label;
+  }
+  const preview='<img id="imgpreview" class="preview" '+(s.image?'src="'+url()+'/'+esc(s.image)+'"':'hidden')+' alt="ภาพของช็อต">';
+  modal((key?'ช็อต ':'เพิ่มช็อต ')+s.id,
+    field('title','ชื่อช็อต',s.title)+preview+options('image','ภาพบนกระดาน',{'':'เลือกภาพ',...assets},s.image)+
+    (past?'':'<label for="upload">นำเข้าภาพจากเครื่อง</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp">')+
+    options('role','บทบาทภาพหลัก',refRoles,s.role)+'<section class="refbox"><h3>ภาพแนบของช็อต</h3><div id="refs"></div>'+(past?'':'<button id="addref" type="button">＋ แนบภาพ</button>')+'</section>'+field('action','การแสดง',s.action,true)+field('camera','กล้อง',s.camera,true)+field('sound','เสียงจาก MiniMax',s.sound,true)+
+    '<div class="pair"><div>'+field('seconds','ความยาว (วินาที)',s.seconds,false,'number')+'</div><div>'+options('aspect','สัดส่วน',{'16:9':'16:9','9:16':'9:16','1:1':'1:1'},s.aspect)+'</div></div>',
+    past?'':'บันทึกช็อต',async()=>{
+      const file=$('upload').files[0], shot={id:s.id};
+      for(const k of ['title','image','role','action','camera','sound','aspect'])shot[k]=val(k);
+      shot.seconds=Number(val('seconds'));
+      // An unwired draft can receive a media card on the canvas.
+      if(file && file.size>22*1024*1024)throw Error('เลือกรูปที่มีขนาดไม่เกิน 22 MB');
+      shot.references=[];
+      for(const r of $('refs').children){
+        const upload=r.querySelector('[data-file]').files[0];
+        if(upload && upload.size>22*1024*1024)throw Error('เลือกภาพไม่เกิน 22 MB');
+        const ref={role:r.querySelector('[data-role]').value,label:r.querySelector('[data-label]').value,image:r.querySelector('[data-image]').value};
+        if(upload)ref.upload=await readUpload(upload);
+        if(!upload&&!ref.image)throw Error('เลือกไฟล์หรือภาพเดิมสำหรับ '+ref.label);
+        shot.references.push(ref);
+      }
+      await mutate({op:'shot',shot,new:!key,upload:file?await readUpload(file):null},v);
+    });
+  $('f-seconds').min=4;$('f-seconds').max=15;
+  function addReference(ref={}){
+    const row=document.createElement('div');row.className='refedit';
+    const choices=(items,sel)=>Object.entries(items).map(([k,v])=>'<option value="'+esc(k)+'" '+(sel===k?'selected':'')+'>'+esc(v)+'</option>').join('');
+    row.innerHTML='<img alt="" class="preview" '+(ref.image?'src="'+url()+'/'+esc(ref.image)+'"':'hidden')+'>'+
+      '<label>บทบาท<select data-role>'+choices(refRoles,ref.role||'character_reference')+'</select></label>'+
+      '<label>ชื่อภาพ<input required data-label value="'+esc(ref.label)+'"></label>'+
+      '<label>ใช้ภาพบนกระดาน<select data-image>'+choices({'':'เลือกภาพ',...assets},ref.image)+'</select></label>'+
+      (past?'':'<label>หรือเลือกไฟล์<input type="file" data-file accept="image/png,image/jpeg,image/webp"></label><button type="button" data-remove>เอาภาพแนบนี้ออก</button>');
+    $('refs').append(row);
+    if(!past){
+      const thumb=row.querySelector('img'), source=row.querySelector('[data-image]'), file=row.querySelector('[data-file]');
+      function show(src){if(thumb.src.startsWith('blob:'))URL.revokeObjectURL(thumb.src);thumb.hidden=!src;if(src)thumb.src=src;}
+      source.onchange=()=>{file.value='';show(source.value?url()+'/'+source.value:'');};
+      file.onchange=()=>show(file.files[0]?URL.createObjectURL(file.files[0]):source.value?url()+'/'+source.value:'');
+      row.querySelector('[data-remove]').onclick=()=>row.remove();
+    }
+  }
+  for(const ref of s.references||[])addReference(ref);
+  if(past){readonly();return;}
+  $('addref').onclick=()=>addReference();
+  const previewFile=()=>{const img=$('imgpreview'),f=$('upload').files[0]; if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
+    img.hidden=!f&&!val('image');if(!img.hidden)img.src=f?URL.createObjectURL(f):url()+'/'+val('image');};
+  $('f-image').onchange=()=>{$('upload').value='';previewFile();};$('upload').onchange=previewFile;
+}
+$('script').onclick=()=>scriptForm();$('add').onclick=()=>shotForm(null);
+$('review').onclick=()=>{
+  const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
+  (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+
+  '<label for="note">ข้อแก้ไข</label><textarea id="note"></textarea>','รับแผนฉบับนี้',()=>mutate({op:'approve'},v));
+  const b=document.createElement('button');b.type='button';b.textContent='ขอแก้ไข';b.onclick=async()=>{try{await mutate({op:'changes',note:$('note').value},v);$('editor').close();}catch(e){error(e);}};
+  $('formActions').prepend(b);
+};
+$('history').onclick=async()=>{
+  try{const rows=await api(url()+'/history');const authors={user:'ผู้ใช้',agent:'Agent',file:'ไฟล์โปรเจกต์'};
+  modal('ประวัติกระดาน',rows.map(r=>'<button class="histrow" type="button" data-rev="'+r.number+'"><strong>ฉบับ '+r.number+' · '+esc(r.action)+'</strong><small>'+esc(authors[r.author]||r.author)+' · '+esc(new Date(r.time).toLocaleString('th-TH'))+'</small></button>').join(''),'',null);
+  $('fields').onclick=async e=>{const n=e.target.closest('[data-rev]')?.dataset.rev;if(!n)return;
+    try{event=await api(url()+'/history/'+n);past=true;$('editor').close();render();}catch(err){error(err);}};
+  }catch(e){error(e);}
+};
+$('back').onclick=()=>select(id).catch(error);
+$('restore').onclick=()=>{const old=event.number, v=live;modal('นำฉบับ '+old+' กลับมา','<p>บันทึกบทและการ์ดชุดนี้เป็นฉบับใหม่ ประวัติเดิมยังเปิดดูได้</p>','นำกลับมา',()=>mutate({op:'restore',number:old},v));};
+$('agent').onclick=()=>{
+  modal('ทำงานร่วมกับ Agent','<p>เปิดโฟลเดอร์ dwb-colab-kit ใน coding agent แล้วระบุกระดานนี้</p>'+
+    '<label for="agentpath">โฟลเดอร์โปรเจกต์</label><input id="agentpath" readonly value="'+esc(id)+'">'+
+    '<p class="note">ให้ agent อ่าน AGENTS.md และตรวจฉบับล่าสุดก่อนแก้ กระดานจะอัปเดตเมื่อบันทึก</p>','',null);
+};
+pane.addEventListener('wheel',e=>{
+  if(!e.ctrlKey && e.target.closest('.shot-text')===document.activeElement)return;
+  e.preventDefault();
+  if(dragging||$('world').classList.contains('wiring'))return;
+  const rect=pane.getBoundingClientRect();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?pane.clientHeight:1;
+  zoomAt(zoom*Math.exp(-Math.max(-300,Math.min(300,e.deltaY*unit))*.002),
+    e.clientX-rect.left,e.clientY-rect.top);
+},{passive:false});
+const pointers=new Map();
+pane.addEventListener('pointerdown',e=>{
+  const onCard=e.target.closest('.card,.wire-hit');
+  if(e.button!==1 && (e.button!==0 || (onCard && !(e.pointerType==='touch' && pointers.size))))return;
+  if(pointers.size>=2 || dragging)return;
+  e.preventDefault();e.stopPropagation();
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  pane.setPointerCapture(e.pointerId);pane.classList.add('panning');
+},true);
+pane.addEventListener('pointermove',e=>{
+  const old=pointers.get(e.pointerId);if(!old)return;
+  const other=Array.from(pointers).find(([key])=>key!==e.pointerId)?.[1];
+  if(other){
+    const rect=pane.getBoundingClientRect();
+    const before=Math.hypot(old.x-other.x,old.y-other.y);
+    const after=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+    if(before>1 && after>1)zoomAt(zoom*after/before,(old.x+other.x)/2-rect.left,(old.y+other.y)/2-rect.top);
+  }
+  const count=pointers.size;
+  view.x+=(e.clientX-old.x)/count;view.y+=(e.clientY-old.y)/count;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  paintView();
+});
+function endPan(e){
+  pointers.delete(e.pointerId);
+  if(!pointers.size)pane.classList.remove('panning');
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])pane.addEventListener(type,endPan);
+let paneWidth=0,paneHeight=0;
+new ResizeObserver(()=>{
+  const width=pane.clientWidth,height=pane.clientHeight;
+  if(width && height && paneWidth && paneHeight && id && event){
+    view.x+=(width-paneWidth)/2;view.y+=(height-paneHeight)/2;paintView();
+  }
+  paneWidth=width;paneHeight=height;
+}).observe(pane);
+let polling=false;
+setInterval(async()=>{
+  if(!id||dragging||saving||polling)return;polling=true;
+  try{const key=id, head=await api(url()+'/head');if(key!==id)return;
+    if(head.number!==live){if($('editor').open||past){message('กระดานมีฉบับใหม่ · ปิดหน้าต่างแก้ไขหรือกลับปัจจุบันเพื่อดู');}
+    else await select(key);}
+  }catch(e){message('เชื่อมต่อกระดานไม่ได้ กำลังลองใหม่');}finally{polling=false;}
+},2000);
+openHash().catch(error);

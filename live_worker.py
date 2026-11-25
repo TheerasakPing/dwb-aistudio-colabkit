@@ -1,0 +1,235 @@
+"""Colab-side worker. Drive carries only addresses, shot data, pictures and receipts."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from urllib.request import Request, urlopen
+from uuid import uuid4
+
+from live_recipe import RECIPE, WEIGHTS, checksum, make_graph, media_paths
+
+COMFY = Path("/content/dwbkit/ComfyUI")
+API = "http://127.0.0.1:8188"
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name("." + uuid4().hex)
+    try:
+        temp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def request(path, data=None):
+    req = Request(API+path, data=json.dumps(data).encode() if data is not None else None,
+                  headers={"Content-Type":"application/json"})
+    with urlopen(req, timeout=45) as reply:
+        return json.load(reply)
+
+
+def checkout(path, url, commit):
+    if not (path/".git").is_dir():
+        subprocess.run(["git","clone","--filter=blob:none","--no-checkout",url,str(path)],check=True)
+    subprocess.run(["git","-C",str(path),"checkout","--detach",commit],check=True)
+    if (path/"requirements.txt").exists():
+        subprocess.run([sys.executable,"-m","pip","install","-q","-r",str(path/"requirements.txt")],check=True)
+
+
+def setup(report):
+    checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", "6b747c0428c343e1417219641db93a4fb7cb69ae")
+    checkout(COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
+             "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b")
+    if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
+        raise RuntimeError("ต้องมี ffmpeg และ ffprobe ใน runtime")
+    required = sum(size for name,_,_,size in WEIGHTS if not (COMFY/"models"/name).exists())
+    if shutil.disk_usage(COMFY).free < required + 2*1024**3:
+        raise RuntimeError("พื้นที่ runtime ไม่พอสำหรับน้ำหนักโมเดลและไฟล์เรนเดอร์")
+    for name,url,digest,size in WEIGHTS:
+        dest = COMFY/"models"/name
+        if dest.is_file() and dest.stat().st_size == size and checksum(dest) == digest:
+            continue
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        partial = dest.with_suffix(".part")
+        partial.unlink(missing_ok=True)
+        if shutil.disk_usage(dest.parent).free < size + 2*1024**3:
+            raise RuntimeError("พื้นที่ runtime ไม่พอสำหรับ " + dest.name)
+        report("ดาวน์โหลด " + dest.name)
+        hasher = hashlib.sha256()
+        with urlopen(url, timeout=120) as response, partial.open("wb") as stream:
+            for block in iter(lambda: response.read(4*1024**2), b""):
+                stream.write(block)
+                hasher.update(block)
+        if partial.stat().st_size != size or hasher.hexdigest() != digest:
+            raise RuntimeError("ดาวน์โหลดไม่ครบหรือ SHA-256 ไม่ตรง " + dest.name)
+        partial.replace(dest)
+    report("เปิด ComfyUI ใน runtime")
+    log = COMFY.parent/"comfy.log"
+    with log.open("wb") as stream:
+        proc = subprocess.Popen([sys.executable,"main.py","--listen","127.0.0.1","--port","8188",
+                                 "--disable-auto-launch"], cwd=COMFY,stdout=stream,stderr=subprocess.STDOUT)
+    try:
+        for _ in range(150):
+            if proc.poll() is not None:
+                raise RuntimeError("ComfyUI เปิดไม่ได้ ดู /content/dwbkit/comfy.log")
+            try:
+                types = request("/object_info")
+            except OSError:
+                time.sleep(2)
+                continue
+            example = {"references":[{"picture":1,"image":"assets/"+"1"*64+".png"}],
+                       "first_frame":"assets/"+"0"*64+".png","seconds":5,"aspect_ratio":"16:9","prompt":"test"}
+            needed = {v["class_type"] for v in make_graph(example,1,"f"*32).values()} | {"MiniMaxH3ImageToVideo"}
+            missing = needed.difference(types)
+            if missing:
+                raise RuntimeError("ขาด Comfy node " + ", ".join(sorted(missing)))
+            spec = types["ModelAttentionBackend"]["input"]["required"]["attention"]
+            options = spec[0] if isinstance(spec[0], list) else spec[1].get("options", [])
+            if "comfy kitchen attention" not in options:
+                raise RuntimeError("runtime นี้ยังเปิด attention backend ตาม RedCraft preset ไม่ได้")
+            return proc
+        raise RuntimeError("ComfyUI ไม่พร้อมภายในห้านาที")
+    except BaseException:
+        proc.terminate()
+        raise
+
+
+def render(job, box):
+    workflow = make_graph(job["raw"],job["seed"],job["id"])
+    for name in media_paths(job["raw"]):
+        shutil.copyfile(box/name, COMFY/"input"/Path(name).name)
+    prompt_id = request("/prompt",{"prompt":workflow})["prompt_id"]
+    while True:
+        record = request("/history/"+prompt_id).get(prompt_id)
+        if not record:
+            time.sleep(3)
+            continue
+        if record.get("status",{}).get("status_str") == "error":
+            raise RuntimeError("ComfyUI render failed · ดูรายละเอียดใน /content/dwbkit/comfy.log")
+        clips = record.get("outputs",{}).get("movie",{}).get("gifs",[])
+        for clip in reversed(clips):
+            dest = (COMFY/"output"/clip["subfolder"]/clip["filename"]).resolve()
+            if (dest.is_relative_to((COMFY/"output").resolve()) and clip["type"] == "output"
+                    and dest.name.startswith("kit_"+job["id"]) and dest.suffix == ".mp4"):
+                return dest
+        raise RuntimeError("ComfyUI ไม่ส่ง MP4 กลับ")
+
+
+def consume(box, session, worker, render_fn=render):
+    if (box/"claim.json").exists() or (box/"result.json").exists():
+        return False
+    job = json.loads((box/"request.json").read_text(encoding="utf-8"))
+    if (job["id"],job["session"],job["worker"],job["recipe"]) != (box.name,session,worker,RECIPE):
+        raise ValueError("คำขอไม่ตรงกับเซสชัน")
+    for name in media_paths(job["raw"]):
+        path = box/name
+        if not path.is_file() or checksum(path) != path.stem:
+            return False  # Drive may sync the marker before the PNG.
+    started_at = time.time()
+    write_json(box/"claim.json", {"id":box.name,"started_at":started_at})
+    clock_start = time.monotonic()
+    timing = {"started_at":started_at}
+    try:
+        movie = render_fn(job, box)
+        timing.update(render_finished_at=time.time(),render_seconds=round(time.monotonic()-clock_start,2))
+        probe = subprocess.check_output(["ffprobe","-v","error","-show_entries","stream=codec_type",
+                                         "-of","json",str(movie)])
+        streams = [s["codec_type"] for s in json.loads(probe)["streams"]]
+        if not {"audio","video"}.issubset(streams):
+            raise ValueError("MP4 ขาดภาพหรือเสียงจาก H3")
+        temp = box/"movie.part"
+        shutil.copyfile(movie,temp)
+        temp.replace(box/"movie.mp4")
+        write_json(box/"result.json",dict(status="done",id=box.name,bytes=movie.stat().st_size,
+                                         sha256=checksum(movie),streams=streams,**timing))
+    except Exception as exc:
+        write_json(box/"result.json",dict(status="failed",id=box.name,error=str(exc)[:300],**timing))
+        raise  # Retire this worker if the GPU outcome is uncertain.
+    return True
+
+
+def session_folder(mount, session, relative, check_session):
+    base = mount / relative / "live" / session
+    if not base.resolve().is_relative_to(mount.resolve()):
+        raise ValueError("ปลายทางอยู่นอก My Drive")
+    if check_session:
+        print("กำลังตรวจโฟลเดอร์เซสชัน",base,flush=True)
+        for _ in range(30):
+            try:
+                if json.loads((base/"session.json").read_text(encoding="utf-8")).get("session")==session:
+                    return base
+            except (OSError, ValueError):
+                pass
+            time.sleep(3)
+        raise RuntimeError("ไม่พบเซสชันบน My Drive ตรวจว่าทั้งสองฝั่งใช้บัญชีเดียวกันและ Drive ซิงก์เสร็จแล้ว")
+    base.mkdir(parents=True,exist_ok=True)
+    return base
+
+
+def run_colab(session, relative="DWBKit", check_session=False):
+    from google.colab import runtime
+    gpu = subprocess.check_output(["nvidia-smi","--query-gpu=name","--format=csv,noheader"],text=True).strip()
+    if gpu not in ("L4","NVIDIA L4"):
+        raise ValueError("ต้องใช้ L4")
+    worker = uuid4().hex
+    base = session_folder(Path("/content/drive/MyDrive"),session,relative,check_session)
+    pulse = base/"workers"/(worker+".json")
+    status = dict(worker=worker, session=session, phase="setup", detail="ติดตั้ง ComfyUI")
+    stopped = threading.Event()
+
+    def heartbeat():
+        while not stopped.is_set():
+            try:
+                write_json(pulse, dict(status,time=time.time()))
+            except OSError:
+                pass
+            stopped.wait(15)
+
+    def report(detail):
+        status.update(detail=detail)
+        print(detail,flush=True)
+
+    proc = None
+    thread = threading.Thread(target=heartbeat,daemon=True)
+    thread.start()
+    try:
+        proc = setup(report)
+        status.update(phase="ready")
+        report("พร้อมรับเทค · กลับไปกดรันบนกระดาน")
+        idle = time.monotonic()
+        while time.monotonic()-idle < 1200:
+            if proc.poll() is not None:
+                raise RuntimeError("ComfyUI หยุดทำงาน")
+            for marker in sorted((base/"to"/worker).glob("*/request.json")):
+                box = marker.parent
+                if (box/"result.json").exists() or (box/"claim.json").exists():
+                    continue
+                status.update(phase="rendering",detail="กำลังรับหรือเรนเดอร์เทค")
+                if consume(box,session,worker):
+                    idle = time.monotonic()
+                    print("ส่งเทคกลับกระดานแล้ว",flush=True)
+                status.update(phase="ready",detail="พร้อมรับเทค")
+            time.sleep(3)
+        status.update(phase="stopped",detail="คืน GPU หลังว่าง 20 นาที")
+    except BaseException as exc:
+        status.update(phase="stopped",detail=str(exc)[:300] or "Notebook หยุดแล้ว")
+        raise
+    finally:
+        stopped.set()
+        thread.join(18)
+        if proc is not None:
+            proc.terminate()
+        try:
+            write_json(pulse,dict(status,time=time.time()))
+        finally:
+            from google.colab import drive
+            try:
+                drive.flush_and_unmount()
+            finally:
+                runtime.unassign()
+

@@ -1,0 +1,19 @@
+# User-created boards and render sessions stay on the machine.
+/projects/
+renders/
+.edit.lock
+reviewed-*.zip
+
+# Machine-specific settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Python environment and caches
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คลังโปรเจกต์ · DWB Colab Kit</title><link rel="icon" type="image/svg+xml" href="/dwb-icon.svg"><meta name="theme-color" content="#0A1428"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard.css"><script defer src="/graph.js"></script><script defer src="/dashboard.js"></script><script defer src="/app.js"></script></head>
+<body class="at-home"><section id="dashboard" aria-labelledby="catalogTitle">
+<div class="mast"><a class="wordmark" href="#" aria-label="DWB Colab Kit หน้าหลัก"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><span class="local-status"><i></i>พื้นที่ทำงานในเครื่อง</span></div>
+<div class="shelf"><div class="shelf-title"><h1 id="catalogTitle">คลังโปรเจกต์</h1><button id="createProject" class="new-project"><b aria-hidden="true">＋</b> สร้างโปรเจกต์</button></div>
+<div class="catalog-tools"><nav aria-label="สถานะโปรเจกต์"><a id="activeTab" href="#">กำลังใช้งาน <span></span></a><a id="archiveTab" href="#archive">เก็บถาวร <span></span></a></nav>
+<div class="catalog-filters"><label class="search-project"><i aria-hidden="true"></i><input type="search" id="searchProject" aria-label="ค้นหาชื่อโปรเจกต์" placeholder="ค้นหาโปรเจกต์"></label>
+<select id="projectOrder" aria-label="เรียงโปรเจกต์"><option value="recent">แก้ไขล่าสุด</option><option value="name">ตามชื่อ</option></select></div></div>
+<div id="catalogMessage" role="status"></div><div id="projectGrid" class="project-grid"></div></div></section>
+<aside class="library"><div class="board-brand"><a class="wordmark" href="#" aria-label="กลับคลังโปรเจกต์"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><a class="home-link" href="#">← คลังโปรเจกต์</a></div>
+<div class="library-head"><h2>ลำดับช็อต</h2><span id="shotCount"></span></div>
+<nav id="sequence" aria-label="ลำดับช็อต" hidden></nav><p class="local">● &nbsp; พื้นที่ทำงานในเครื่อง</p></aside>
+<main id="boardMain"><header><div><small>กระดานเตรียมงาน</small><h1 id="title">เลือกโปรเจกต์</h1></div>
+<div class="actions"><button id="openLive"><span>Live Colab</span><span class="connection" role="status" id="boardConnection">ตรวจสถานะ…</span></button><button id="openCut">รวมคลิป</button><button id="agent">ใช้กับ Agent</button><button id="history">ประวัติ</button></div></header>
+<div class="bar"><span class="pill" id="status"></span><span id="meta"></span><div class="actions">
+<button id="connections" hidden>ภาพกับช็อต</button><button id="script">แก้บท</button><button id="newAsset">＋ การ์ดภาพ</button><button id="add">＋ เพิ่มช็อต</button><button id="review" class="primary">ตรวจแผน</button></div></div>
+<div id="message" role="status" hidden></div><div id="past" hidden><span></span><button id="back">กลับปัจจุบัน</button><button id="restore">นำฉบับนี้กลับมา</button></div>
+<section id="boardTake" class="take-signal" aria-label="สถานะเทคของกระดาน" hidden></section>
+<section id="boardQueue" aria-labelledby="queueHeading" hidden><div class="queue-heading"><strong id="queueHeading">คิวเรนเดอร์</strong><span id="queueCount"></span></div><ol id="queueTrack" aria-label="ลำดับคิวเรนเดอร์"></ol></section>
+<div class="wiring-key"><span><b>━</b> ส่งเข้า H3</span><span><b>┄</b> ความต่อเนื่อง</span><small>หมุนล้อเพื่อซูม · ลากพื้นที่ว่างเพื่อเลื่อน · ลากจุดเพื่อผูกภาพ</small></div><div class="canvas" id="canvas" aria-label="พื้นที่กระดาน"><div id="bounds"><div id="world"></div></div></div>
+<div id="zoom"><button id="fitBoard" title="จัดทุกการ์ดให้อยู่ในมุมมอง">เห็นทั้งกระดาน</button><button id="minus" aria-label="ย่อ">−</button><button id="scale" title="กลับไปที่ 100%">100%</button><button id="plus" aria-label="ขยาย">＋</button></div>
+</main><dialog id="editor"><form id="form"><div class="dialoghead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="ปิด">×</button></div>
+<div id="fields"></div><p id="error" role="alert"></p><div id="formActions"></div></form></dialog>
+<dialog id="cutDialog" aria-labelledby="cutTitle">
+<div class="live-head"><h2 id="cutTitle">รวมคลิป</h2><button id="closeCut" aria-label="ปิด">×</button></div>
+<div id="ffmpegTools" class="cut-tools"><div><strong>FFmpeg</strong><span id="ffmpegStatus" role="status">กำลังตรวจเครื่อง…</span></div>
+<button type="button" id="installFFmpeg" hidden>ติดตั้ง FFmpeg</button></div>
+<video id="cutVideo" controls playsinline preload="metadata" hidden></video>
+<p id="cutStatus" role="status"></p><ol id="cutList" aria-label="ลำดับเทคในคลิป"></ol>
+<button class="primary" id="buildCut" hidden>สร้างคลิปรวม</button>
+<a id="saveCut" hidden>ดาวน์โหลด MP4</a>
+</dialog>
+<dialog id="liveDialog" aria-labelledby="liveTitle">
+<div class="live-head"><div><small>REDCRAFT · L4</small><h2 id="liveTitle">Live Colab</h2></div><button id="closeLive" aria-label="ปิด">×</button></div>
+<p class="connection" role="status" id="dialogConnection">ตรวจสถานะ…</p><section id="dialogTake" class="take-signal" aria-label="สถานะเทค" hidden></section><div id="liveBody"></div><p id="liveError" role="alert"></p><div id="takePlayer"></div>
+</dialog>
+<dialog id="driveDialog" aria-labelledby="driveTitle"><form id="driveForm">
+<div class="dialoghead"><h2 id="driveTitle">ตั้งค่า Drive ของโปรเจกต์</h2><button type="button" id="closeDrive" aria-label="ปิด">×</button></div>
+<p id="driveProject"></p>
+<label for="driveLocal">1. เลือก My Drive ที่ซิงก์บนเครื่องนี้</label>
+<p>เปิด Google Drive for desktop แล้วเลือกโฟลเดอร์หลักของ My Drive ในบัญชีที่จะใช้กับ Colab</p>
+<div class="drive-field"><input id="driveLocal" placeholder="เลือกโฟลเดอร์หรือวางพาธจากเครื่องนี้" required><button type="button" data-pick="root">เลือก My Drive…</button></div>
+<label for="driveRelative">2. โฟลเดอร์งานของโปรเจกต์ภายใน My Drive</label>
+<p>ใช้ชื่อที่แนะนำ พิมพ์ชื่อใหม่ หรือเลือกโฟลเดอร์เดิม เว็บสร้างโฟลเดอร์งานเมื่อกดเตรียม Notebook</p>
+<div class="drive-field"><input id="driveRelative" required><button type="button" data-pick="project">เลือกโฟลเดอร์งาน…</button></div>
+<dl class="drive-preview"><dt>คิวบนเครื่อง</dt><dd id="driveLocalPreview"></dd><dt>คิวใน Notebook</dt><dd id="driveRemotePreview"></dd></dl>
+<p id="driveNote"></p><p id="driveError" role="alert"></p><button class="primary" type="submit">บันทึกการตั้งค่า Drive</button>
+</form></dialog>
+<dialog id="folderDialog" aria-labelledby="folderTitle"><div class="folder-content">
+<div class="dialoghead"><h2 id="folderTitle">เลือกโฟลเดอร์</h2><button type="button" id="cancelFolder" aria-label="ยกเลิก">×</button></div>
+<form id="folderPathForm"><label for="folderPath">ตำแหน่งบนเครื่อง</label>
+<div class="drive-field"><input id="folderPath" placeholder="เลือกจากรายการ หรือวางพาธเต็ม"><button type="submit">ไปที่โฟลเดอร์</button></div></form>
+<nav class="folder-nav"><button id="folderHome">ตำแหน่งเริ่มต้น</button><button id="folderUp">ขึ้นหนึ่งระดับ</button></nav>
+<div id="folderList"></div><p id="folderStatus" role="status"></p><button type="button" class="primary" id="useFolder" disabled>ใช้โฟลเดอร์นี้</button>
+</div></dialog>
+<link rel="stylesheet" href="/live.css"><script defer src="/live.js"></script><script defer src="/review-cut.js"></script>
+</body></html>
