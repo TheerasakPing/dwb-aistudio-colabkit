@@ -14,7 +14,7 @@ import dwb
 import graph
 import history
 import relay
-from live_recipe import RECIPE, checksum, make_graph, media_paths
+from live_recipe import RECIPE, T4_RECIPE, checksum, make_graph, media_paths
 
 TOKEN = re.compile("[a-f0-9]{32}")
 IN_FLIGHT = {"sending", "running"}
@@ -198,7 +198,10 @@ def action(root, drive, body):
         pulse = worker_status(drive, session)
         if not pulse or pulse.get("phase") not in ("ready", "rendering"):
             raise ValueError("รอให้ Notebook พร้อมรับเทค")
-        if (op == "upscale" or body.get("then_upscale")) and not pulse.get("upscale"):
+        gpu = pulse.get("gpu", "l4")
+        if (op == "upscale" or body.get("then_upscale")) and (gpu == "t4" or not pulse.get("upscale")):
+            if gpu == "t4":
+                raise ValueError("RelayVSR 2× ใช้เซสชัน Colab L4")
             raise ValueError("เริ่มเซสชันใหม่และดาวน์โหลด Notebook รุ่นที่รองรับ 2×")
         session["worker"] = pulse["worker"]
         if op == "upscale":
@@ -227,11 +230,11 @@ def action(root, drive, body):
             return public(state, drive)
         raw = graph.compile_shot(shot)
         seed = secrets.randbits(63)
-        make_graph(raw, seed, key)
-        session["worker"] = pulse["worker"]
+        recipe = T4_RECIPE if gpu == "t4" else RECIPE
+        make_graph(raw, seed, key, recipe)
         state["jobs"].append(dict(id=key, session=session["id"], relative=session.get("relative"), worker=session["worker"],
             shot=shot["id"], take=len(takes)+1, version=current["number"], seed=seed,
-            recipe=RECIPE, raw=raw, status="queued", created=int(time.time()),
+            recipe=recipe, gpu=gpu, raw=raw, status="queued", created=int(time.time()),
             then_upscale=body.get("then_upscale") is True))
     elif op in ("cancel", "select"):
         job = next((j for j in state["jobs"] if j["id"] == body["id"]), None)
@@ -358,13 +361,14 @@ def notebook(project, session_id, relative="DWBKit", check_session=False):
     install = "from pathlib import Path\nimport sys\nbase = Path('/content/dwbkit')\nbase.mkdir(exist_ok=True)\n"
     for name in ("live_recipe.py", "relay.py", "live_worker.py"):
         install += f"(base / {name!r}).write_text({(HERE/name).read_text(encoding='utf-8-sig')!r}, encoding='utf-8')\n"
-    install += "sys.path.insert(0, str(base))\nfrom live_worker import run_colab"
+    install += "sys.path.insert(0, str(base))\nfrom live_worker import detect_gpu, run_colab"
     slug = re.sub(r"[^a-z0-9-]+","-",project.lower()).strip("-") or "project"
-    title = f"dwb-colabkit-{slug}-redcraft-l4-{session_id[:8]}"
+    title = f"dwb-colabkit-{slug}-h3-{session_id[:8]}"
     cells = [dict(cell_type="markdown",metadata={},source=[f"# {title}\n",
-        "เลือก L4 GPU กด Run all และอนุญาต Google Drive เมื่อขึ้น พร้อมรับเทค ให้กลับไปกดสร้างวิดีโอหรืออัปสเกล 2× บนกระดาน โมเดลดาวน์โหลดเมื่องานแรกของแต่ละชนิดมาถึง เปิดเซลล์สุดท้ายค้างไว้ ระบบคืน runtime เมื่อว่าง 20 นาที"]),
-        cell("import subprocess\ngpu = subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).strip()\nassert gpu in ('L4','NVIDIA L4'), f'ต้องเลือก NVIDIA L4 (พบ {gpu})'\nfrom google.colab import drive\ndrive.mount('/content/drive')"),
-        cell(install),cell(f"run_colab({session_id!r}, {relative_folder(relative)!r}, check_session={check_session!r})")]
+        "เลือก L4 หรือ T4 แล้วกด Run all และอนุญาต Google Drive Notebook จะตรวจ GPU ที่ Colab ให้จริง L4 ใช้ RedCraft และ RelayVSR 2× ส่วน T4 ใช้โหมดพรีวิวทดลอง เมื่อขึ้น พร้อมรับเทค ให้กลับไปกดรันบนกระดาน เปิดเซลล์สุดท้ายค้างไว้ ระบบคืน runtime เมื่อว่าง 20 นาที"]),
+        cell(install),
+        cell("detect_gpu()\nfrom google.colab import drive\ndrive.mount('/content/drive')"),
+        cell(f"run_colab({session_id!r}, {relative_folder(relative)!r}, check_session={check_session!r})")]
     return dict(nbformat=4,nbformat_minor=4,metadata={"colab":{"name":title+".ipynb"},
                 "kernelspec":{"display_name":"Python 3","name":"python3"}}, cells=cells)
 

@@ -11,7 +11,7 @@ import time
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-from live_recipe import RECIPE, WEIGHTS, checksum, make_graph, media_paths
+from live_recipe import RECIPE, T4_RECIPE, T4_WEIGHTS, WEIGHTS, checksum, gpu_profile, make_graph, media_paths
 import relay
 
 COMFY = Path("/content/dwbkit/ComfyUI")
@@ -50,10 +50,15 @@ def install_comfy(recipe):
     checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", commit)
     checkout(COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
              "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b")
+    if recipe == T4_RECIPE:
+        checkout(COMFY/"custom_nodes/ComfyUI-KJNodes",
+                 "https://github.com/kijai/ComfyUI-KJNodes.git", "60cd6bc1870db94c6eeb05fbe455147a8e91c4e9")
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise RuntimeError("ต้องมี ffmpeg และ ffprobe ใน runtime")
+
+
 def setup(report, recipe):
-    weights = relay.WEIGHTS if recipe == relay.RECIPE else WEIGHTS
+    weights = {relay.RECIPE: relay.WEIGHTS, T4_RECIPE: T4_WEIGHTS, RECIPE: WEIGHTS}[recipe]
     required = sum(size for name,_,_,size in weights if not (COMFY/"models"/name).is_file())
     if shutil.disk_usage(COMFY).free < required + 2*1024**3:
         raise RuntimeError("พื้นที่ runtime ไม่พอสำหรับโมเดลและไฟล์ผลลัพธ์")
@@ -77,9 +82,12 @@ def setup(report, recipe):
         partial.replace(dest)
     report("เปิด ComfyUI ใน runtime")
     log = COMFY.parent/"comfy.log"
+    command = [sys.executable, "main.py", "--listen", "127.0.0.1", "--port", "8188", "--disable-auto-launch"]
+    if recipe == T4_RECIPE:
+        command.extend(["--disable-pinned-memory", "--fp16-intermediates", "--disable-api-nodes",
+                        "--reserve-vram", "0.9", "--fast-disk"])
     with log.open("wb") as stream:
-        proc = subprocess.Popen([sys.executable,"main.py","--listen","127.0.0.1","--port","8188",
-                                 "--disable-auto-launch"], cwd=COMFY,stdout=stream,stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(command, cwd=COMFY,stdout=stream,stderr=subprocess.STDOUT)
     try:
         for _ in range(150):
             if proc.poll() is not None:
@@ -94,7 +102,7 @@ def setup(report, recipe):
             else:
                 example = {"references":[{"picture":1,"image":"assets/"+"1"*64+".png"}],
                            "first_frame":"assets/"+"0"*64+".png","seconds":5,"aspect_ratio":"16:9","prompt":"test"}
-                needed = {v["class_type"] for v in make_graph(example,1,"f"*32).values()} | {"MiniMaxH3ImageToVideo"}
+                needed = {v["class_type"] for v in make_graph(example,1,"f"*32,recipe).values()} | {"MiniMaxH3ImageToVideo"}
             if needed.difference(types):
                 raise RuntimeError("ขาด Comfy node " + ", ".join(sorted(needed.difference(types))))
             if recipe == RECIPE:
@@ -110,7 +118,7 @@ def setup(report, recipe):
 
 
 def render(job, box):
-    workflow = make_graph(job["raw"],job["seed"],job["id"])
+    workflow = make_graph(job["raw"],job["seed"],job["id"],job["recipe"])
     for name in media_paths(job["raw"]):
         shutil.copyfile(box/name, COMFY/"input"/Path(name).name)
     return run_graph(workflow,"kit_"+job["id"])
@@ -134,13 +142,17 @@ def run_graph(workflow, prefix):
         raise RuntimeError("ComfyUI ไม่ส่ง MP4 กลับ")
 
 
-def consume(box, session, worker, render_fn=render):
+def consume(box, session, worker, render_fn=render, *, gpu='l4'):
     if (box/"claim.json").exists() or (box/"result.json").exists():
         return False
     job = json.loads((box/"request.json").read_text(encoding="utf-8"))
-    if (not re.fullmatch(r"[a-f0-9]{32}",box.name) or job["recipe"] not in (RECIPE, relay.RECIPE)
+    if (not re.fullmatch(r"[a-f0-9]{32}",box.name) or job["recipe"] not in (RECIPE, T4_RECIPE, relay.RECIPE)
             or (job["id"],job["session"],job["worker"]) != (box.name,session,worker)):
         raise ValueError("คำขอไม่ตรงกับเซสชัน")
+    supported = (T4_RECIPE,) if gpu == "t4" else (RECIPE, relay.RECIPE)
+    if job["recipe"] not in supported:
+        write_json(box/"result.json", dict(status="failed", id=box.name, error="เทคนี้ใช้ workflow คนละ GPU กับ Notebook"))
+        return True
     if job["recipe"] == relay.RECIPE:
         inputs = [("source.mp4",job["source_sha256"])]
     else:
@@ -191,15 +203,21 @@ def session_folder(mount, session, relative, check_session):
     return base
 
 
+def detect_gpu():
+    try:
+        name = subprocess.check_output(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError("ไม่พบ GPU ใน Colab เลือก NVIDIA L4 หรือ T4 แล้วกด Run all") from exc
+    return gpu_profile(name)
+
+
 def run_colab(session, relative="DWBKit", check_session=False):
     from google.colab import runtime
-    gpu = subprocess.check_output(["nvidia-smi","--query-gpu=name","--format=csv,noheader"],text=True).strip()
-    if gpu not in ("L4","NVIDIA L4"):
-        raise ValueError("ต้องใช้ L4")
+    gpu = detect_gpu()
     worker = uuid4().hex
     base = session_folder(Path("/content/drive/MyDrive"),session,relative,check_session)
     pulse = base/"workers"/(worker+".json")
-    status = dict(worker=worker, session=session, phase="setup", detail="เชื่อม Drive", upscale=True)
+    status = dict(worker=worker, session=session, phase="setup", detail="เชื่อม Drive", gpu=gpu, upscale=gpu == "l4")
     stopped = threading.Event()
 
     def heartbeat():
@@ -224,7 +242,7 @@ def run_colab(session, relative="DWBKit", check_session=False):
     def process(job, box):
         nonlocal loaded, proc
         recipe = job["recipe"]
-        label = "RelayVSR 2×" if recipe == relay.RECIPE else "RedCraft H3"
+        label = {relay.RECIPE: "RelayVSR 2×", T4_RECIPE: "RedCraft H3 · พรีวิว T4", RECIPE: "RedCraft H3"}[recipe]
         status.update(job=job["id"],phase="rendering")
         before = time.monotonic()
         if loaded != recipe:
@@ -250,7 +268,7 @@ def run_colab(session, relative="DWBKit", check_session=False):
     thread.start()
     try:
         status.update(phase="ready")
-        report("พร้อมรับเทค · กลับไปกดรันบนกระดาน")
+        report("พร้อมรับเทค · " + gpu.upper() + " · กลับไปกดรันบนกระดาน")
         idle = time.monotonic()
         while time.monotonic()-idle < 1200:
             if proc is not None and proc.poll() is not None:
@@ -260,7 +278,7 @@ def run_colab(session, relative="DWBKit", check_session=False):
                 if (box/"result.json").exists() or (box/"claim.json").exists():
                     continue
                 status.update(phase="rendering",detail="กำลังรับหรือเรนเดอร์เทค")
-                if consume(box,session,worker,process):
+                if consume(box,session,worker,process,gpu=gpu):
                     idle = time.monotonic()
                     print("ส่งเทคกลับกระดานแล้ว",flush=True)
                     status.update(phase="ready",job=None)

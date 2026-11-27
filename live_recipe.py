@@ -5,12 +5,15 @@ from pathlib import Path
 import re
 
 RECIPE = "redcraft_redmix_8-native-v1"
+T4_RECIPE = "redcraft_redmix_8-t4-preview-v1"
+T4_MAX_SECONDS = 5
 FPS = 24
 ASPECTS = {"16:9": (16, 9), "9:16": (9, 16), "1:1": (1, 1)}
 ASSET_PATH = re.compile(r"assets/[a-f0-9]{64}\.png")
 CORE = "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/"
 CHECKPOINT = "redcraftMinimaxH3REDMIX_h3A2AREDMinimax.safetensors"
 ENCODER = "qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors"
+T4_ENCODER = "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
 VIDEO_VAE = "minimax_h3_video_vae_fp16.safetensors"
 AUDIO_VAE = "minimax_h3_audio_vae_fp32.safetensors"
 # (relative Comfy model path, upstream URL, SHA-256, bytes)
@@ -22,6 +25,24 @@ WEIGHTS = [
     ("vae/"+VIDEO_VAE, CORE+"vae/"+VIDEO_VAE, "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522", 5207808496),
     ("vae/"+AUDIO_VAE, CORE+"vae/"+AUDIO_VAE, "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48", 605254808),
 ]
+
+
+# T4 uses the upstream AWQ encoder and the same RedCraft INT8 model and VAEs.
+T4_WEIGHTS = [
+    WEIGHTS[0],
+    ("text_encoders/"+T4_ENCODER, CORE+"text_encoders/"+T4_ENCODER,
+     "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6", 15687142551),
+    *WEIGHTS[2:],
+]
+
+
+def gpu_profile(name):
+    gpu = name.strip().upper()
+    if gpu in ("T4", "TESLA T4", "NVIDIA T4", "NVIDIA TESLA T4"):
+        return "t4"
+    if gpu in ("L4", "NVIDIA L4"):
+        return "l4"
+    raise ValueError(f"เลือก NVIDIA L4 หรือ T4 (พบ {name.strip() or 'ไม่พบ GPU'})")
 
 
 def checksum(path):
@@ -44,21 +65,24 @@ def media_paths(raw):
     return list(dict.fromkeys(paths))
 
 
-def geometry(raw):
+def geometry(raw, recipe=RECIPE):
     w, h = ASPECTS[raw["aspect_ratio"]]
     seconds = raw["seconds"]
     if type(seconds) is not int or not 4 <= seconds <= 15:
         raise ValueError("Expected 4–15 seconds")
-    scale = math.sqrt(.9 * 1024**2 / (w*h))
+    if recipe == T4_RECIPE and seconds > T4_MAX_SECONDS:
+        raise ValueError(f"โหมดพรีวิว T4 รองรับช็อต 4–{T4_MAX_SECONDS} วินาที")
+    megapixels = .08 if recipe == T4_RECIPE else .9
+    scale = math.sqrt(megapixels * 1024**2 / (w*h))
     frames = seconds*FPS
     return round(w*scale/32)*32, round(h*scale/32)*32, frames+(5-frames)%17
 
 
-def make_graph(raw, seed, job_id):
+def make_graph(raw, seed, job_id, recipe=RECIPE):
     media_paths(raw)
     if not re.fullmatch("[0-9a-f]{32}", job_id) or type(seed) is not int or not 0 <= seed < 2**63:
         raise ValueError("Invalid job identity")
-    w,h,frames = geometry(raw)
+    w,h,frames = geometry(raw, recipe)
     nodes = {}
 
     def add(name, kind, **inputs):
@@ -66,9 +90,15 @@ def make_graph(raw, seed, job_id):
         return [name, 0]
 
     model = add("checkpoint", "UNETLoader", unet_name=CHECKPOINT, weight_dtype="default")
-    attention = add("attention", "ModelAttentionBackend", model=model, attention="comfy kitchen attention")
-    shifted = add("shift", "MiniMaxH3SigmaShift", model=attention, shift_video=12.0, shift_audio=3.0)
-    clip = add("encoder", "CLIPLoader", clip_name=ENCODER, type="minimax", device="default")
+    if recipe == T4_RECIPE:
+        model = add("chunk_feed_forward", "MiniMaxChunkFeedForward", model=model, chunks=16, seq_threshold=4096)
+    else:
+        model = add("attention", "ModelAttentionBackend", model=model, attention="comfy kitchen attention")
+    shifted = add("shift", "MiniMaxH3SigmaShift", model=model, shift_video=12.0, shift_audio=3.0)
+    if recipe == T4_RECIPE:
+        shifted = add("low_vram_attention", "MiniMaxLowVRAMAttention", model=shifted, head_chunks=4)
+    clip = add("encoder", "CLIPLoader", clip_name=T4_ENCODER if recipe == T4_RECIPE else ENCODER,
+               type="minimax", device="default")
     vae = add("video_vae", "VAELoader", vae_name=VIDEO_VAE)
     av = add("audio_vae", "VAELoader", vae_name=AUDIO_VAE)
     inputs = dict(clip=clip, prompt=raw["prompt"], width=w, height=h, length=frames, vae=vae)
