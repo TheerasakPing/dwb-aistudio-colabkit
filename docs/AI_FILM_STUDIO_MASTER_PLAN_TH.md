@@ -153,7 +153,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] P0.2 Local HTTP integration/security tests
 - [x] P0.3 History/project recovery tests
 - [x] P0.4 Queue/Drive synchronization race tests
-- [ ] P0.5 File import security tests
+- [x] P0.5 File import security tests
 - [ ] P0.6 Offline E2E smoke test
 Exit: all offline tests pass locally and in CI; evidence and limitations documented.
 
@@ -243,7 +243,8 @@ For every task:
 | 2026-11-28 | main...dev compare | ahead 9, behind 0 | Branch relationship |
 | 2026-11-28 | CI run 46129751758 | 6/6 jobs success; 20 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; compile + JS syntax |
 | 2026-11-28 | CI run 46129955999 | 6/6 jobs success; 25 tests passed in every job | History recovery added; Python 3.11/3.12 × three OS |
-| 2026-11-28 | Local Mac M4 run | 31/31 tests passed; compile + JS syntax passed | Shell Python 3.9.6; HTTP, history and queue fixtures |
+| 2026-11-28 | CI run 46130394916 | 6/6 jobs success; 31 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; compile + JS syntax |
+| 2026-11-28 | Local Mac M4 run | 38/38 tests passed; compile + JS syntax passed | Python 3.12.16 + Pillow 12.3.0; HTTP, history, queue, image fixtures |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.

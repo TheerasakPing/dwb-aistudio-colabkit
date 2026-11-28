@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, shell Python 3.9.6
-สถานะ: Local verification passed; cross-platform CI pending for this phase
+สถานะ: Local + cross-platform CI verified
 
 ## 1. ขอบเขต
 ทดสอบ queue state transitions และ Drive reconciliation โดยใช้ local temporary folders
@@ -46,8 +46,14 @@ Observed:
 - No actual Colab notebook, remote worker, GPU render or real Drive race was executed.
 - These are deterministic regression tests, not proof of all distributed filesystem failure modes.
 
-## 5. Next tasks
-- [ ] File import security review and malformed-image tests
+## 5. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46130394916
+- Commit tested: 3de72e91c4d208efcc4fe93335a862a879d84afa
+- 6/6 jobs succeeded on Windows/macOS/Ubuntu and Python 3.11/3.12
+- Every job ran all 31 tests successfully; compile and JavaScript syntax checks passed
+
+## 6. Next tasks
+- [x] File import security review and malformed-image tests added; see PHASE0_5_FILE_IMPORT_SECURITY_TH.md
 - [ ] Offline E2E smoke test
-- [ ] Cross-platform CI for this phase; inspect all six job logs
+- [x] Run 46130394916: inspect all six job logs; 31 tests passed in each job
 - [ ] Review missing-Origin local CSRF hardening without breaking CLI compatibility

@@ -20,6 +20,7 @@ DEFAULT_TARGET = {"model": "MiniMax H3", "gpu": "Google Colab NVIDIA L4",
                   "audio": "native", "fps": 24, "megapixels": 0.9}
 ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
 ASSET = re.compile(r"assets/[a-f0-9]{64}\.png")
+MAX_IMAGE_PIXELS = 80_000_000
 
 
 def digest(data):
@@ -60,9 +61,17 @@ def read_json(path):
 
 def import_image(root, source):
     from PIL import Image, ImageOps
+    root = Path(root).resolve()
+    assets = root / "assets"
+    if assets.is_symlink() or not assets.is_dir() or assets.resolve().parent != root:
+        raise ValueError("โฟลเดอร์ assets ไม่ถูกต้อง")
     with Image.open(source) as image:
         if image.format not in {"PNG", "JPEG", "WEBP"}:
             raise ValueError("รองรับภาพ PNG, JPEG และ WebP")
+        if (type(image.width) is not int or type(image.height) is not int
+                or image.width <= 0 or image.height <= 0
+                or image.width * image.height > MAX_IMAGE_PIXELS):
+            raise ValueError("ภาพมีขนาดใหญ่เกินกำหนด (สูงสุด 80 ล้านพิกเซล)")
         frame = ImageOps.exif_transpose(image)
         rgba = "A" in frame.getbands() or "transparency" in frame.info
         pixels = frame.convert("RGBA" if rgba else "RGB")
@@ -70,10 +79,12 @@ def import_image(root, source):
         data = io.BytesIO()
         pixels.save(data, format="PNG")
     content = data.getvalue()
-    relative = f"assets/{digest(content)}.png"
-    if not (root / relative).exists():
-        save(root / relative, content)
-    return relative
+    target = assets / (digest(content) + ".png")
+    if target.is_symlink() or (target.exists() and target.resolve().parent != assets):
+        raise ValueError("ไฟล์ภาพปลายทางไม่ถูกต้อง")
+    if not target.exists():
+        save(target, content)
+    return "assets/" + target.name
 
 
 def required_text(value, label):
