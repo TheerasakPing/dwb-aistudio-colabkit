@@ -237,6 +237,9 @@ def verify_migration_backup(metadata_path):
     if backup_candidate.is_symlink():
         raise ValueError("Migration backup directory is a symlink")
     backup = backup_candidate.resolve()
+    metadata_root = metadata_path.resolve().parent
+    if not backup.is_relative_to(metadata_root):
+        raise ValueError("Migration backup path must remain inside the metadata directory")
     if not backup.is_dir():
         raise ValueError("Migration backup directory is missing or unsafe")
     actual = _project_files(backup)

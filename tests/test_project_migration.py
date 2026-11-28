@@ -122,6 +122,15 @@ class ProjectMigrationTests(unittest.TestCase):
             rollback_manifest_migration(self.root, result["backup_metadata"])
         self.assertTrue((self.root / "project.manifest.json").is_file())
 
+    def test_backup_metadata_cannot_point_outside_its_directory(self):
+        result = apply_manifest_migration(self.root, self.backups)
+        metadata_path = Path(result["backup_metadata"])
+        metadata = json.loads(metadata_path.read_text())
+        metadata["backup_path"] = str(self.base / "outside-backup")
+        metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "inside the metadata directory"):
+            verify_migration_backup(metadata_path)
+
     def test_modified_manifest_prevents_rollback(self):
         result = apply_manifest_migration(self.root, self.backups)
         (self.root / "project.manifest.json").write_text("{}")

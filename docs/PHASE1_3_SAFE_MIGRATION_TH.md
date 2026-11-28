@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.12.16
-สถานะ: Implemented and locally verified; cross-platform CI pending
+สถานะ: Cross-platform CI passed for 66-test migration baseline; final metadata-path hardening locally verified, CI pending
 
 ## 1. Implementation
 เพิ่ม `project_migration.py`:
@@ -33,7 +33,7 @@ Environment: macOS ARM64, Python 3.12.16
 ไม่มี manifest ถูกสร้างใน examples ทั้งสองชุด
 
 ## 4. Migration Tests
-11 tests:
+12 tests:
 - Dry-run is read-only and exact write scope
 - Timestamp provenance from first history event
 - Empty history uses migration timestamp provenance
@@ -56,8 +56,8 @@ Environment: macOS ARM64, Python 3.12.16
 ```
 
 Observed:
-- Migration tests: 11 passed
-- Full suite: 66 passed in 9.350 seconds
+- Migration tests: 12 passed
+- Full suite: 67 passed in 10.018 seconds
 - Python compile: PASS
 - Five JavaScript syntax checks: PASS
 - Exit code: 0
@@ -82,7 +82,7 @@ python project_migration.py rollback /path/to/project --metadata /path/to/backup
 - Real example projects were dry-run only; no manifest was created in the repository examples.
 - Backup copies the entire project including renders and may require substantial free disk space.
 - Rollback removes the exact generated manifest; it does not revert unrelated user edits made after migration.
-- Cross-platform CI for this Phase 1.3 implementation is pending.
+- Baseline CI run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46132818175 (6/6 jobs; 66 tests per job).\n- Follow-up backup metadata path containment adds one test; its CI run is pending.
 - Full JSON Schema validator integration remains a follow-up; current inspector validates required v1 contract fields directly.
 
 ## 8. Next
