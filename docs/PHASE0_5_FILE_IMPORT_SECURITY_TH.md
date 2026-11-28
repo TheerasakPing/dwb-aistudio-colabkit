@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.12.16, Pillow 12.3.0
-สถานะ: Local verification passed; cross-platform CI pending for this phase
+สถานะ: Local + cross-platform CI verified
 
 ## 1. Findings and code changes
 - ตรวจสอบ `dwb.import_image()` และเส้นทางการจัดเก็บ Asset
@@ -50,14 +50,20 @@ Observed:
 - Pillow: 12.3.0
 - Installed only inside the project workspace on Data drive; system Python unchanged.
 
-## 5. Limitations / review notes
-- Cross-platform CI for this exact change is pending.
+## 5. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46130687884
+- Commit tested: 4691516348acd96b753e20451029220bcae3b268
+- 6/6 jobs succeeded on Windows/macOS/Ubuntu and Python 3.11/3.12
+- Every job ran all 38 tests successfully; compile and JavaScript syntax checks passed
+
+## 6. Limitations / review notes
+- Cross-platform CI verified for this exact change in run 46130687884.
 - Pixel limit is an application-level safeguard, not a full image decoder sandbox.
 - Symlink checks reduce path escape risk; filesystem race hardening remains subject to local OS semantics.
 - Tests use temporary directories; no user project media was modified.
 - No cloud upload, GPU or Colab workflow was exercised.
 
-## 6. Next tasks
-- [ ] Offline E2E smoke test using a temporary workspace
+## 7. Next tasks
+- [x] Offline E2E smoke test added; see PHASE0_6_OFFLINE_E2E_TH.md
 - [ ] Review local CSRF/missing-Origin policy while preserving CLI compatibility
-- [ ] Run and inspect all six CI jobs for this commit
+- [x] Run 46130687884: inspect all six job logs; 38 tests passed in each job
