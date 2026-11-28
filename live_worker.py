@@ -124,12 +124,21 @@ def render(job, box):
     return run_graph(workflow,"kit_"+job["id"])
 
 
-def run_graph(workflow, prefix):
+def run_graph(workflow, prefix, *, timeout_seconds=3600, poll_interval=3):
+    if timeout_seconds <= 0 or poll_interval <= 0:
+        raise ValueError("ComfyUI timeout และ poll interval ต้องมากกว่า 0")
     prompt_id = request("/prompt",{"prompt":workflow})["prompt_id"]
+    deadline = time.monotonic() + timeout_seconds
     while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"ComfyUI ไม่ส่งผลลัพธ์ภายใน {timeout_seconds} วินาที · ตรวจ comfy.log")
         record = request("/history/"+prompt_id).get(prompt_id)
         if not record:
-            time.sleep(3)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"ComfyUI ไม่ส่งผลลัพธ์ภายใน {timeout_seconds} วินาที · ตรวจ comfy.log")
+            time.sleep(min(poll_interval, remaining))
             continue
         if record.get("status",{}).get("status_str") == "error":
             raise RuntimeError("ComfyUI render failed · ดูรายละเอียดใน /content/dwbkit/comfy.log")
