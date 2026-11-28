@@ -1,5 +1,3 @@
-[Reading 256 lines from start (total: 256 lines, 0 remaining)]
-
 # แผนแม่บท AI Film Studio
 > เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
 > Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | สถานะเอกสาร: Draft ที่ใช้เป็นแผนดำเนินงาน
