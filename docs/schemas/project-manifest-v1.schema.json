@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DWB AI Film Studio Project Manifest v1",
+  "description": "Metadata index for a DWB project. Canonical project files remain the source of truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "project_schema_version",
+    "project_id",
+    "created_at",
+    "updated_at",
+    "application",
+    "storage"
+  ],
+  "properties": {
+    "manifest_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "project_schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "const": "dwb-aistudio-colabkit"
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonical", "derived"],
+      "properties": {
+        "canonical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["plan", "script", "review", "history", "assets"],
+          "properties": {
+            "plan": { "type": "string", "const": "shots.json" },
+            "script": { "type": "string", "const": "SCRIPT.md" },
+            "review": { "type": "string", "const": "review.json" },
+            "history": { "type": "string", "const": "history/" },
+            "assets": { "type": "string", "const": "assets/" }
+          }
+        },
+        "derived": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["board_markdown", "board_html", "h3_inputs"],
+          "properties": {
+            "board_markdown": { "type": "string", "const": "BOARD.md" },
+            "board_html": { "type": "string", "const": "BOARD.html" },
+            "h3_inputs": { "type": "string", "const": "h3_inputs.json" }
+          }
+        }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["migrated_at", "source_format"],
+      "properties": {
+        "migrated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_format": {
+          "type": "string",
+          "const": "legacy-folder-v1"
+        }
+      }
+    }
+  }
+}

@@ -159,12 +159,15 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] Final offline suite: 40/40 local tests and 6/6 cross-platform CI jobs
 Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/render certification remains outside Phase 0.
 
-### Phase 1 — Product Foundation
-- [ ] Project manifest and schema version
-- [ ] Safe migration and rollback
-- [ ] Asset registry and integrity checks
-- [ ] Backup/restore and project portability
-Exit: old projects open unchanged; backup can be restored and verified.
+### Phase 1 — Product Foundation (เริ่มแล้ว)
+- [x] P1.0 Baseline data-model audit จาก legacy examples 2 โปรเจกต์
+- [x] P1.1 Project Manifest v1 contract และ JSON Schema draft
+- [x] P1.2 Read-only Project Inspector และ schema validator (local verified; CI pending)
+- [ ] P1.3 Safe manifest migration, dry-run, backup และ rollback
+- [ ] P1.4 Asset Registry และ integrity report
+- [ ] P1.5 Backup / Restore พร้อม checksum และ path safety
+เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md)
+Exit: legacy projects open unchanged; migration is idempotent/rollbackable; backup/restore round trip verified.
 
 ### Phase 2 — Story & Pre-production
 - [ ] Story workspace and screenplay editor
@@ -250,6 +253,7 @@ For every task:
 | 2026-11-28 | CI run 46130913961 | 6/6 jobs success; 39 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; offline E2E |
 | 2026-11-28 | CI run 46131231741 | 6/6 jobs success; 40 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; Origin marker + E2E |
 | 2026-11-28 | Local Mac M4 run | 40/40 tests passed; compile + JS syntax passed | Python 3.12.16 + Pillow 12.3.0; Origin marker + offline E2E |
+| 2026-11-28 | Phase 1 local inspector | 54/54 tests passed; compile + JS syntax passed | Python 3.12.16; project inspector + manifest contract tests; CI pending |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.
