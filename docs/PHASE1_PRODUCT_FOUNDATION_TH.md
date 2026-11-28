@@ -99,11 +99,11 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] กำหนด manifest filename และ version fields
 - [x] สร้าง JSON Schema draft v1
 - [x] Review schema กับ legacy edge cases
-- [x] เพิ่ม schema contract tests; full JSON Schema validator integration remains follow-up
+- [x] เพิ่ม schema contract tests และ Draft 2020-12 meta-schema validation
 
 ### P1.2 — Read-only Project Inspector
 - [x] ตรวจ project root และ required files
-- [x] ตรวจ JSON parse และ basic contract ของ plan/review/history; full JSON Schema integration pending
+- [x] ตรวจ JSON parse และ basic contract ของ plan/review/history; Manifest ใช้ Draft 2020-12 validator + FormatChecker
 - [x] ตรวจ sequence/continuity ของ history numbers
 - [x] ตรวจ pending marker แบบ read-only; migration ถูก block จนกว่าจะ recover แยกต่างหาก
 - [x] ตรวจ asset references, SHA-256 และ missing/orphan files
@@ -126,7 +126,7 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] ห้ามลบไฟล์อัตโนมัติ (cross-platform CI verified in run 46137816143)
 
 ### P1.5 — Backup / Restore
-รายงาน: [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md)
+รายงาน: [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md) · [Phase 1.6 JSON Schema Validation](PHASE1_6_JSON_SCHEMA_VALIDATION_TH.md)
 - [x] Backup format versioned (ZIP format v1)
 - [x] SHA-256 checksum manifest พร้อม file size
 - [x] Include canonical, history, assets และ renders ตาม policy
@@ -137,9 +137,19 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] Round-trip backup/restore E2E ด้วย legacy fixture
 - [x] Python API + CLI: create / verify / restore
 - [x] Core service/CLI cross-platform CI: run 46137816143, 6/6 jobs, 100 tests per job
-- [x] HTTP API + graphical Backup / Restore wizard implemented locally; 9 HTTP/static UI tests; full suite 110/110
-- [ ] Cross-platform CI for latest API/UI revision
+- [x] HTTP API + graphical Backup / Restore wizard; CI run 46139427940, 6/6 jobs, 110 tests per job
+- [x] Cross-platform CI for latest API/UI revision: run 46139427940, 6/6 jobs, 110 tests per job
 - [ ] Visual browser E2E and progress/cancel-safe UI
+
+### P1.6 — Manifest JSON Schema Validation Integration
+รายงาน: [Phase 1.6 JSON Schema Validation](PHASE1_6_JSON_SCHEMA_VALIDATION_TH.md)
+- [x] ใช้ Draft 2020-12 Validator ใน Project Inspector
+- [x] เปิด FormatChecker สำหรับ UUID และ RFC3339 date-time
+- [x] ตรวจ required fields, additionalProperties และ migration provenance
+- [x] เพิ่ม dependency ลง requirements และให้ CI ติดตั้งจาก manifest เดียวกัน
+- [x] เพิ่ม regression tests; local suite 116/116 ผ่าน
+- [ ] Cross-platform CI for this phase
+- [ ] Packaged-app schema resource test
 
 ## 6. Test Matrix / Acceptance Criteria
 | Case | Expected |
@@ -167,7 +177,9 @@ Phase 1 exit criteria:
 2. [x] Manifest v1 contract/schema draft and migration dry-run/apply/rollback.
 3. [x] Build Asset Registry read-only report.
 4. [x] Implement versioned backup/restore service, CLI and round-trip security tests.
-5. [x] Add graphical Backup / Restore wizard (local implementation; static JS and HTTP integration pass).\n6. [ ] Verify browser E2E and latest cross-platform CI.
+5. [x] Add graphical Backup / Restore wizard (cross-platform CI verified).
+6. [x] Integrate full JSON Schema validator for Manifest v1 (local 116/116; CI pending).
+7. [ ] Verify visual browser E2E and packaged-app schema resource.
 
 ## 8. Non-goals for Phase 1
 - No rewrite of the existing project data model.

@@ -77,7 +77,7 @@
     "migration": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["migrated_at", "source_format"],
+      "required": ["migrated_at", "source_format", "created_at_source"],
       "properties": {
         "migrated_at": {
           "type": "string",

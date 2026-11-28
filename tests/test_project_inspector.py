@@ -16,6 +16,31 @@ SECOND_VERSE = REPO / "examples" / "second-verse"
 YUNA = REPO / "examples" / "yuna"
 
 
+def valid_manifest():
+    return {
+        "manifest_version": 1,
+        "project_schema_version": 1,
+        "project_id": str(uuid.uuid4()),
+        "created_at": "2026-11-28T00:00:00+00:00",
+        "updated_at": "2026-11-28T00:00:00+00:00",
+        "application": {"id": "dwb-aistudio-colabkit"},
+        "storage": {
+            "canonical": {
+                "plan": "shots.json",
+                "script": "SCRIPT.md",
+                "review": "review.json",
+                "history": "history/",
+                "assets": "assets/",
+            },
+            "derived": {
+                "board_markdown": "BOARD.md",
+                "board_html": "BOARD.html",
+                "h3_inputs": "h3_inputs.json",
+            },
+        },
+    }
+
+
 class ProjectInspectorTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -37,6 +62,43 @@ class ProjectInspectorTests(unittest.TestCase):
         self.assertEqual(yuna["derived_missing"], ["h3_inputs.json"])
         self.assertFalse((SECOND_VERSE / "project.manifest.json").exists())
         self.assertFalse((YUNA / "project.manifest.json").exists())
+
+    def inspect_manifest(self, manifest):
+        (self.root / "project.manifest.json").write_text(
+            json.dumps(manifest), encoding="utf-8"
+        )
+        return inspect_project(self.root)
+
+    def test_manifest_rejects_unknown_top_level_properties(self):
+        manifest = valid_manifest()
+        manifest["unexpected"] = "not allowed"
+        report = self.inspect_manifest(manifest)
+        self.assertFalse(report["ok"])
+        self.assertIn("manifest_additional_properties_invalid", {i["code"] for i in report["issues"]})
+
+    def test_manifest_rejects_missing_required_fields(self):
+        manifest = valid_manifest()
+        del manifest["storage"]
+        report = self.inspect_manifest(manifest)
+        self.assertFalse(report["ok"])
+        self.assertIn("manifest_required_fields_missing", {i["code"] for i in report["issues"]})
+
+    def test_manifest_rejects_invalid_uuid_format(self):
+        manifest = valid_manifest()
+        manifest["project_id"] = "not-a-uuid"
+        report = self.inspect_manifest(manifest)
+        self.assertFalse(report["ok"])
+        self.assertIn("manifest_project_id_invalid", {i["code"] for i in report["issues"]})
+
+    def test_migration_manifest_requires_created_at_provenance(self):
+        manifest = valid_manifest()
+        manifest["migration"] = {
+            "migrated_at": "2026-11-28T00:00:00+00:00",
+            "source_format": "legacy-folder-v1",
+        }
+        report = self.inspect_manifest(manifest)
+        self.assertFalse(report["ok"])
+        self.assertIn("manifest_migration_invalid", {i["code"] for i in report["issues"]})
 
     def test_valid_manifest_v1_is_accepted(self):
         manifest = {

@@ -1,8 +1,11 @@
 """Read-only integrity inspector for legacy and manifest-based DWB projects."""
 from datetime import datetime
+from functools import lru_cache
 import json
 from pathlib import Path
-import uuid
+
+from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema.exceptions import SchemaError
 
 import dwb
 import graph
@@ -23,6 +26,40 @@ def _timestamp(value):
         return False
 
 
+@lru_cache(maxsize=1)
+def _manifest_validator():
+    schema_path = Path(__file__).resolve().parent / "docs" / "schemas" / "project-manifest-v1.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema, format_checker=FormatChecker())
+
+
+def _manifest_error_code(error):
+    path = tuple(error.absolute_path)
+    field = path[0] if path else None
+    if field == "manifest_version":
+        return "manifest_version_unsupported"
+    if field == "project_schema_version":
+        return "project_schema_version_unsupported"
+    if field == "project_id":
+        return "manifest_project_id_invalid"
+    if field == "created_at":
+        return "manifest_created_at_invalid"
+    if field == "updated_at":
+        return "manifest_updated_at_invalid"
+    if field == "application":
+        return "manifest_application_invalid"
+    if field == "storage":
+        return "manifest_storage_contract_invalid"
+    if field == "migration":
+        return "manifest_migration_invalid"
+    if error.validator == "required":
+        return "manifest_required_fields_missing"
+    if error.validator == "additionalProperties":
+        return "manifest_additional_properties_invalid"
+    return "manifest_schema_invalid"
+
+
 def _manifest_issues(root):
     path = root / "project.manifest.json"
     if path.is_symlink():
@@ -33,50 +70,21 @@ def _manifest_issues(root):
         manifest = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return False, ["manifest_invalid_json"]
-    issues = []
     if not isinstance(manifest, dict):
         return False, ["manifest_not_object"]
-    if type(manifest.get("manifest_version")) is not int or manifest.get("manifest_version") != 1:
-        issues.append("manifest_version_unsupported")
-    if type(manifest.get("project_schema_version")) is not int or manifest.get("project_schema_version") != 1:
-        issues.append("project_schema_version_unsupported")
     try:
-        uuid.UUID(manifest.get("project_id", ""))
-    except (ValueError, TypeError, AttributeError):
-        issues.append("manifest_project_id_invalid")
-    if not _timestamp(manifest.get("created_at")):
-        issues.append("manifest_created_at_invalid")
-    if not _timestamp(manifest.get("updated_at")):
-        issues.append("manifest_updated_at_invalid")
-    if manifest.get("application") != {"id": "dwb-aistudio-colabkit"}:
-        issues.append("manifest_application_invalid")
-    storage = manifest.get("storage")
-    if not isinstance(storage, dict):
-        issues.append("manifest_storage_invalid")
-    else:
-        expected = {
-            "canonical": {
-                "plan": "shots.json", "script": "SCRIPT.md", "review": "review.json",
-                "history": "history/", "assets": "assets/",
-            },
-            "derived": {
-                "board_markdown": "BOARD.md", "board_html": "BOARD.html",
-                "h3_inputs": "h3_inputs.json",
-            },
-        }
-        if storage != expected:
-            issues.append("manifest_storage_contract_invalid")
-    migration = manifest.get("migration")
-    if migration is not None:
-        if not isinstance(migration, dict):
-            issues.append("manifest_migration_invalid")
-        else:
-            if not _timestamp(migration.get("migrated_at")):
-                issues.append("manifest_migrated_at_invalid")
-            if migration.get("source_format") != "legacy-folder-v1":
-                issues.append("manifest_source_format_invalid")
-            if migration.get("created_at_source") not in ("history-first-event", "migration-time"):
-                issues.append("manifest_created_at_source_invalid")
+        validator = _manifest_validator()
+    except (OSError, ValueError, SchemaError):
+        return False, ["manifest_schema_unavailable"]
+    errors = sorted(
+        validator.iter_errors(manifest),
+        key=lambda error: (tuple(str(part) for part in error.absolute_path), error.message),
+    )
+    issues = []
+    for error in errors:
+        code = _manifest_error_code(error)
+        if code not in issues:
+            issues.append(code)
     return not issues, issues
 
 

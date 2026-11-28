@@ -41,7 +41,7 @@
 - Frontend: `web/index.html`, JavaScript และ CSS ใน `web/`
 - ตัวอย่าง: `examples/second-verse`, `examples/yuna`
 - เอกสาร: `README.md`, `README_TH.md`, `AGENTS.md`, `H3_PROMPT_TH.md`
-- Dependency ที่ระบุใน `requirements.txt`: Pillow
+- Dependencies ที่ระบุใน `requirements.txt`: Pillow และ `jsonschema[format]`
 - ภาพตัวอย่างและประวัติ revision ถูกเก็บอยู่ใน repository
 
 ### ช่องว่างที่ต้องตรวจ/เติม

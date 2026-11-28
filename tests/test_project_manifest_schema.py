@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import unittest
 
+from jsonschema import Draft202012Validator
+
 
 SCHEMA_PATH = (
     Path(__file__).resolve().parents[1]
@@ -18,6 +20,15 @@ class ProjectManifestSchemaTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["project_schema_version"]["const"], 1)
         self.assertIn("project_id", schema["required"])
         self.assertIn("storage", schema["required"])
+
+    def test_schema_passes_draft_2020_12_meta_validation(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+
+    def test_schema_declares_required_migration_provenance(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        required = schema["properties"]["migration"]["required"]
+        self.assertIn("created_at_source", required)
 
     def test_canonical_paths_preserve_legacy_layout(self):
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
