@@ -171,6 +171,48 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
 
+    def test_fountain_import_outline_export_and_history_are_lossless(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        source = (
+            "Title: คืนสุดท้าย\r\nAuthor: Test Writer\r\n\r\n"
+            "INT. ห้องคาราโอเกะ - NIGHT\r\n\r\n"
+            "ซากุระ\r\n(เบา ๆ)\r\nฉันจะรอเธอ\r\n\r\n"
+            "CUT TO:\r\n\r\nEXT. ชานชาลา - DAWN\r\n\r\n"
+            "@YUNA\r\nWe should go.\r\n"
+        )
+        status, imported = self.request("POST", path, {
+            "version": 1, "op": "fountain_import", "text": source,
+        })
+        self.assertEqual(status, 200, imported)
+        self.assertEqual(imported["number"], 2)
+        self.assertEqual(imported["script"], source)
+
+        status, outline = self.request("GET", path + "/screenplay/outline")
+        self.assertEqual(status, 200)
+        self.assertEqual(outline["stats"]["scenes"], 2)
+        self.assertEqual(outline["characters"], ["ซากุระ", "YUNA"])
+        self.assertEqual(outline["title_page"]["Title"], "คืนสุดท้าย")
+
+        status, exported = self.request("GET", path + "/screenplay/fountain")
+        self.assertEqual(status, 200)
+        self.assertEqual(exported, source.encode("utf-8"))
+        self.assertEqual((self.workspace / created["id"] / "SCRIPT.md").read_bytes(), source.encode("utf-8"))
+
+        status, rows = self.request("GET", path + "/history")
+        self.assertEqual(status, 200)
+        self.assertEqual([row["number"] for row in rows], [2, 1])
+
+    def test_fountain_import_rejects_stale_revision(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        status, result = self.request("POST", f"/api/boards/{created['id']}", {
+            "version": 0, "op": "fountain_import", "text": "INT. ROOM - DAY\n",
+        })
+        self.assertEqual(status, 409)
+        self.assertIn("ฉบับใหม่", result["error"])
+
     def test_scene_and_shot_mapping_is_revisioned_and_preserved(self):
         status, created = self.create_project()
         self.assertEqual(status, 200)

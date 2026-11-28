@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -320,7 +320,28 @@ function sceneForm(key){
   $('f-order').min=1;
   if(past)readonly();
 }
-$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('add').onclick=()=>shotForm(null);
+async function screenplayWorkspace(){
+  try{
+    const outline=await api(url()+'/screenplay/outline');
+    const stats=outline.stats;
+    const sceneRows=outline.scenes.map(scene=>'<li><span>'+esc(String(scene.number).padStart(2,'0'))+'</span><strong>'+esc(scene.heading)+'</strong><small>บรรทัด '+scene.line+'</small></li>').join('');
+    const characters=outline.characters.length?outline.characters.map(name=>'<span class="fountain-character">'+esc(name)+'</span>').join(''):'<span class="note">ยังไม่พบ Character Cue</span>';
+    modal('บทภาพยนตร์ · Fountain',
+      '<div class="fountain-stats"><div><strong>'+stats.scenes+'</strong><small>ฉาก</small></div><div><strong>'+stats.characters+'</strong><small>ตัวละคร</small></div><div><strong>'+stats.dialogue_blocks+'</strong><small>บทพูด</small></div><div><strong>'+stats.words+'</strong><small>คำ</small></div></div>'+
+      '<h3>Scene Outline</h3>'+(sceneRows?'<ol class="fountain-scenes">'+sceneRows+'</ol>':'<p class="note">ไม่พบ Scene Heading มาตรฐาน เนื้อหาต้นฉบับยังคงอยู่ครบ</p>')+
+      '<h3>ตัวละคร</h3><div class="fountain-characters">'+characters+'</div>'+
+      '<a class="fountain-export" href="'+url()+'/screenplay/fountain">ดาวน์โหลดต้นฉบับ .fountain</a>'+
+      (past?'':'<label for="fountainFile">นำเข้าไฟล์ Fountain (.fountain / .txt)</label><input id="fountainFile" type="file" accept=".fountain,.txt,text/plain"><button type="button" id="importFountain" class="primary">นำเข้าและบันทึกเป็นฉบับใหม่</button>'),'',null);
+    if(!past)$('importFountain').onclick=async()=>{
+      const file=$('fountainFile').files[0];
+      if(!file){$('error').textContent='เลือกไฟล์ Fountain ก่อน';return;}
+      if(file.size>24*1024*1024){$('error').textContent='ไฟล์ต้องมีขนาดไม่เกิน 24 MB';return;}
+      try{const bytes=await file.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);await mutate({op:'fountain_import',text},live);$('editor').close();}
+      catch(err){error(err);}
+    };
+  }catch(err){error(err);}
+}
+$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+

@@ -25,6 +25,7 @@ import review_cut
 import ffmpeg_setup
 import project_backup
 import story as story_model
+import screenplay
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -103,6 +104,13 @@ def change(root, old, body):
     if op == "script":
         plan["title"], script = body["title"], body["script"]
         action = "แก้ไขบท"
+    elif op == "fountain_import":
+        source = body.get("text")
+        if not isinstance(source, str):
+            raise ValueError("ไฟล์ Fountain ต้องเป็นข้อความ UTF-8")
+        screenplay.parse_fountain(source)
+        script = screenplay.export_fountain(source)
+        action = "นำเข้าบท Fountain"
     elif op == "add_asset":
         dwb.required_text(body["label"], "ชื่อการ์ด")
         image = dwb.import_image(root, io.BytesIO(base64.b64decode(body["upload"], validate=True)))
@@ -365,7 +373,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,f.read_bytes(),"image/png")
                 return
             with MUTATIONS, dwb.locked(root):
-                if tail == ["live"]:
+                if not post and tail == ["screenplay", "outline"]:
+                    result = screenplay.parse_fountain(history.current(root)["script"])
+                elif not post and tail == ["screenplay", "fountain"]:
+                    source = screenplay.export_fountain(history.current(root)["script"])
+                    self.send_data(200, source.encode("utf-8"), "text/plain; charset=utf-8",
+                                   download_name="screenplay.fountain")
+                    return
+                elif tail == ["live"]:
                     drive = live_queue.ProjectDrive(root,self.server.drive_config)
                     result = (live_queue.action(root, drive, body) if post else
                               live_queue.public(live_queue.load(root), drive))

@@ -57,7 +57,9 @@ def current(root):
     from dwb import revision_of
     recover(root)
     plan = read(root / "shots.json")
-    script = (root / "SCRIPT.md").read_text(encoding="utf-8-sig")
+    # Decode bytes directly: text-mode universal-newline conversion would
+    # silently turn Fountain CRLF/CR line endings into LF on every load.
+    script = (root / "SCRIPT.md").read_bytes().decode("utf-8")
     rev = revision_of(plan, script)
     review = read(root / "review.json") if (root / "review.json").exists() else {}
     if review.get("revision") != rev:
