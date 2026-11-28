@@ -206,6 +206,10 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         self.assertEqual(retry["seed"], original["seed"])
         self.assertEqual(retry["input_assets"], original["input_assets"])
         self.assertEqual(result["jobs"][1]["status"], "queued")
+        duplicate = live_queue.action(self.root, self.drive, {
+            "op": "retry", "id": REQUEST, "session": SESSION,
+        })
+        self.assertEqual(len(duplicate["jobs"]), 2)  # Duplicate click does not queue another retry.
         live_queue.reconcile(self.root, self.drive)
         retry_box = self.drive.folder(SESSION) / "to" / WORKER / retry["id"]
         self.assertTrue((retry_box / "request.json").is_file())
@@ -220,6 +224,18 @@ class LiveQueueRecoveryTests(unittest.TestCase):
                 "op": "retry", "id": REQUEST, "session": SESSION,
             })
         self.assertEqual(len(live_queue.load(self.root)["jobs"]), 1)
+
+    def test_retry_attempt_number_increases_across_failed_retry_chain(self):
+        self._fail_published_job()
+        first = live_queue.action(self.root, self.drive, {"op": "retry", "id": REQUEST, "session": SESSION})
+        retry_id = first["jobs"][1]["id"]
+        state = live_queue.load(self.root)
+        retry = state["jobs"][1]
+        retry.update(status="failed", error="retry also failed")
+        live_queue.save(self.root, state)
+        second = live_queue.action(self.root, self.drive, {"op": "retry", "id": retry_id, "session": SESSION})
+        self.assertEqual(second["jobs"][2]["attempt"], 3)
+        self.assertEqual(second["jobs"][2]["retry_of"], retry_id)
 
     def test_legacy_failed_job_without_provider_metadata_can_retry_safely(self):
         self._fail_published_job()

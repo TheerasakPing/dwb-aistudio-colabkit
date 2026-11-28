@@ -11,7 +11,11 @@ TOKEN = re.compile(r"[a-f0-9]{32}")
 def manifest_path(project_root, generation_id):
     if not isinstance(generation_id, str) or not TOKEN.fullmatch(generation_id):
         raise ValueError("รหัส Generation ไม่ถูกต้อง")
-    return Path(project_root) / "renders" / "manifests" / (generation_id + ".json")
+    render_dir = Path(project_root) / "renders"
+    manifest_dir = render_dir / "manifests"
+    if render_dir.is_symlink() or manifest_dir.is_symlink():
+        raise ValueError("Generation manifest directory ต้องไม่เป็น Symbolic Link")
+    return manifest_dir / (generation_id + ".json")
 
 
 def build(project_root, job, output_path):

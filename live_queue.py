@@ -247,6 +247,9 @@ def action(root, drive, body):
         elif op == "select" and job["status"] == "done" and not job.get("source"):
             state["selected"][job["shot"]] = job["id"]
         elif op == "retry" and job["status"] == "failed":
+            prior_retries = [row for row in state["jobs"] if row.get("retry_of") == job["id"]]
+            if any(row["status"] in IN_FLIGHT | {"queued", "done"} for row in prior_retries):
+                return public(state, drive)  # Retry is idempotent while a retry is active or successful.
             if not session or body.get("session") != session["id"]:
                 raise FileExistsError("เปิด Live session ปัจจุบันก่อน Retry")
             pulse = worker_status(drive, session)
@@ -259,7 +262,8 @@ def action(root, drive, body):
                 if not source or not movie.is_file() or checksum(movie) != job.get("source_sha256"):
                     raise ValueError("ไฟล์ต้นฉบับของงาน Upscale ไม่ครบหรือแฮชไม่ตรง")
                 retry_job = upscale_job(source, retry_id, session, pulse["worker"])
-                retry_job["attempt"] = int(job.get("attempt", 1)) + 1
+                retry_job["attempt"] = max([int(job.get("attempt", 1))] +
+                                            [int(row.get("attempt", 1)) for row in prior_retries]) + 1
                 retry_job["retry_of"] = job["id"]
             else:
                 provider = get_provider(job.get("provider", "h3-colab"))
@@ -268,10 +272,12 @@ def action(root, drive, body):
                     "error", "dispatch_at", "published_at", "started_at", "claim_file_at",
                     "render_finished_at", "prepare_seconds", "process_seconds", "ended_at",
                 }}
+                attempt = max([int(job.get("attempt", 1))] +
+                              [int(row.get("attempt", 1)) for row in prior_retries]) + 1
                 retry_job.update(id=retry_id, session=session["id"], relative=session.get("relative"),
                                  worker=pulse["worker"], provider=provider.provider_id, provider_version=provider.version,
                                  input_assets=pinned_assets, status="queued", created=time.time(),
-                                 attempt=int(job.get("attempt", 1)) + 1, retry_of=job["id"])
+                                 attempt=attempt, retry_of=job["id"])
             state["jobs"].append(retry_job)
         else:
             raise FileExistsError("สถานะเทคเปลี่ยนแล้ว")

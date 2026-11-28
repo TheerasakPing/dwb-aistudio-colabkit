@@ -249,7 +249,8 @@ function livePanel(state) {
       else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×',!dual||Boolean(child));
       if(!j.source&&!chosen)actions+=takeAction('select',j.id,'เลือกใช้');
     }
-    if(j.status==='failed')actions+=takeAction('retry',j.id,'Retry ด้วย Input เดิม',!ready||!session||j.session!==session.id);
+    const retryExists=state.jobs.some(row=>row.retry_of===j.id&&['queued','sending','running','done'].includes(row.status));
+    if(j.status==='failed'&&!retryExists)actions+=takeAction('retry',j.id,'Retry ด้วย Input เดิม',pulse?.phase!=='ready'||!session||j.session!==session.id);
     const name=(shot?'':j.shot+' · ')+'เทค '+j.take;
     return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':j.gpu==='t4'?'พรีวิว T4':'ต้นฉบับ')+'</em></div>'+
       '<small class="take-meta">'+esc('ฉบับ '+j.version+' · '+label+(j.attempt>1?' · ครั้งที่ '+j.attempt:'')+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+

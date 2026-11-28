@@ -46,6 +46,8 @@ class H3ColabProvider:
         recipe = T4_RECIPE if gpu_profile == "t4" else RECIPE
         paths = media_paths(raw)
         root = Path(project_root).resolve()
+        if (root / "assets").is_symlink():
+            raise ValueError("Asset Library ต้องไม่เป็น Symbolic Link")
         assets_root = (root / "assets").resolve()
         inputs = []
         for relative in paths:
@@ -84,6 +86,8 @@ class H3ColabProvider:
                 or [item.get("path") for item in declared] != paths):
             raise ValueError("รายการ Input Asset ของ Generation เดิมไม่ตรงกัน")
         root = Path(project_root).resolve()
+        if (root / "assets").is_symlink():
+            raise ValueError("Asset Library ต้องไม่เป็น Symbolic Link")
         assets_root = (root / "assets").resolve()
         pinned = []
         for item in declared:

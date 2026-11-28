@@ -36,6 +36,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] เพิ่ม tests สำหรับ provider contract, L4/T4 recipe selection, input hash, manifest immutability และ replay recovery
 - [x] เพิ่ม queue integration test จำลอง receipt/file จาก worker โดยไม่อ้างว่าเป็น GPU execution จริง
 - [x] เพิ่ม Retry สำหรับงาน H3 ที่ failed โดยใช้ request snapshot/seed/input hashes เดิม แต่สร้าง generation ID ใหม่และบันทึก retry lineage
+- [x] Retry idempotent ต่อการกดซ้ำ, นับ attempt ต่อเนื่อง และรองรับ legacy queue records ที่ยังไม่มี provider metadata โดยตรวจ content hash ก่อน
 - [x] แสดง Retry action ในหน้าประวัติเทค โดยเปิดใช้เมื่อ Notebook พร้อมและเป็น session ปัจจุบัน
 
 ## 4. งานคงเหลือก่อน Phase 3 จะผ่าน
@@ -44,7 +45,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound โดยไม่ทำลาย H3 compiler เดิม
 - [ ] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน
 - [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
-  - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่
+  - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
   - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
   - Timeout/lease และ concurrency limit แบบกำหนดค่าได้ยังคงค้าง
 - [ ] UI แสดง generation manifests / take lineage และ error ที่แก้ไขได้
