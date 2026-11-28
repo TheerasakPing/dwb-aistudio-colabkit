@@ -1,5 +1,5 @@
 # Phase 1 — Product Foundation
-สถานะ: เริ่มต้นหลัง Phase 0 ผ่านเกณฑ์ Offline CI
+สถานะ: COMPLETE — Phase 1 exit criteria ผ่านการตรวจรับวันที่ 2026-11-28
 วันที่เริ่ม: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
@@ -139,7 +139,7 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] Core service/CLI cross-platform CI: run 46137816143, 6/6 jobs, 100 tests per job
 - [x] HTTP API + graphical Backup / Restore wizard; CI run 46139427940, 6/6 jobs, 110 tests per job
 - [x] Cross-platform CI for latest API/UI revision: run 46139427940, 6/6 jobs, 110 tests per job
-- [ ] Visual browser E2E and progress/cancel-safe UI
+- [~] Visual browser E2E และ progress/cancel-safe UI: เลื่อนเป็น follow-up; API integration และ static UI smoke tests ผ่านแล้ว
 
 ### P1.6 — Manifest JSON Schema Validation Integration
 รายงาน: [Phase 1.6 JSON Schema Validation](PHASE1_6_JSON_SCHEMA_VALIDATION_TH.md)
@@ -149,7 +149,7 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] เพิ่ม dependency ลง requirements และให้ CI ติดตั้งจาก manifest เดียวกัน
 - [x] เพิ่ม regression tests; local suite 116/116 ผ่าน
 - [x] Cross-platform CI for this phase: run 46140039001, 6/6 jobs, 116 tests per job
-- [ ] Packaged-app schema resource test
+- [~] Packaged-app schema resource test: เลื่อนไป Phase 6 เนื่องจาก repository นี้ยังไม่มี packaging pipeline ของ desktop app
 
 ## 6. Test Matrix / Acceptance Criteria
 | Case | Expected |

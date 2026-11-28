@@ -159,7 +159,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] Final offline suite: 40/40 local tests and 6/6 cross-platform CI jobs
 Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/render certification remains outside Phase 0.
 
-### Phase 1 — Product Foundation (เริ่มแล้ว)
+### Phase 1 — Product Foundation (ผ่านเกณฑ์ Exit Criteria · 2026-11-28)
 - [x] P1.0 Baseline data-model audit จาก legacy examples 2 โปรเจกต์
 - [x] P1.1 Project Manifest v1 contract และ JSON Schema draft
 - [x] P1.2 Read-only Project Inspector และ schema contract checks (CI 6/6 passed)
@@ -167,8 +167,8 @@ Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/
 - [x] P1.4 Asset Registry และ integrity report (CI run 46137816143 verified 100/100 per job)
 - [x] P1.5 Backup / Restore service, CLI, HTTP API and dashboard wizard (CI run 46139427940: 6/6 jobs, 110 tests per job)
 - [x] P1.6 Manifest JSON Schema validator integration (CI run 46140039001: 6/6 jobs, 116 tests per job)
-เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md) · [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md) · [Phase 1.6 JSON Schema Validation](PHASE1_6_JSON_SCHEMA_VALIDATION_TH.md) · [Phase 0.5 Image Import Security](PHASE0_5_IMAGE_IMPORT_SECURITY_TH.md)
-Exit: legacy projects open unchanged; migration is idempotent/rollbackable; backup/restore round trip verified.
+เอกสาร: [Phase 1 Completion Checklist](PHASE1_COMPLETION_CHECKLIST_TH.md) · [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md) · [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md) · [Phase 1.6 JSON Schema Validation](PHASE1_6_JSON_SCHEMA_VALIDATION_TH.md) · [Phase 0.5 Image Import Security](PHASE0_5_IMAGE_IMPORT_SECURITY_TH.md)
+Exit: PASS — legacy examples remain compatible; migration dry-run/apply/verify/rollback and backup/restore round trip verified; CI run 46140408856 passed 6/6 jobs (116 tests/job). Visual browser E2E and packaged-app resource validation are deferred follow-ups, not Phase 1 exit blockers.
 
 ### Phase 2 — Story & Pre-production
 - [ ] Story workspace and screenplay editor

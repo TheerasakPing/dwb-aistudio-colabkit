@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.9.6, Pillow 11.3.0
-สถานะ: Backup service/CLI CI verified; API/UI extension locally verified; CI for latest revision pending
+สถานะ: COMPLETE — service/CLI/API/dashboard ผ่าน local tests และ cross-platform CI (run 46139427940: 6/6 jobs, 110 tests/job; subsequent full branch run 46140408856: 6/6 jobs, 116 tests/job)
 
 ## 1. สิ่งที่พัฒนา
 เพิ่ม `project_backup.py` เป็น service layer สำหรับสำรองและกู้คืนโปรเจกต์ พร้อม CLI
@@ -104,13 +104,13 @@ Observed:
 - SHA-256 detects accidental/tampered-content mismatch against the manifest but is not a digital signature; an attacker able to rewrite both archive contents and manifest can create a self-consistent archive.
 - Large real-world render archives and multi-GB performance have not been benchmarked.
 - Core backup service/CLI commit `4c7e063` passed GitHub Actions run 46137816143: 6/6 OS/Python jobs, 100 tests in every job.
-- Project identity metadata, HTTP API and dashboard wizard changes are newer than that CI run; their cross-platform CI is pending.
+- Project identity metadata, HTTP API and dashboard wizard are covered by cross-platform CI run 46139427940 (6/6 jobs, 110 tests/job); the later full branch run 46140408856 also passed 6/6 jobs (116 tests/job).
 - Restore keeps the prior destination after explicit overwrite; cleanup is intentionally a separate user action.
 - Crash recovery between renaming the old destination and promoting staging may require manual recovery from the preserved `.replaced-<id>` directory.
 
 ## 7. Next tasks
 - [x] Run full local suite, compile and JavaScript syntax checks
-- [ ] Run six CI jobs for the latest API/UI revision on Windows/macOS/Ubuntu and Python 3.11/3.12
-- [x] Add graphical Backup/Restore wizard to the product UI (local; visual browser E2E pending)
+- [x] Cross-platform CI: run 46139427940 ผ่าน 6/6 jobs; subsequent full branch run 46140408856 ผ่าน 6/6 jobs, 116 tests/job
+- [x] Add graphical Backup/Restore wizard; API integration + static dashboard smoke tests passed (visual browser E2E deferred as follow-up).
 - [ ] Add progress reporting and cancel-safe behavior for large archives
 - [ ] Consider optional backup encryption after key management design
