@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.9.6, jsonschema 4.25.1
-สถานะ: Local verification passed; cross-platform CI pending
+สถานะ: Local + cross-platform CI verified
 
 ## 1. เป้าหมาย
 เชื่อม JSON Schema v1 ที่เคยเป็น contract draft เข้ากับ Project Inspector จริง
@@ -58,8 +58,14 @@ Observed:
 - Five JavaScript syntax checks: PASS
 - `git diff --check`: PASS
 
-## 6. Remaining work
-- [ ] Commit and push to `dev`; preserve `main`
-- [ ] Verify Windows/macOS/Ubuntu × Python 3.11/3.12 CI
+## 6. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46140039001
+- Commit: a63cf679a931aaa3a25efd39a8c65d72babbfe93
+- 6/6 jobs succeeded: Ubuntu, macOS and Windows × Python 3.11/3.12
+- Every job ran 116 tests successfully; dependency install, compile and five JavaScript syntax checks passed
+
+## 7. Remaining work
+- [x] Commit and push to `dev`; preserve `main`
+- [x] Verify Windows/macOS/Ubuntu × Python 3.11/3.12 CI
 - [ ] Decide whether plan/review/history schemas should be separately versioned in a future phase
 - [ ] Add packaged-app resource test to ensure the schema JSON ships with the application

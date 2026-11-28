@@ -79,14 +79,19 @@
 
 ### Phase 2 — Story & Pre-production
 
-- [ ] Story workspace: logline, synopsis, treatment, script
-- [ ] Scene breakdown และ Shot list
-- [ ] Character bible, location bible, prop list และ visual style guide
-- [ ] Continuity checker สำหรับตัวละคร เสื้อผ้า ฉาก พร็อพ เวลา และทิศทาง
-- [ ] Storyboard/Shot board เชื่อม script ↔ scene ↔ shot
-- [ ] Import/export เอกสารแบบอ่านได้และไม่ผูกกับผู้ให้บริการรายเดียว
+แผนละเอียด: [Phase 2 Story Workspace & Pre-production Studio](PHASE2_STORY_WORKSPACE_TH.md)
 
-**ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot และตรวจความต่อเนื่องได้โดยใช้ข้อมูลจริง
+- [x] P2.0 Story Workspace PRD, data contract และ backward-compatibility design
+- [ ] P2.1 Story Bible model, Draft 2020-12 schema และ relationship validator
+- [ ] P2.2 Scene breakdown และ Shot list เชื่อมด้วย stable IDs
+- [ ] P2.3 Fountain screenplay parser/editor และ import/export
+- [ ] P2.4 Character, Location, Prop และ Wardrobe bibles
+- [ ] P2.5 Rule-based continuity checker และ advisory AI review
+- [ ] P2.6 Storyboard/Shot board เชื่อม script ↔ scene ↔ shot
+- [ ] P2.7 PDF/CSV/Storyboard export package
+- [ ] P2.8 AI Story Assistant แบบ proposal/diff และ human approval
+
+**ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot จัดการ character/location/prop/wardrobe และตรวจ continuity ได้จากข้อมูลจริง
 
 ### Phase 3 — Asset & Generation workflow
 

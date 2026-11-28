@@ -19,7 +19,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - การมี UI หรือโค้ดไม่ถือว่า Verified จนกว่าจะมีหลักฐานทดสอบ
 
 ## 3. สถานะเริ่มต้นที่ยืนยันได้
-- `dev` นำ `main` 9 commits และไม่ behind ณ การตรวจล่าสุด
+- GitHub compare ล่าสุด: `dev` นำ `main` 26 commits, behind 0; `main` ไม่เปลี่ยน
 - Phase 0 เพิ่ม regression tests 6 รายการ และ offline CI matrix 3 OS × Python 3.11/3.12
 - Workflow run 46127535709 ผ่าน 6/6 jobs
 - แต่ละ job ผ่าน compile, unittest และ JavaScript syntax checks
@@ -166,7 +166,7 @@ Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/
 - [x] P1.3 Safe manifest migration, dry-run, backup และ rollback (CI 6/6 passed; 67 tests)
 - [x] P1.4 Asset Registry และ integrity report (CI run 46137816143 verified 100/100 per job)
 - [x] P1.5 Backup / Restore service, CLI, HTTP API and dashboard wizard (CI run 46139427940: 6/6 jobs, 110 tests per job)
-- [ ] P1.6 Manifest JSON Schema validator integration (local 116/116; cross-platform CI pending)
+- [x] P1.6 Manifest JSON Schema validator integration (CI run 46140039001: 6/6 jobs, 116 tests per job)
 เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md) · [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md) · [Phase 1.6 JSON Schema Validation](PHASE1_6_JSON_SCHEMA_VALIDATION_TH.md) · [Phase 0.5 Image Import Security](PHASE0_5_IMAGE_IMPORT_SECURITY_TH.md)
 Exit: legacy projects open unchanged; migration is idempotent/rollbackable; backup/restore round trip verified.
 
@@ -176,6 +176,18 @@ Exit: legacy projects open unchanged; migration is idempotent/rollbackable; back
 - [ ] Character/location/prop bibles
 - [ ] Storyboard workflow and import/export
 Exit: one sample project can move from script to approved shot plan without manual JSON editing.
+
+### Phase 2 — Story & Pre-production
+- [x] P2.0 Story Workspace PRD, data contract and backward-compatible architecture
+- [ ] P2.1 Story Bible model, schema and relationship validator
+- [ ] P2.2 Scene breakdown and Shot linking
+- [ ] P2.3 Fountain screenplay parser/editor
+- [ ] P2.4 Character/Location/Prop/Wardrobe bibles
+- [ ] P2.5 Continuity rules engine
+- [ ] P2.6 Storyboard workflow
+- [ ] P2.7 Export packages
+- [ ] P2.8 AI Story Assistant with human approval
+เอกสาร: [Phase 2 Story Workspace & Pre-production](PHASE2_STORY_WORKSPACE_TH.md)
 
 ### Phase 3 — Production Engine
 - [ ] Provider adapter contract
@@ -267,7 +279,7 @@ For every task:
 | 2026-11-28 | CI run 46137053247 | 6/6 jobs success; 78 tests passed in every job | commit 96f10ec; Windows/macOS/Ubuntu × Python 3.11/3.12 |
 | 2026-11-28 | Phase 1.5 service/CLI CI run 46137816143 | 6/6 jobs success; 100 tests passed in every job | commit 4c7e063; Windows/macOS/Ubuntu × Python 3.11/3.12 |
 | 2026-11-28 | Phase 1.5 API/UI CI run 46139427940 | 6/6 jobs success; 110 tests passed in every job | commit 0de3929; Windows/macOS/Ubuntu × Python 3.11/3.12 |
-| 2026-11-28 | Phase 1.6 schema local | 116/116 tests passed; compile + JS syntax passed | macOS ARM64, Python 3.9.6, jsonschema 4.25.1; CI pending |
+| 2026-11-28 | Phase 1.6 schema CI run 46140039001 | 6/6 jobs success; 116 tests passed in every job | commit a63cf67; Windows/macOS/Ubuntu × Python 3.11/3.12 |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.

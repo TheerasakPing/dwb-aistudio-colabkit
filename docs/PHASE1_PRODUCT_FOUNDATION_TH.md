@@ -148,7 +148,7 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] ตรวจ required fields, additionalProperties และ migration provenance
 - [x] เพิ่ม dependency ลง requirements และให้ CI ติดตั้งจาก manifest เดียวกัน
 - [x] เพิ่ม regression tests; local suite 116/116 ผ่าน
-- [ ] Cross-platform CI for this phase
+- [x] Cross-platform CI for this phase: run 46140039001, 6/6 jobs, 116 tests per job
 - [ ] Packaged-app schema resource test
 
 ## 6. Test Matrix / Acceptance Criteria
