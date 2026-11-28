@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-สถานะ: Local verification passed; cross-platform CI pending; browser visual E2E deferred
+สถานะ: Local + cross-platform CI passed; browser visual E2E deferred
 
 ## 1. ขอบเขตที่ส่งมอบ
 - เพิ่ม Scene create/update ผ่าน operation `scene` โดยสร้าง Story container เฉพาะเมื่อผู้ใช้เพิ่มฉาก
@@ -35,5 +35,5 @@ Branch: dev
 - Python compile: PASS.
 - JavaScript syntax: 5/5 PASS.
 - `git diff --check`: PASS.
-- Cross-platform GitHub Actions: pending push of this change.
-- Browser visual E2E remains a separate acceptance check before declaring UI polish complete.
+- Cross-platform GitHub Actions run `46143850408`: 6/6 jobs passed; 141/141 tests per job; five JavaScript syntax checks passed per job.
+- [ ] Browser visual E2E remains a separate acceptance check before declaring UI polish complete.

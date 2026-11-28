@@ -198,5 +198,5 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [x] Prevent deleting Scenes referenced by Shots or Beats
 - [x] Add Scene workspace UI and Shot editor selector
 - [x] Run full local regression suite for P2.2: 141/141 passed; Python compile, five JS checks and diff check passed
-- [ ] Run six cross-platform CI jobs for P2.2
+- [x] Run six cross-platform CI jobs for P2.2: 6/6 passed, 141 tests per job (run `46143850408`)
 - [ ] Browser visual E2E for Scene workspace
