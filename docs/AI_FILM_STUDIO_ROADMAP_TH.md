@@ -1,0 +1,165 @@
+# AI Film Studio — แผนพัฒนาและเกณฑ์ตรวจรับ
+
+> เอกสารตั้งต้นสำหรับพัฒนาต่อยอดจาก DWB Colab Kit โดยคงความสามารถเดิมและรักษา upstream ไว้
+
+- Repository: `TheerasakPing/dwb-aistudio-colabkit`
+- Upstream: `sphakanin/dwb-aistudio-colabkit`
+- Branch พัฒนา: `dev`
+- Baseline: `main` (ต้นฉบับที่ Fork มา)
+- สถานะ: Planning / ยังไม่ถือว่าฟีเจอร์ใดผ่านการทดสอบจนกว่าจะมีหลักฐานจากการรันจริง
+
+## 1. เป้าหมายผลิตภัณฑ์
+
+พัฒนา Kit ให้เป็น AI Film Studio สำหรับสร้างหนังสั้นตั้งแต่แนวคิดจนถึงไฟล์วิดีโอ โดยเน้น workflow ที่ตรวจสอบย้อนกลับได้:
+
+1. พัฒนาแนวคิด เรื่องย่อ บท และโครงสร้างฉาก
+2. แตกบทเป็น Scene / Shot พร้อมระยะเวลา มุมกล้อง การเคลื่อนไหว และเสียง
+3. จัดการ Character, Location, Prop และ Style reference พร้อมตรวจความต่อเนื่อง
+4. สร้างและตรวจ First Frame / ภาพอ้างอิง ก่อนส่งไปสร้างวิดีโอ
+5. ส่งงานไปยัง backend ที่รองรับ เช่น Google Colab / ComfyUI / ผู้ให้บริการที่เพิ่มภายหลัง ผ่าน adapter
+6. จัดการคิว งานเรนเดอร์ เทค เวอร์ชัน และผลลัพธ์
+7. ตรวจทาน เลือกเทค ตัดต่อ รวมเสียง และส่งออก
+8. เก็บประวัติ การอนุมัติ และ manifest เพื่อทำซ้ำหรือย้ายเครื่องได้
+
+## 2. หลักการที่ห้ามละเมิด
+
+- **รักษา upstream:** ห้ามแก้ไข `main` โดยตรง การพัฒนาทั้งหมดทำบน branch แยก
+- **ไม่ทำ mock data:** UI ต้องแสดงข้อมูลจริงจาก project store / backend หรือระบุ empty state อย่างชัดเจน
+- **ไม่ทำลาย workflow เดิม:** ต้องรักษา Board, CLI, history, H3 prompt compiler, Live Queue/Worker, RelayVSR และ review/cut
+- **Local-first:** บท ภาพ และข้อมูลโปรเจกต์อยู่ในเครื่องเป็นหลัก การเชื่อมบริการภายนอกต้องระบุชัดและให้ผู้ใช้เป็นผู้อนุมัติ
+- **ผู้ใช้เป็นผู้อนุมัติ:** ห้ามกดรับแผน เลือกเทค หรือเริ่ม GPU job แทนผู้ใช้โดยไม่มีคำสั่ง
+- **ตรวจสอบได้:** ทุกการเปลี่ยนข้อมูลต้องมี revision/version และบันทึกประวัติ
+- **ปลอดภัย:** ห้าม commit API key, token, cookie, credential หรือข้อมูลส่วนบุคคลลง Git
+- **ภาษา:** รองรับภาษาไทยและอังกฤษ โดย UI ภาษาไทยต้องอ่านง่ายและไม่ตัดข้อความ
+
+## 3. สถานะฐานโค้ดจากการตรวจ Repository
+
+### โครงสร้างที่พบใน `main`
+
+- Python: `app.py`, `board.py`, `dwb.py`, `graph.py`, `history.py`
+- งานเรนเดอร์: `live_queue.py`, `live_recipe.py`, `live_worker.py`, `relay.py`, `review_cut.py`, `ffmpeg_setup.py`
+- Frontend: `web/index.html`, JavaScript และ CSS ใน `web/`
+- ตัวอย่าง: `examples/second-verse`, `examples/yuna`
+- เอกสาร: `README.md`, `README_TH.md`, `AGENTS.md`, `H3_PROMPT_TH.md`
+- Dependency ที่ระบุใน `requirements.txt`: Pillow
+- ภาพตัวอย่างและประวัติ revision ถูกเก็บอยู่ใน repository
+
+### ช่องว่างที่ต้องตรวจ/เติม
+
+- ยังไม่พบชุด automated tests ใน tree ที่ตรวจ
+- ยังไม่พบ workflow CI ใน `.github/workflows`
+- ต้องตรวจ runtime behavior และ dependency ของ Colab แยกจากการอ่าน source
+- ต้องทำ threat review ของการเปิด local web server, file path, upload/import และ process execution
+- ต้องกำหนด data schema/versioning และ backup/restore contract ก่อนเพิ่มโครงสร้างข้อมูลใหญ่
+
+## 4. Roadmap และเกณฑ์ตรวจรับ
+
+### Phase 0 — Baseline และความปลอดภัย
+
+- [ ] เก็บ baseline commit SHA ของ `main` และยืนยันว่า `dev` แตกจาก `main`
+- [ ] ทำ inventory routes, CLI commands, project schema, render pipeline และ external dependencies
+- [ ] ตรวจ syntax Python ทุกโมดูล
+- [ ] ตรวจ JavaScript syntax และ asset references
+- [ ] ตรวจ secrets, path traversal, command injection, unsafe file handling และ local server binding
+- [ ] สร้าง smoke tests สำหรับเปิด app, โหลดตัวอย่าง, อ่าน board/graph/history และ CLI
+- [ ] บันทึก known issues โดยแนบคำสั่งและผลลัพธ์จริง
+
+**ผ่านเมื่อ:** baseline ทำซ้ำได้, ไม่มีการแก้ `main`, smoke tests มีหลักฐาน และไม่มี secret รั่ว
+
+### Phase 1 — Product foundation
+
+- [ ] กำหนด project manifest และ schema version
+- [ ] กำหนด entities: Project, Scene, Shot, Character, Location, Prop, Asset, Generation, Take, Review
+- [ ] ออกแบบ migration ที่ย้อนกลับ/สำรองข้อมูลได้
+- [ ] กำหนด asset registry และ metadata โดยไม่ย้าย/เขียนทับไฟล์ต้นฉบับโดยพลการ
+- [ ] กำหนด event/history model ที่ติดตาม revision ได้
+- [ ] เพิ่ม validation และ error messages ภาษาไทย
+
+**ผ่านเมื่อ:** สร้าง/เปิด/สำรอง/กู้คืนโปรเจกต์ตัวอย่างได้ และข้อมูลเดิมไม่สูญหาย
+
+### Phase 2 — Story & Pre-production
+
+- [ ] Story workspace: logline, synopsis, treatment, script
+- [ ] Scene breakdown และ Shot list
+- [ ] Character bible, location bible, prop list และ visual style guide
+- [ ] Continuity checker สำหรับตัวละคร เสื้อผ้า ฉาก พร็อพ เวลา และทิศทาง
+- [ ] Storyboard/Shot board เชื่อม script ↔ scene ↔ shot
+- [ ] Import/export เอกสารแบบอ่านได้และไม่ผูกกับผู้ให้บริการรายเดียว
+
+**ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot และตรวจความต่อเนื่องได้โดยใช้ข้อมูลจริง
+
+### Phase 3 — Asset & Generation workflow
+
+- [ ] Asset browser พร้อมค้นหา/กรอง/preview และ metadata
+- [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound
+- [ ] Reference graph แยกภาพที่ส่งเข้าโมเดลกับภาพที่ใช้เป็น continuity context
+- [ ] Provider adapter interface เพื่อแยก UI ออกจาก backend
+- [ ] คง H3/Colab pipeline เดิมเป็น adapter แรก
+- [ ] เพิ่ม adapter อื่นเฉพาะเมื่อมี integration test และเอกสารข้อจำกัด
+- [ ] Queue: retry, cancel, timeout, concurrency limit และ recovery หลัง restart
+- [ ] บันทึก generation parameters, model/version, seed (ถ้ามี), input asset hashes และ output
+
+**ผ่านเมื่อ:** รันงานทดสอบจริงผ่าน adapter อย่างน้อยหนึ่งตัว มีสถานะคิวและผลลัพธ์ตรงกับไฟล์จริง
+
+### Phase 4 — Review, Edit & Delivery
+
+- [ ] Take comparison และเลือก take ต่อ shot
+- [ ] Review notes และ approval gate
+- [ ] Timeline / sequence editor สำหรับเรียง shot และกำหนด trim
+- [ ] Audio track, dialogue, ambience, music และระดับเสียง
+- [ ] FFmpeg export presets: preview, social vertical, landscape master
+- [ ] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export
+- [ ] Export manifest พร้อมรายการ asset และ generation ที่ใช้
+
+**ผ่านเมื่อ:** รวมคลิปจริงได้ตรงลำดับ เสียง sync และ manifest สอดคล้องกับไฟล์ส่งออก
+
+### Phase 5 — UX, Reliability & Release
+
+- [ ] UI ภาษาไทย/อังกฤษครบทุกหน้าและทุกสถานะ
+- [ ] Responsive layout และ keyboard accessibility
+- [ ] Logging, diagnostics และ actionable errors
+- [ ] Automated tests + CI (lint, syntax, unit, smoke)
+- [ ] Backup/restore และ migration test
+- [ ] Performance profiling ด้วย project ขนาดเล็ก/กลาง/ใหญ่
+- [ ] คู่มือติดตั้ง Windows/macOS/Linux และ troubleshooting
+- [ ] Release checklist, versioning และ changelog
+
+**ผ่านเมื่อ:** clean install, upgrade, backup/restore และ E2E workflow ผ่านบนระบบปฏิบัติการที่ประกาศรองรับ
+
+## 5. ลำดับงานที่แนะนำ
+
+1. ปิด Phase 0 ก่อน ห้ามรีบเพิ่มฟีเจอร์โดยยังไม่รู้ baseline
+2. ทำ Phase 1 แบบ backward-compatible
+3. ทำ Story/Pre-production โดย reuse Board และ CLI ที่มี
+4. ทำ provider adapter โดยคง H3/Colab เป็นเส้นทางเดิม
+5. จึงเพิ่ม timeline/export และ polish UX
+6. ทุก Phase ต้องมี test evidence และ reviewer sign-off
+
+## 6. Definition of Done
+
+งานหนึ่งจะถือว่าเสร็จเมื่อครบทุกข้อ:
+
+- [ ] ระบุ requirement และ acceptance criteria
+- [ ] แก้บน branch ที่ถูกต้อง ไม่แตะ `main`
+- [ ] ไม่มี mock data หรือ placeholder ที่แสดงเป็นข้อมูลจริง
+- [ ] มี automated test หรือขั้นตอน manual test ที่ทำซ้ำได้
+- [ ] แนบผลคำสั่งทดสอบ/ภาพหน้าจอ/ไฟล์ผลลัพธ์ตามชนิดงาน
+- [ ] ตรวจ regression ของ Board, CLI, history และ render pipeline ที่เกี่ยวข้อง
+- [ ] อัปเดตเอกสารไทยและอังกฤษเมื่อพฤติกรรมผู้ใช้เปลี่ยน
+- [ ] สรุปไฟล์ที่เปลี่ยน ความเสี่ยง และ known limitations
+- [ ] Commit พร้อมข้อความที่สื่อความหมาย และไม่ push จนกว่าจะตรวจ diff
+
+## 7. บันทึกการตัดสินใจ
+
+- เริ่มจากการต่อยอด repository เดิม ไม่ rewrite ใหม่โดยไม่มีผลวิเคราะห์รองรับ
+- `main` ใช้เป็น upstream snapshot; `dev` เป็น integration branch
+- ไม่กำหนดผู้ให้บริการ AI เพิ่มโดยไม่มีหลักฐานเรื่อง API, license, cost และ runtime
+- ไม่อ้างว่าทดสอบ Colab/GPU ผ่านจากการตรวจ source เพียงอย่างเดียว
+
+## 8. Checklist รอบถัดไป
+
+- [ ] ตรวจ source ของ app/server และ frontend เพื่อทำ data-flow map
+- [ ] อ่าน CLI command surface และ schema จริง
+- [ ] สร้าง baseline test plan และรัน static checks
+- [ ] สรุปความเสี่ยง/บั๊กที่พบ พร้อม severity และวิธีทำซ้ำ
+- [ ] เสนอ Phase 0 implementation เป็น PR แยกจาก roadmap
