@@ -368,6 +368,14 @@ def poll_live(server):
                     continue  # Drive may be between writes; retry the same job on the next poll.
 
 
+def create_server(workspace, port=4197, drive_config=None):
+    """Create the production localhost-only HTTP server."""
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.workspace = Path(workspace).resolve()
+    server.drive_config = drive_config
+    return server
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--workspace", type=Path, default=HERE)
@@ -375,9 +383,7 @@ if __name__ == "__main__":
     p.add_argument("--live-drive", default=os.environ.get("DWBKIT_DRIVE"), help="Synced My Drive directory")
     p.add_argument("--open", action="store_true")
     args = p.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    server.workspace = args.workspace.resolve()
-    server.drive_config = args.live_drive
+    server = create_server(args.workspace, args.port, args.live_drive)
     threading.Thread(target=poll_live,args=(server,),daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     print(url,flush=True)

@@ -1,0 +1,161 @@
+"""Offline HTTP integration/security tests for the local board server."""
+import http.client
+import json
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+
+import app
+
+
+class LocalHTTPIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.workspace = Path(self.temp.name)
+        (self.workspace / "projects").mkdir()
+        (self.workspace / "examples").mkdir()
+        self.server = app.create_server(self.workspace, port=0)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_port
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+        self.temp.cleanup()
+
+    def request(self, method="GET", path="/api/boards", payload=None,
+                origin="missing", host=None, content_type="application/json",
+                content_length=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+        body = payload if isinstance(payload, bytes) else (
+            json.dumps(payload).encode("utf-8") if payload is not None else None
+        )
+        headers = {}
+        if body is not None:
+            headers["Content-Type"] = content_type
+        if origin != "missing":
+            headers["Origin"] = origin
+        if host is not None:
+            headers["Host"] = host
+        if content_length is not None:
+            headers["Content-Length"] = str(content_length)
+        connection.request(method, path, body=body, headers=headers)
+        response = connection.getresponse()
+        raw = response.read()
+        status = response.status
+        connection.close()
+        try:
+            decoded = json.loads(raw) if raw else None
+        except json.JSONDecodeError:
+            decoded = raw
+        return status, decoded
+
+    def create_project(self, origin="missing"):
+        return self.request("POST", "/api/boards",
+                            {"title": "Integration Film", "script": "Scene one"},
+                            origin=origin)
+
+    def test_server_factory_binds_only_to_ipv4_loopback(self):
+        self.assertEqual(self.server.server_address[0], "127.0.0.1")
+        self.assertEqual(self.server.workspace, self.workspace.resolve())
+
+    def test_get_board_catalog_works_with_local_host(self):
+        status, result = self.request()
+        self.assertEqual(status, 200)
+        self.assertEqual(result, [])
+
+    def test_post_accepts_matching_browser_origin(self):
+        origin = f"http://127.0.0.1:{self.port}"
+        status, result = self.create_project(origin=origin)
+        self.assertEqual(status, 200)
+        self.assertRegex(result["id"], r"^projects/board-[a-f0-9]{12}$")
+
+    def test_post_without_origin_remains_compatible_with_direct_cli(self):
+        status, result = self.create_project()
+        self.assertEqual(status, 200)
+        self.assertTrue(result["id"].startswith("projects/"))
+
+    def test_post_rejects_foreign_origin(self):
+        status, result = self.create_project(origin="https://attacker.invalid")
+        self.assertEqual(status, 403)
+        self.assertIn("error", result)
+
+    def test_post_rejects_invalid_host(self):
+        status, result = self.request(
+            "POST", "/api/boards", {"title": "x", "script": "y"},
+            host="attacker.invalid"
+        )
+        self.assertEqual(status, 403)
+        self.assertIn("error", result)
+
+    def test_post_accepts_localhost_host_alias_with_matching_origin(self):
+        host = f"localhost:{self.port}"
+        status, result = self.request(
+            "POST", "/api/boards", {"title": "Alias Film", "script": "Scene"},
+            origin=f"http://{host}", host=host
+        )
+        self.assertEqual(status, 200)
+        self.assertTrue(result["id"].startswith("projects/"))
+
+    def test_post_rejects_non_json_content_type(self):
+        status, result = self.request(
+            "POST", "/api/boards", {"title": "x", "script": "y"},
+            content_type="text/plain"
+        )
+        self.assertEqual(status, 403)
+        self.assertIn("error", result)
+
+    def test_post_rejects_malformed_json(self):
+        status, result = self.request("POST", "/api/boards", b'{"title":')
+        self.assertEqual(status, 400)
+        self.assertIn("error", result)
+
+    def test_post_rejects_empty_body(self):
+        status, result = self.request("POST", "/api/boards", b"")
+        self.assertEqual(status, 400)
+        self.assertIn("error", result)
+
+    def test_post_rejects_body_over_32_mib_before_reading_it(self):
+        status, result = self.request(
+            "POST", "/api/boards", b"{}", content_length=32 * 1024 * 1024 + 1
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("error", result)
+
+    def test_project_route_rejects_symlink_escape(self):
+        outside = self.workspace.parent / (self.workspace.name + "-outside")
+        outside.mkdir()
+        try:
+            (self.workspace / "projects" / "escape").symlink_to(
+                outside, target_is_directory=True
+            )
+            status, result = self.request(path="/api/boards/projects/escape")
+            self.assertEqual(status, 400)
+            self.assertIn("error", result)
+        finally:
+            outside.rmdir()
+
+    def test_stale_revision_is_rejected_with_conflict(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        status, result = self.request(
+            "POST", f"/api/boards/{created['id']}",
+            {"version": 0, "op": "script", "title": "Stale", "script": "Old"}
+        )
+        self.assertEqual(status, 409)
+        self.assertIn("error", result)
+
+    def test_current_project_revision_can_be_read_back(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        status, result = self.request(path=f"/api/boards/{created['id']}")
+        self.assertEqual(status, 200)
+        self.assertEqual(result["plan"]["title"], "Integration Film")
+        self.assertEqual(result["number"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

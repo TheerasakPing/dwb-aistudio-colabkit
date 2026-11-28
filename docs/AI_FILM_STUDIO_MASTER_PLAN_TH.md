@@ -150,7 +150,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] FFmpeg/ffprobe subprocess timeout
 - [x] Six offline regression tests
 - [x] CI matrix: Ubuntu/Windows/macOS × Python 3.11/3.12
-- [ ] P0.2 Local HTTP integration/security tests
+- [x] P0.2 Local HTTP integration/security tests
 - [ ] P0.3 History/project recovery tests
 - [ ] P0.4 Queue/Drive synchronization race tests
 - [ ] P0.5 File import security tests
@@ -223,14 +223,14 @@ For every task:
 8. Commit only on `dev`; inspect diff and working tree before push.
 
 ## 9. Immediate Execution Backlog
-- [ ] Verify clone and branch state on Mac Data drive
-- [ ] Inspect `app.py` request handler, routing, origin/host and body parsing
-- [ ] Inspect `board.py`, `history.py`, `dwb.py`, `live_queue.py`, `drive_picker.py`
-- [ ] Build ephemeral localhost integration test harness
-- [ ] Test missing/allowed/denied Origin without breaking direct CLI clients
-- [ ] Test Host validation, content type, malformed JSON and body-size boundary
-- [ ] Test path containment and revision conflict behavior
-- [ ] Verify bind address is loopback only
+- [x] Verify clone and branch state on Mac Data drive
+- [x] Inspect `app.py` request handler, routing, origin/host and body parsing
+- [x] Inspect `board.py`, `history.py`, `dwb.py`, `live_queue.py`, `drive_picker.py`
+- [x] Build ephemeral localhost integration test harness
+- [x] Test missing/allowed/denied Origin without breaking direct CLI clients
+- [x] Test Host validation, content type, malformed JSON and body-size boundary
+- [x] Test path containment and revision conflict behavior
+- [x] Verify bind address is loopback only
 - [ ] Add project/history recovery tests using temporary directories
 - [ ] Add queue race/idempotency tests with controlled fakes
 - [ ] Run local tests and CI; inspect all job logs
@@ -241,7 +241,7 @@ For every task:
 |---|---|---|---|
 | 2026-11-28 | GitHub Actions run 46127535709 | 6/6 jobs success | Compile, 6 regression tests, JS syntax |
 | 2026-11-28 | main...dev compare | ahead 9, behind 0 | Branch relationship |
-| 2026-11-28 | Local clone | Pending verification | Mac Data drive workspace |
+| 2026-11-28 | Local Mac M4 run | 20/20 tests passed; compile + JS syntax passed | Python 3.15.2, offline HTTP integration + regression |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.
