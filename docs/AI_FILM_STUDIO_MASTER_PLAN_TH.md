@@ -153,7 +153,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] P0.2 Local HTTP integration/security tests
 - [x] P0.3 History/project recovery tests
 - [x] P0.4 Queue/Drive synchronization race tests
-- [x] P0.5 File import security tests
+- [x] P0.5 File import security tests — hardened 32 MiB byte limit, still-image validation, metadata stripping and symlink checks (local 12/12; CI for latest revision pending)
 - [x] P0.6 Offline E2E smoke test
 - [x] Originless POST policy: explicit `X-DWB-Client: local-cli` marker; browser same-origin enforced
 - [x] Final offline suite: 40/40 local tests and 6/6 cross-platform CI jobs
@@ -166,7 +166,7 @@ Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/
 - [x] P1.3 Safe manifest migration, dry-run, backup และ rollback (CI 6/6 passed; 67 tests)
 - [x] P1.4 Asset Registry และ integrity report (local verified; CI pending)
 - [ ] P1.5 Backup / Restore พร้อม checksum และ path safety
-เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md)
+เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md) · [Phase 0.5 Image Import Security](PHASE0_5_IMAGE_IMPORT_SECURITY_TH.md)
 Exit: legacy projects open unchanged; migration is idempotent/rollbackable; backup/restore round trip verified.
 
 ### Phase 2 — Story & Pre-production
@@ -238,6 +238,7 @@ For every task:
 - [x] Verify bind address is loopback only
 - [x] Add project/history recovery tests using temporary directories
 - [x] Add queue race/idempotency tests with controlled fakes
+- [x] P0.5 Harden image import byte/pixel limits, animation rejection and target symlink checks
 - [x] Run local tests and inspect CI logs for Phases 0.2–0.6, including Origin marker hardening
 - [x] Update this document with evidence and status
 
@@ -259,6 +260,7 @@ For every task:
 | 2026-11-28 | CI run 46132972254 | 6/6 jobs success; 67 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; migration security |
 | 2026-11-28 | Phase 1.3 migration local | 67/67 tests passed; compile + JS syntax passed | Python 3.12.16; backup metadata path containment |
 | 2026-11-28 | Phase 1.4 local | 73/73 tests passed; compile + JS syntax passed | Python 3.12.16; read-only asset registry; CI pending |
+| 2026-11-28 | Phase 0.5 local hardening | 78/78 tests passed; compile + JS syntax passed | macOS ARM64, Python 3.9.6 + Pillow 11.3.0; CI for this revision pending |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.
