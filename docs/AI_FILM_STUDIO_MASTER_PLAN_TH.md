@@ -153,7 +153,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] P0.2 Local HTTP integration/security tests
 - [x] P0.3 History/project recovery tests
 - [x] P0.4 Queue/Drive synchronization race tests
-- [x] P0.5 File import security tests — hardened 32 MiB byte limit, still-image validation, metadata stripping and symlink checks (local 12/12; CI for latest revision pending)
+- [x] P0.5 File import security tests — hardened 32 MiB byte limit, still-image validation, metadata stripping and symlink checks (local 12/12; CI run 46137053247 verified 78/78 per job)
 - [x] P0.6 Offline E2E smoke test
 - [x] Originless POST policy: explicit `X-DWB-Client: local-cli` marker; browser same-origin enforced
 - [x] Final offline suite: 40/40 local tests and 6/6 cross-platform CI jobs
@@ -164,9 +164,9 @@ Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/
 - [x] P1.1 Project Manifest v1 contract และ JSON Schema draft
 - [x] P1.2 Read-only Project Inspector และ schema contract checks (CI 6/6 passed)
 - [x] P1.3 Safe manifest migration, dry-run, backup และ rollback (CI 6/6 passed; 67 tests)
-- [x] P1.4 Asset Registry และ integrity report (local verified; CI pending)
-- [ ] P1.5 Backup / Restore service + CLI implemented (22 tests local; cross-platform CI pending); graphical wizard pending
-เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md) · [Phase 0.5 Image Import Security](PHASE0_5_IMAGE_IMPORT_SECURITY_TH.md)
+- [x] P1.4 Asset Registry และ integrity report (CI run 46137816143 verified 100/100 per job)
+- [ ] P1.5 Backup / Restore service + CLI cross-platform CI passed (run 46137816143); HTTP API + dashboard wizard local 110/110; latest API/UI CI pending
+เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md) · [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md) · [Phase 0.5 Image Import Security](PHASE0_5_IMAGE_IMPORT_SECURITY_TH.md)
 Exit: legacy projects open unchanged; migration is idempotent/rollbackable; backup/restore round trip verified.
 
 ### Phase 2 — Story & Pre-production
@@ -240,7 +240,7 @@ For every task:
 - [x] Add queue race/idempotency tests with controlled fakes
 - [x] P0.5 Harden image import byte/pixel limits, animation rejection and target symlink checks
 - [x] Run local tests and inspect CI logs for Phases 0.2–0.6, including Origin marker hardening
-- [x] Update this document with evidence and status
+- [x] Add workspace-scoped backup HTTP API and dashboard wizard (local tests 7/7; browser E2E pending)\n- [x] Update this document with evidence and status
 
 ## 10. Current Evidence Log
 | Date | Evidence | Result | Scope |
@@ -262,7 +262,8 @@ For every task:
 | 2026-11-28 | Phase 1.4 local | 73/73 tests passed; compile + JS syntax passed | Python 3.12.16; read-only asset registry; CI pending |
 | 2026-11-28 | Phase 0.5 local hardening | 78/78 tests passed; compile + JS syntax passed | macOS ARM64, Python 3.9.6 + Pillow 11.3.0 |
 | 2026-11-28 | CI run 46137053247 | 6/6 jobs success; 78 tests passed in every job | commit 96f10ec; Windows/macOS/Ubuntu × Python 3.11/3.12 |
-| 2026-11-28 | Phase 1.5 local backup/restore | 100/100 tests passed; compile + JS syntax passed | macOS ARM64, Python 3.9.6 + Pillow 11.3.0; CI pending for backup service |
+| 2026-11-28 | Phase 1.5 service/CLI CI run 46137816143 | 6/6 jobs success; 100 tests passed in every job | commit 4c7e063; Windows/macOS/Ubuntu × Python 3.11/3.12
+| 2026-11-28 | Phase 1.5 API/UI local | 110/110 tests passed; compile + JS syntax passed | macOS ARM64, Python 3.9.6 + Pillow 11.3.0; latest CI pending |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.

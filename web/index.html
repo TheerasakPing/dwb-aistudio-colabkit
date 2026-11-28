@@ -3,7 +3,7 @@
 <title>คลังโปรเจกต์ · DWB Colab Kit</title><link rel="icon" type="image/svg+xml" href="/dwb-icon.svg"><meta name="theme-color" content="#0A1428"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard.css"><script defer src="/graph.js"></script><script defer src="/dashboard.js"></script><script defer src="/app.js"></script></head>
 <body class="at-home"><section id="dashboard" aria-labelledby="catalogTitle">
 <div class="mast"><a class="wordmark" href="#" aria-label="DWB Colab Kit หน้าหลัก"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><span class="local-status"><i></i>พื้นที่ทำงานในเครื่อง</span></div>
-<div class="shelf"><div class="shelf-title"><h1 id="catalogTitle">คลังโปรเจกต์</h1><button id="createProject" class="new-project"><b aria-hidden="true">＋</b> สร้างโปรเจกต์</button></div>
+<div class="shelf"><div class="shelf-title"><h1 id="catalogTitle">คลังโปรเจกต์</h1><div class="shelf-actions"><button id="manageBackups" type="button" class="backup-open">สำรอง / กู้คืน</button><button id="createProject" class="new-project"><b aria-hidden="true">＋</b> สร้างโปรเจกต์</button></div></div>
 <div class="catalog-tools"><nav aria-label="สถานะโปรเจกต์"><a id="activeTab" href="#">กำลังใช้งาน <span></span></a><a id="archiveTab" href="#archive">เก็บถาวร <span></span></a></nav>
 <div class="catalog-filters"><label class="search-project"><i aria-hidden="true"></i><input type="search" id="searchProject" aria-label="ค้นหาชื่อโปรเจกต์" placeholder="ค้นหาโปรเจกต์"></label>
 <select id="projectOrder" aria-label="เรียงโปรเจกต์"><option value="recent">แก้ไขล่าสุด</option><option value="name">ตามชื่อ</option></select></div></div>
@@ -66,6 +66,7 @@
 <dl class="drive-preview"><dt>คิวบนเครื่อง</dt><dd id="driveLocalPreview"></dd><dt>คิวใน Notebook</dt><dd id="driveRemotePreview"></dd></dl>
 <p id="driveNote"></p><p id="driveError" role="alert"></p><button class="primary" type="submit">บันทึกการตั้งค่า Drive</button>
 </form></dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle"><form id="backupForm"><div class="dialoghead"><h2 id="backupTitle">สำรอง / กู้คืนโปรเจกต์</h2><button type="button" id="closeBackup" aria-label="ปิด">×</button></div><label for="backupProject">โปรเจกต์</label><select id="backupProject" required></select><label class="backup-check"><input type="checkbox" id="backupRenders"> รวมไฟล์ renders และวิดีโอ</label><button type="submit" class="primary" id="createBackup">สร้างไฟล์สำรอง</button><p id="backupMessage" role="status"></p><section class="backup-library"><h3>ไฟล์สำรองในเครื่อง</h3><div id="backupList"></div></section></form></dialog>
 <dialog id="folderDialog" aria-labelledby="folderTitle"><div class="folder-content">
 <div class="dialoghead"><h2 id="folderTitle">เลือกโฟลเดอร์</h2><button type="button" id="cancelFolder" aria-label="ยกเลิก">×</button></div>
 <form id="folderPathForm"><label for="folderPath">ตำแหน่งบนเครื่อง</label>

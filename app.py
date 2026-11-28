@@ -23,10 +23,33 @@ import live_queue
 import drive_picker
 import review_cut
 import ffmpeg_setup
+import project_backup
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
 MUTATIONS = threading.RLock()
+BACKUP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,180}\.zip")
+
+
+def backup_directory(workspace):
+    root = Path(workspace).resolve()
+    folder = root / "backups"
+    if folder.is_symlink():
+        raise ValueError("โฟลเดอร์สำรองข้อมูลไม่ปลอดภัย")
+    folder.mkdir(parents=True, exist_ok=True)
+    if folder.resolve().parent != root:
+        raise ValueError("โฟลเดอร์สำรองข้อมูลอยู่นอก Workspace")
+    return folder.resolve()
+
+
+def safe_backup_file(workspace, name):
+    if not isinstance(name, str) or not BACKUP_NAME.fullmatch(name):
+        raise ValueError("ชื่อไฟล์สำรองไม่ถูกต้อง")
+    folder = backup_directory(workspace)
+    path = folder / name
+    if path.is_symlink() or not path.is_file() or path.resolve().parent != folder:
+        raise FileNotFoundError("ไม่พบไฟล์สำรองหรือไฟล์ไม่ปลอดภัย")
+    return path
 
 
 def safe_project(workspace, group, slug):
@@ -207,6 +230,30 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/tools/ffmpeg":
             result = ffmpeg_setup.status(start=post)
+        elif path == "/api/backups" and not post:
+            folder = backup_directory(workspace)
+            entries = [item for item in folder.glob("*.zip")
+                       if not item.is_symlink() and item.is_file() and item.resolve().parent == folder]
+            result = []
+            for item in sorted(entries, key=lambda item: item.stat().st_mtime, reverse=True):
+                try:
+                    metadata = project_backup.read_backup_metadata(item)
+                except ValueError:
+                    metadata = {"project_id": None}
+                result.append({"name": item.name, "bytes": item.stat().st_size,
+                               "updated": int(item.stat().st_mtime),
+                               "project_id": metadata.get("project_id")})
+        elif len(parts) == 4 and parts[:2] == ["api", "backups"] and parts[3] == "verify" and not post:
+            result = project_backup.inspect_backup(safe_backup_file(workspace, parts[2]))
+        elif len(parts) == 4 and parts[:2] == ["api", "backups"] and parts[3] == "download" and not post:
+            self.send_backup(safe_backup_file(workspace, parts[2]))
+            return
+        elif len(parts) == 4 and parts[:2] == ["api", "backups"] and parts[3] == "restore" and post:
+            source = safe_backup_file(workspace, parts[2])
+            slug = "restored-" + uuid4().hex[:12]
+            target = safe_project(workspace, "projects", slug)
+            result = project_backup.restore_backup(source, target)
+            result["id"] = "projects/" + slug
         elif path == "/api/boards":
             if post:
                 dwb.required_text(body["title"],"ชื่อโปรเจกต์")
@@ -232,7 +279,23 @@ class Handler(BaseHTTPRequestHandler):
             if not (root / "shots.json").is_file():
                 raise FileNotFoundError()
             tail = parts[4:]
-            if tail in (["cut"], ["cut","2x"]):
+            if post and tail == ["backup"]:
+                include_renders = body.get("include_renders", False)
+                if type(include_renders) is not bool:
+                    raise ValueError("ตัวเลือก renders ไม่ถูกต้อง")
+                folder = backup_directory(workspace)
+                prefix = re.sub(r"[^A-Za-z0-9_.-]+", "-", root.name).strip("-_.")[:80] or "project"
+                filename = f"{prefix}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:8]}.zip"
+                created = project_backup.create_backup(
+                    root, folder / filename, include_renders=include_renders,
+                    project_id="/".join(parts[2:4]),
+                )
+                result = {"name": filename, "files": created["files"], "bytes": created["bytes"],
+                          "include_renders": include_renders, "verified": created["verified"],
+                          "download_url": "/api/backups/" + filename + "/download"}
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
+            elif tail in (["cut"], ["cut","2x"]):
                 with MUTATIONS, dwb.locked(root):
                     result = review_cut.sequence(root, history.current(root)["plan"]["shots"],len(tail)==2)
                 if post:
@@ -340,6 +403,22 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 self.wfile.write(block)
                 remaining -= len(block)
+
+    def send_backup(self, path):
+        size = path.stat().st_size
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        with path.open("rb") as stream:
+            while True:
+                block = stream.read(256 * 1024)
+                if not block:
+                    break
+                self.wfile.write(block)
 
     def handle_route(self, post):
         try:

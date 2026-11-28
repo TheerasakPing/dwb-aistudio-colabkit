@@ -111,10 +111,12 @@ def _file_record(path):
     return {"size": size, "sha256": digest.hexdigest()}
 
 
-def create_backup(project_root, destination, *, include_renders=False):
+def create_backup(project_root, destination, *, include_renders=False, project_id=None):
     """Create a versioned ZIP backup, verify it, then atomically publish it."""
     if type(include_renders) is not bool:
         raise ValueError("include_renders must be true or false")
+    if project_id is not None and (not isinstance(project_id, str) or not project_id or len(project_id) > 512):
+        raise ValueError("project_id must be a non-empty string of at most 512 characters")
     root = _project_root(project_root)
     candidate = Path(destination).expanduser()
     if candidate.is_symlink():
@@ -144,6 +146,7 @@ def create_backup(project_root, destination, *, include_renders=False):
                 "backup_format_version": BACKUP_FORMAT_VERSION,
                 "created_at": _utc_now(),
                 "project_name": root.name,
+                "project_id": project_id,
                 "include_renders": include_renders,
                 "files": records,
             }
@@ -228,6 +231,9 @@ def _verify_archive(archive):
         raise ValueError("Backup creation timestamp is invalid") from exc
     if type(manifest.get("include_renders")) is not bool:
         raise ValueError("Backup render policy is invalid")
+    project_id = manifest.get("project_id")
+    if project_id is not None and (not isinstance(project_id, str) or not project_id or len(project_id) > 512):
+        raise ValueError("Backup project ID is invalid")
     records = manifest.get("files")
     if not isinstance(records, dict) or len(records) > MAX_BACKUP_FILES:
         raise ValueError("Backup file index is invalid")
@@ -287,6 +293,7 @@ def inspect_backup(backup_path):
         "valid": True,
         "backup_format_version": BACKUP_FORMAT_VERSION,
         "project_name": manifest["project_name"],
+        "project_id": manifest.get("project_id"),
         "files": len(manifest["files"]),
         "bytes": total,
         "include_renders": manifest["include_renders"],
@@ -378,6 +385,32 @@ def main(argv=None):
         result = restore_backup(args.backup, args.destination, overwrite=args.overwrite)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
+
+
+
+def read_backup_metadata(backup_path):
+    """Read only the small manifest for fast workspace listing; does not verify payload hashes."""
+    candidate = Path(backup_path).expanduser()
+    if candidate.is_symlink() or not candidate.is_file():
+        raise ValueError("Backup file is missing or unsafe")
+    try:
+        with ZipFile(candidate, "r") as archive:
+            if len(archive.infolist()) > MAX_BACKUP_FILES + 1:
+                raise ValueError("Backup contains too many entries")
+            manifests = [item for item in archive.infolist() if item.filename == BACKUP_MANIFEST]
+            if len(manifests) != 1 or manifests[0].file_size > MAX_BACKUP_MANIFEST_BYTES:
+                raise ValueError("Backup manifest is missing or too large")
+            manifest = json.loads(archive.read(manifests[0]).decode("utf-8"))
+    except (BadZipFile, UnicodeDecodeError, json.JSONDecodeError, RuntimeError) as exc:
+        raise ValueError("Backup manifest cannot be read") from exc
+    if (not isinstance(manifest, dict)
+            or type(manifest.get("backup_format_version")) is not int
+            or manifest.get("backup_format_version") != BACKUP_FORMAT_VERSION):
+        raise ValueError("Unsupported backup format version")
+    project_id = manifest.get("project_id")
+    if project_id is not None and (not isinstance(project_id, str) or not project_id or len(project_id) > 512):
+        raise ValueError("Backup project ID is invalid")
+    return {"project_id": project_id, "project_name": manifest.get("project_name")}
 
 
 if __name__ == "__main__":

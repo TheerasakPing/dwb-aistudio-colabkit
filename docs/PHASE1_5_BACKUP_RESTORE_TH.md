@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.9.6, Pillow 11.3.0
-สถานะ: Implementation + local verification passed; cross-platform CI pending
+สถานะ: Backup service/CLI CI verified; API/UI extension locally verified; CI for latest revision pending
 
 ## 1. สิ่งที่พัฒนา
 เพิ่ม `project_backup.py` เป็น service layer สำหรับสำรองและกู้คืนโปรเจกต์ พร้อม CLI
@@ -13,6 +13,18 @@ API:
 - `create_backup(project_root, destination, include_renders=False)`
 - `inspect_backup(backup_path)`
 - `restore_backup(backup_path, destination, overwrite=False)`
+
+HTTP API:
+- `POST /api/boards/<group>/<slug>/backup` — create backup in the workspace-scoped `backups/` folder
+- `GET /api/backups` — list local backup files using exact manifest project identity (metadata only; full verification is a separate action)
+- `GET /api/backups/<name>/verify` — verify ZIP structure and SHA-256 checksums
+- `GET /api/backups/<name>/download` — stream the ZIP to the browser
+- `POST /api/backups/<name>/restore` — restore as a new project; never overwrite an existing project
+
+Dashboard wizard:
+- Choose a project and whether to include `renders/`
+- Create, verify and download local backups
+- Restore as a new project, leaving the source project untouched
 
 CLI:
 ```bash
@@ -56,7 +68,7 @@ ZIP archive ประกอบด้วย:
 - หาก verify ล้มเหลว destination เดิมจะไม่ถูกแตะต้อง
 
 ## 4. Tests เพิ่มใหม่
-เพิ่ม `tests/test_project_backup.py` จำนวน 22 test cases:
+เพิ่ม `tests/test_project_backup.py` จำนวน 23 test cases:
 - round-trip restore และเปรียบเทียบ canonical/history/assets byte-for-byte
 - renders excluded/included policy
 - pending transaction และ source symlink rejection
@@ -76,24 +88,29 @@ ZIP archive ประกอบด้วย:
 .venv/bin/python -m py_compile project_backup.py
 ```
 Observed:
-- Backup/restore suite: 22/22 passed
-- Full local suite after integration: 100/100 passed in 9.412 seconds
+- Backup/restore service suite: 23/23 passed
+- HTTP API + dashboard static smoke suite: 9/9 passed (create/list/verify/download/restore, exact project identity, renders policy, symlink rejection, served wizard markup/script)
+- Full local suite: 110/110 passed in 14.730 seconds
 - Python compile: PASS; five JavaScript syntax checks: PASS; `git diff --check`: PASS
 - CLI smoke test on `examples/yuna`: create/verify/restore all succeeded; restored project inspector valid; `shots.json` byte-identical
-- Basic manual round-trip on `examples/yuna`: backup created, checksum verified, restored project inspector reports valid, shots.json byte comparison equal
+- CLI smoke test on `examples/yuna`: create/verify/restore all succeeded; restored Project Inspector valid; `shots.json` byte-identical
+- Dashboard UI added: project selector, render toggle, backup listing, verify/download and restore-as-new actions (static syntax + HTTP integration tested; visual browser E2E pending)
 - No real user project was backed up or overwritten
 
 ## 6. Limitations / follow-up
-- Service API and CLI are implemented; graphical Backup/Restore wizard is not implemented yet.
+- Service API, CLI, HTTP endpoints and dashboard wizard are implemented locally.
+- UI restore currently creates a new project only; overwrite remains CLI-only and requires `--overwrite`.
 - No cloud backup, encryption or secret management is included.
+- SHA-256 detects accidental/tampered-content mismatch against the manifest but is not a digital signature; an attacker able to rewrite both archive contents and manifest can create a self-consistent archive.
 - Large real-world render archives and multi-GB performance have not been benchmarked.
-- Cross-platform CI for this implementation is pending.
+- Core backup service/CLI commit `4c7e063` passed GitHub Actions run 46137816143: 6/6 OS/Python jobs, 100 tests in every job.
+- Project identity metadata, HTTP API and dashboard wizard changes are newer than that CI run; their cross-platform CI is pending.
 - Restore keeps the prior destination after explicit overwrite; cleanup is intentionally a separate user action.
 - Crash recovery between renaming the old destination and promoting staging may require manual recovery from the preserved `.replaced-<id>` directory.
 
 ## 7. Next tasks
 - [x] Run full local suite, compile and JavaScript syntax checks
-- [ ] Verify six CI jobs on Windows/macOS/Ubuntu and Python 3.11/3.12
-- [ ] Add graphical Backup/Restore wizard to the product UI
+- [ ] Run six CI jobs for the latest API/UI revision on Windows/macOS/Ubuntu and Python 3.11/3.12
+- [x] Add graphical Backup/Restore wizard to the product UI (local; visual browser E2E pending)
 - [ ] Add progress reporting and cancel-safe behavior for large archives
 - [ ] Consider optional backup encryption after key management design

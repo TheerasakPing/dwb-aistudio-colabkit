@@ -16,6 +16,7 @@ from project_backup import (
     create_backup,
     inspect_backup,
     restore_backup,
+    read_backup_metadata,
     main as backup_main,
 )
 
@@ -30,6 +31,7 @@ class ProjectBackupTests(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.project = self.base / "yuna"
         shutil.copytree(YUNA, self.project)
+        (self.project / ".edit.lock").unlink(missing_ok=True)
         self.backup = self.base / "yuna-backup.zip"
 
     def tearDown(self):
@@ -55,6 +57,11 @@ class ProjectBackupTests(unittest.TestCase):
             archive.writestr(info, data)
             archive.writestr(BACKUP_MANIFEST, json.dumps(manifest))
         return path
+
+    def test_manifest_preserves_exact_project_identity_for_backup_catalog(self):
+        create_backup(self.project, self.backup, project_id="projects/board-alpha")
+        self.assertEqual(inspect_backup(self.backup)["project_id"], "projects/board-alpha")
+        self.assertEqual(read_backup_metadata(self.backup)["project_id"], "projects/board-alpha")
 
     def test_cli_verify_command_reports_valid_backup(self):
         self.create()

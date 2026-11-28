@@ -123,7 +123,7 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] สร้าง registry จากการ scan assets และ references
 - [x] แยก referenced / unreferenced / missing / hash-mismatch
 - [x] Read-only report; ไม่มี cleanup action
-- [x] ห้ามลบไฟล์อัตโนมัติ (local verified; CI pending)
+- [x] ห้ามลบไฟล์อัตโนมัติ (cross-platform CI verified in run 46137816143)
 
 ### P1.5 — Backup / Restore
 รายงาน: [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md)
@@ -136,8 +136,10 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] Conflict detection และ explicit overwrite confirmation; preserve previous destination
 - [x] Round-trip backup/restore E2E ด้วย legacy fixture
 - [x] Python API + CLI: create / verify / restore
-- [ ] Cross-platform CI for this implementation
-- [ ] Graphical Backup / Restore wizard and progress UI
+- [x] Core service/CLI cross-platform CI: run 46137816143, 6/6 jobs, 100 tests per job
+- [x] HTTP API + graphical Backup / Restore wizard implemented locally; 9 HTTP/static UI tests; full suite 110/110
+- [ ] Cross-platform CI for latest API/UI revision
+- [ ] Visual browser E2E and progress/cancel-safe UI
 
 ## 6. Test Matrix / Acceptance Criteria
 | Case | Expected |
@@ -165,7 +167,7 @@ Phase 1 exit criteria:
 2. [x] Manifest v1 contract/schema draft and migration dry-run/apply/rollback.
 3. [x] Build Asset Registry read-only report.
 4. [x] Implement versioned backup/restore service, CLI and round-trip security tests.
-5. [ ] Add graphical Backup / Restore wizard after cross-platform CI passes.
+5. [x] Add graphical Backup / Restore wizard (local implementation; static JS and HTTP integration pass).\n6. [ ] Verify browser E2E and latest cross-platform CI.
 
 ## 8. Non-goals for Phase 1
 - No rewrite of the existing project data model.

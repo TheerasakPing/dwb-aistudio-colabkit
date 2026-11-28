@@ -79,6 +79,10 @@ async function manageProject(key) {
   form.oninput=()=>{archive.disabled=val('title')!==snapshot.plan.title || val('script')!==snapshot.script;};
   $('editor').addEventListener('close',()=>{form.oninput=null;},{once:true});
   $('formActions').prepend(archive);
+  const backup = document.createElement('button');
+  backup.type='button';backup.className='backup-action';backup.textContent='สำรอง / กู้คืน';
+  backup.onclick=()=>{$('editor').close();openBackupManager(key);};
+  $('formActions').prepend(backup);
 }
 
 document.getElementById('searchProject').oninput=drawCatalog;
@@ -100,4 +104,105 @@ document.getElementById('projectGrid').onclick=e=>{
 document.getElementById('createProject').onclick=()=>scriptForm(true);
 window.addEventListener('focus',()=>{
   if(!id&&!$('editor').open)loadCatalog().catch(error);
+});
+
+function formatBackupBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+
+function openBackupManager(projectId='') {
+  const select = $('backupProject');
+  select.innerHTML = catalog.map(p => '<option value="'+esc(p.id)+'">'+esc(p.title)+' · '+esc(p.id)+'</option>').join('');
+  if (projectId && catalog.some(p => p.id === projectId)) select.value = projectId;
+  $('createBackup').disabled = !catalog.length;
+  $('backupMessage').textContent = '';
+  $('backupDialog').showModal();
+  loadBackupList().catch(e => { $('backupMessage').textContent = e.message; });
+}
+
+async function loadBackupList() {
+  const projectId = $('backupProject').value;
+  const slug = projectId.split('/').pop().replace(/[^A-Za-z0-9_.-]+/g,'-').replace(/^[-_.]+|[-_.]+$/g,'').slice(0,80) || 'project';
+  const items = await api('/api/backups');
+  const relevant = items.filter(item => item.project_id === projectId || (!item.project_id && item.name.startsWith(slug + '-')));
+  $('backupList').innerHTML = relevant.length ? relevant.map(item =>
+    '<article class="backup-item" data-backup="'+esc(item.name)+'"><div><strong>'+esc(item.name)+'</strong>'+
+    '<small>'+formatBackupBytes(item.bytes)+' · '+esc(new Date(item.updated*1000).toLocaleString('th-TH'))+'</small>'+
+    '<span class="backup-verify" role="status"></span></div><div class="backup-actions">'+
+    '<button type="button" data-verify="'+esc(item.name)+'">ตรวจสอบ</button>'+
+    '<a href="/api/backups/'+encodeURIComponent(item.name)+'/download">ดาวน์โหลด</a>'+
+    '<button type="button" data-restore="'+esc(item.name)+'">กู้คืนเป็นโปรเจกต์ใหม่</button></div></article>'
+  ).join('') : '<p class="backup-empty">ยังไม่มีไฟล์สำรองของโปรเจกต์นี้</p>';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+$('manageBackups').onclick = () => openBackupManager();
+$('backupProject').onchange = () => loadBackupList().catch(e => { $('backupMessage').textContent = e.message; });
+$('closeBackup').onclick = () => $('backupDialog').close();
+$('backupForm').onsubmit = async e => {
+  e.preventDefault();
+  const projectId = $('backupProject').value;
+  if (!projectId) return;
+  const button = $('createBackup');
+  button.disabled = true;
+  $('backupMessage').textContent = 'กำลังสำรองและตรวจสอบ checksum…';
+  try {
+    const result = await api(boardPath(projectId)+'/backup', {
+      include_renders: $('backupRenders').checked
+    });
+    $('backupMessage').textContent = 'สำรองสำเร็จ · '+result.files+' ไฟล์ · '+formatBackupBytes(result.bytes);
+    await loadBackupList();
+  } catch (e) {
+    $('backupMessage').textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+$('backupList').onclick = async e => {
+  const verify = e.target.closest('[data-verify]');
+  const restore = e.target.closest('[data-restore]');
+  if (verify) {
+    const name = verify.dataset.verify;
+    const row = verify.closest('[data-backup]');
+    const status = row.querySelector('.backup-verify');
+    verify.disabled = true;
+    status.textContent = 'กำลังตรวจสอบ…';
+    try {
+      const result = await api('/api/backups/'+encodeURIComponent(name)+'/verify');
+      status.textContent = 'ผ่าน · '+result.files+' ไฟล์ · SHA-256 ถูกต้อง';
+    } catch (err) {
+      status.textContent = 'ไม่ผ่าน · '+err.message;
+    } finally {
+      verify.disabled = false;
+    }
+  }
+  if (restore) {
+    const name = restore.dataset.restore;
+    if (!window.confirm('กู้คืนจาก '+name+' เป็นโปรเจกต์ใหม่หรือไม่? โปรเจกต์เดิมจะไม่ถูกเขียนทับ')) return;
+    restore.disabled = true;
+    $('backupMessage').textContent = 'กำลังกู้คืนและตรวจสอบโปรเจกต์…';
+    try {
+      const result = await api('/api/backups/'+encodeURIComponent(name)+'/restore', {});
+      await loadCatalog();
+      $('backupMessage').textContent = result.project_valid ?
+        'กู้คืนสำเร็จ · โปรเจกต์ใหม่ '+result.id :
+        'กู้คืนไฟล์สำเร็จ แต่ Project Inspector พบข้อสังเกต · '+result.id;
+      const link = document.createElement('a');
+      link.href = '#'+result.id;
+      link.textContent = 'เปิดโปรเจกต์ที่กู้คืน';
+      link.className = 'backup-restored-link';
+      link.addEventListener('click', () => $('backupDialog').close());
+      $('backupMessage').append(' ', link);
+      await loadBackupList();
+    } catch (err) {
+      $('backupMessage').textContent = err.message;
+    } finally {
+      restore.disabled = false;
+    }
+  }
+};
+
 });

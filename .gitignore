@@ -1,5 +1,6 @@
-# User-created boards and render sessions stay on the machine.
+# User-created boards, backups and render sessions stay on the machine.
 /projects/
+/backups/
 renders/
 .edit.lock
 reviewed-*.zip
