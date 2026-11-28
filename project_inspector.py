@@ -119,7 +119,7 @@ def inspect_project(project_root):
         "manifest": {"present": False, "valid": None},
         "canonical": {"present": [], "missing": []},
         "history": {"count": 0, "numbers": [], "sequence_valid": False, "pending_marker": False},
-        "assets": {"count": 0, "referenced": 0, "missing": [], "orphaned": [], "hash_mismatch": [], "invalid_names": []},
+        "assets": {"count": 0, "referenced": 0, "current_referenced": 0, "history_referenced": 0, "missing": [], "orphaned": [], "hash_mismatch": [], "invalid_names": [], "entries": []},
         "derived_missing": [],
         "archive": {"present": False, "archived": False},
         "issues": issues,
@@ -214,39 +214,75 @@ def inspect_project(project_root):
         if review.get("revision") != expected_revision:
             add("warning", "review_revision_mismatch", "Review revision does not match current plan/script")
 
-    referenced = set()
+    current_referenced = _plan_assets(plan) if isinstance(plan, dict) else set()
+    history_referenced = set()
     for event in history_events:
-        referenced.update(_plan_assets(event.get("plan")))
-    if plan is not None:
-        referenced.update(_plan_assets(plan))
+        history_referenced.update(_plan_assets(event.get("plan")))
+    referenced = current_referenced | history_referenced
     report["assets"]["referenced"] = len(referenced)
+    report["assets"]["current_referenced"] = len(current_referenced)
+    report["assets"]["history_referenced"] = len(history_referenced)
 
     asset_files = set()
+    entry_by_path = {}
     if assets_dir.is_dir() and not assets_dir.is_symlink():
         for asset_path in assets_dir.iterdir():
+            relative = "assets/" + asset_path.name
             if asset_path.is_symlink():
                 add("error", "asset_symlink", f"Asset is a symlink: {asset_path.name}")
+                entry_by_path[relative] = {
+                    "path": relative, "exists": True, "status": "symlink",
+                    "referenced_current": relative in current_referenced,
+                    "referenced_history": relative in history_referenced,
+                }
                 continue
             if not asset_path.is_file():
                 continue
-            relative = "assets/" + asset_path.name
             if not dwb.ASSET.fullmatch(relative):
                 report["assets"]["invalid_names"].append(relative)
                 add("warning", "asset_name_invalid", f"Asset filename is not content-addressed: {relative}")
+                entry_by_path[relative] = {
+                    "path": relative, "exists": True, "size_bytes": asset_path.stat().st_size,
+                    "status": "invalid_name",
+                    "referenced_current": relative in current_referenced,
+                    "referenced_history": relative in history_referenced,
+                }
                 continue
             asset_files.add(relative)
             try:
-                asset_hash = dwb.digest(asset_path.read_bytes())
+                content_hash = dwb.digest(asset_path.read_bytes())
             except OSError as exc:
                 add("error", "asset_unreadable", f"Asset cannot be read: {relative}: {exc}")
+                entry_by_path[relative] = {
+                    "path": relative, "exists": True, "status": "unreadable",
+                    "referenced_current": relative in current_referenced,
+                    "referenced_history": relative in history_referenced,
+                }
                 continue
-            if asset_hash != asset_path.stem:
+            mismatch = content_hash != asset_path.stem
+            if mismatch:
                 report["assets"]["hash_mismatch"].append(relative)
                 add("error", "asset_hash_mismatch", f"Asset SHA-256 does not match filename: {relative}")
+            entry_by_path[relative] = {
+                "path": relative,
+                "sha256": content_hash,
+                "size_bytes": asset_path.stat().st_size,
+                "exists": True,
+                "referenced_current": relative in current_referenced,
+                "referenced_history": relative in history_referenced,
+                "status": "hash_mismatch" if mismatch else ("referenced" if relative in referenced else "orphaned"),
+            }
 
     report["assets"]["count"] = len(asset_files)
     report["assets"]["missing"] = sorted(referenced - asset_files)
     report["assets"]["orphaned"] = sorted(asset_files - referenced)
+    for relative in report["assets"]["missing"]:
+        entry_by_path[relative] = {
+            "path": relative, "exists": False, "status": "missing",
+            "referenced_current": relative in current_referenced,
+            "referenced_history": relative in history_referenced,
+        }
+    report["assets"]["entries"] = [entry_by_path[key] for key in sorted(entry_by_path)]
     if report["assets"]["missing"]:
         add("error", "asset_missing", f"{len(report['assets']['missing'])} referenced asset(s) are missing")
     if report["assets"]["orphaned"]:

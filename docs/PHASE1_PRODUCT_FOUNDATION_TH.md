@@ -119,10 +119,11 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] Rollback เฉพาะไฟล์ manifest ที่ migration สร้าง
 
 ### P1.4 — Asset Registry
-- [ ] สร้าง registry จากการ scan assets และ references
-- [ ] แยก referenced / unreferenced / missing / hash-mismatch
-- [ ] Read-only report ก่อนมีคำสั่ง cleanup
-- [ ] ห้ามลบไฟล์อัตโนมัติ
+รายงาน: [Phase 1.4 Asset Registry](PHASE1_4_ASSET_REGISTRY_TH.md)
+- [x] สร้าง registry จากการ scan assets และ references
+- [x] แยก referenced / unreferenced / missing / hash-mismatch
+- [x] Read-only report; ไม่มี cleanup action
+- [x] ห้ามลบไฟล์อัตโนมัติ (local verified; CI pending)
 
 ### P1.5 — Backup / Restore
 - [ ] Backup format versioned

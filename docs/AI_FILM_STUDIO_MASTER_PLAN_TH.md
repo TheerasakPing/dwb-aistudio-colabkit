@@ -163,8 +163,8 @@ Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/
 - [x] P1.0 Baseline data-model audit จาก legacy examples 2 โปรเจกต์
 - [x] P1.1 Project Manifest v1 contract และ JSON Schema draft
 - [x] P1.2 Read-only Project Inspector และ schema contract checks (CI 6/6 passed)
-- [x] P1.3 Safe manifest migration, dry-run, backup และ rollback (66-test CI passed; final path hardening CI pending)
-- [ ] P1.4 Asset Registry และ integrity report
+- [x] P1.3 Safe manifest migration, dry-run, backup และ rollback (CI 6/6 passed; 67 tests)
+- [x] P1.4 Asset Registry และ integrity report (local verified; CI pending)
 - [ ] P1.5 Backup / Restore พร้อม checksum และ path safety
 เอกสาร: [Phase 1 Product Foundation](PHASE1_PRODUCT_FOUNDATION_TH.md)
 Exit: legacy projects open unchanged; migration is idempotent/rollbackable; backup/restore round trip verified.
@@ -256,7 +256,9 @@ For every task:
 | 2026-11-28 | CI run 46132107950 | 6/6 jobs success; 54 tests passed in every job | Project Inspector + manifest schema; Python 3.11/3.12 × three OS |
 | 2026-11-28 | Phase 1 local inspector | 54/54 tests passed; compile + JS syntax passed | Python 3.12.16; project inspector + manifest contract tests |
 | 2026-11-28 | CI run 46132818175 | 6/6 jobs success; 66 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; migration backup/rollback |
-| 2026-11-28 | Phase 1.3 migration local | 67/67 tests passed; compile + JS syntax passed | Python 3.12.16; backup metadata path containment; CI pending |
+| 2026-11-28 | CI run 46132972254 | 6/6 jobs success; 67 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; migration security |
+| 2026-11-28 | Phase 1.3 migration local | 67/67 tests passed; compile + JS syntax passed | Python 3.12.16; backup metadata path containment |
+| 2026-11-28 | Phase 1.4 local | 73/73 tests passed; compile + JS syntax passed | Python 3.12.16; read-only asset registry; CI pending |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.

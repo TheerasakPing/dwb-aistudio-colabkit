@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.12.16
-สถานะ: Cross-platform CI passed for 66-test migration baseline; final metadata-path hardening locally verified, CI pending
+สถานะ: Implemented and cross-platform CI 6/6 passed
 
 ## 1. Implementation
 เพิ่ม `project_migration.py`:
@@ -57,7 +57,7 @@ Environment: macOS ARM64, Python 3.12.16
 
 Observed:
 - Migration tests: 12 passed
-- Full suite: 67 passed in 10.018 seconds
+- Full suite: 67 passed in 10.018 seconds; all 67 also passed in every CI job
 - Python compile: PASS
 - Five JavaScript syntax checks: PASS
 - Exit code: 0
@@ -86,6 +86,6 @@ python project_migration.py rollback /path/to/project --metadata /path/to/backup
 - Full JSON Schema validator integration remains a follow-up; current inspector validates required v1 contract fields directly.
 
 ## 8. Next
-- [ ] Cross-platform CI and log inspection for this change
-- [ ] Asset Registry read-only report
+- [x] Cross-platform CI and log inspection: run 46132972254
+- [x] Asset Registry read-only report implemented locally; see PHASE1_4_ASSET_REGISTRY_TH.md
 - [ ] General Backup / Restore format and round-trip workflow
