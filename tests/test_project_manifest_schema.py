@@ -28,6 +28,15 @@ class ProjectManifestSchemaTests(unittest.TestCase):
         self.assertEqual(canonical["history"]["const"], "history/")
         self.assertEqual(canonical["assets"]["const"], "assets/")
 
+    def test_migration_provenance_values_are_declared(self):
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        migration = schema["properties"]["migration"]["properties"]
+        self.assertEqual(migration["source_format"]["const"], "legacy-folder-v1")
+        self.assertEqual(
+            migration["created_at_source"]["enum"],
+            ["history-first-event", "migration-time"],
+        )
+
     def test_manifest_does_not_repurpose_legacy_archive_file(self):
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         canonical_names = {

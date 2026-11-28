@@ -98,24 +98,25 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 ### P1.1 — Manifest Contract
 - [x] กำหนด manifest filename และ version fields
 - [x] สร้าง JSON Schema draft v1
-- [ ] Review schema กับ legacy edge cases
-- [ ] เพิ่ม schema validation tests
+- [x] Review schema กับ legacy edge cases
+- [x] เพิ่ม schema contract tests; full JSON Schema validator integration remains follow-up
 
 ### P1.2 — Read-only Project Inspector
-- [ ] ตรวจ project root และ required files
-- [ ] ตรวจ JSON parse และ schema ของ plan/review/history
-- [ ] ตรวจ sequence/continuity ของ history numbers
-- [ ] ตรวจ pending marker และเรียก recovery ก่อน inspect
-- [ ] ตรวจ asset references, SHA-256 และ missing/orphan files
-- [ ] สร้าง report โดยไม่แก้ไข project
+- [x] ตรวจ project root และ required files
+- [x] ตรวจ JSON parse และ basic contract ของ plan/review/history; full JSON Schema integration pending
+- [x] ตรวจ sequence/continuity ของ history numbers
+- [x] ตรวจ pending marker แบบ read-only; migration ถูก block จนกว่าจะ recover แยกต่างหาก
+- [x] ตรวจ asset references, SHA-256 และ missing/orphan files
+- [x] สร้าง report โดยไม่แก้ไข project
 
 ### P1.3 — Safe Manifest Migration
-- [ ] `--dry-run` แสดงการเปลี่ยนแปลงก่อน
-- [ ] Backup manifest-less project ก่อน apply
-- [ ] สร้าง UUID และ manifest
-- [ ] ไม่เปลี่ยน shots/script/review/history/assets
-- [ ] Migration idempotency test
-- [ ] Rollback เฉพาะไฟล์ manifest ที่ migration สร้าง
+รายงาน: [Phase 1.3 Safe Migration](PHASE1_3_SAFE_MIGRATION_TH.md)
+- [x] `plan` CLI แสดง dry-run ก่อน apply
+- [x] Backup manifest-less project ก่อน apply และ verify checksum
+- [x] สร้าง UUID และ Manifest v1
+- [x] ไม่เปลี่ยน shots/script/review/history/assets
+- [x] Migration idempotency test
+- [x] Rollback เฉพาะไฟล์ manifest ที่ migration สร้าง
 
 ### P1.4 — Asset Registry
 - [ ] สร้าง registry จากการ scan assets และ references
@@ -139,7 +140,7 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 | Legacy project without manifest | Open normally; inspector reports manifest missing |
 | New project with manifest | Valid schema and stable project_id |
 | Manifest migration repeated | No duplicate or changed metadata |
-| History has pending marker | Recover before inspection/backup |
+| History has pending marker | Inspector reports; migration blocks until explicit recovery |
 | Missing asset | Report exact reference; no silent deletion |
 | Hash mismatch | Fail integrity verification |
 | Unreferenced asset | Report only; never auto-delete |
@@ -155,9 +156,10 @@ Phase 1 exit criteria:
 - Cross-platform CI passes before release.
 
 ## 7. Immediate Next Implementation
-1. Build `project_inspector.py` as read-only first.
-2. Add schema validation and legacy fixture tests.
-3. Add manifest migration only after inspector output is reviewed.
+1. [x] Read-only `project_inspector.py` and legacy fixture tests.
+2. [x] Manifest v1 contract/schema draft and migration dry-run/apply/rollback.
+3. [ ] Build Asset Registry read-only report.
+4. [ ] Design general Backup / Restore format and round-trip tests.
 4. Implement backup/restore after migration behavior is stable.
 
 ## 8. Non-goals for Phase 1

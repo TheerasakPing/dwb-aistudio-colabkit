@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.12.16, Pillow 12.3.0
-สถานะ: Implemented and locally verified; cross-platform CI pending
+สถานะ: Implemented and verified; cross-platform CI 6/6 passed
 
 ## 1. Implementation
 เพิ่ม `project_inspector.py` เป็นเครื่องมือตรวจสอบโปรเจกต์แบบ read-only:
@@ -68,14 +68,16 @@ Observed:
 - Exit code: 0
 
 ## 6. Limitations
-- Cross-platform CI for Phase 1 inspector changes is pending.
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46132107950
+- Commit: 9eeff216473f565cc1cd948568b5b0a1f8169b1b
+- 6/6 jobs passed; every job ran all 54 tests successfully on Windows/macOS/Ubuntu and Python 3.11/3.12.
 - This is not a migration tool; it does not create or modify manifests.
 - It does not repair missing assets, history gaps or corrupt files.
 - Pending marker is reported; recovery remains a separate explicit action.
 - Manifest validation currently enforces v1 contract fields in Python; full JSON Schema validator integration is a follow-up.
 
 ## 7. Next
-- [ ] Review inspector report format and legacy edge cases
-- [ ] Add schema validation tests against JSON Schema draft
+- [x] Review inspector report format and legacy edge cases against second-verse and yuna
+- [x] Add schema contract tests for required fields and legacy storage paths; full JSON Schema validator remains a follow-up
 - [ ] Implement migration dry-run and backup
 - [ ] Implement manifest creation only after dry-run review

@@ -66,6 +66,17 @@ def _manifest_issues(root):
         }
         if storage != expected:
             issues.append("manifest_storage_contract_invalid")
+    migration = manifest.get("migration")
+    if migration is not None:
+        if not isinstance(migration, dict):
+            issues.append("manifest_migration_invalid")
+        else:
+            if not _timestamp(migration.get("migrated_at")):
+                issues.append("manifest_migrated_at_invalid")
+            if migration.get("source_format") != "legacy-folder-v1":
+                issues.append("manifest_source_format_invalid")
+            if migration.get("created_at_source") not in ("history-first-event", "migration-time"):
+                issues.append("manifest_created_at_source_invalid")
     return not issues, issues
 
 
