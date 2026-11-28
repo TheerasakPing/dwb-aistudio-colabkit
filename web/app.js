@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','bible','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','continuity','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -431,7 +431,18 @@ function bibleEntityForm(collection,key){
   if(past){readonly();return;}
   $('bibleImageFile').onchange=()=>{const file=$('bibleImageFile').files[0],img=$('bibleImagePreview');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.hidden=!file&&!entity.image;if(!img.hidden)img.src=file?URL.createObjectURL(file):url()+'/'+entity.image;};
 }
-$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
+async function continuityWorkspace(){
+  try{
+    const report=await api(url()+'/continuity'),counts=report.summary;
+    const labels={error:'ต้องแก้ไข',warning:'ควรตรวจสอบ',info:'ข้อมูลประกอบ'};
+    const findings=report.findings.map(item=>'<article class="continuity-finding '+item.severity+'"><div class="continuity-head"><strong>'+esc(item.code)+'</strong><span>'+esc(labels[item.severity]||item.severity)+'</span></div><p>'+esc(item.message)+'</p><small>แนวทาง: '+esc(item.action)+'</small><div class="continuity-paths">'+item.source_paths.map(path=>'<code>'+esc(path)+'</code>').join('')+'</div></article>').join('');
+    modal('ตรวจสอบความต่อเนื่อง',
+      '<div class="continuity-stats"><div><strong>'+counts.total+'</strong><small>ข้อค้นพบ</small></div><div><strong>'+counts.error+'</strong><small>ต้องแก้ไข</small></div><div><strong>'+counts.warning+'</strong><small>ควรตรวจสอบ</small></div><div><strong>'+counts.info+'</strong><small>ข้อมูลประกอบ</small></div></div>'+
+      '<p class="note">การตรวจนี้เป็นแบบอ่านอย่างเดียว ไม่แก้ไขบท ฉาก ช็อต หรือตัวละครโดยอัตโนมัติ</p>'+
+      (findings||'<p class="continuity-clean">ไม่พบประเด็นจากกฎตรวจสอบที่เปิดใช้งาน</p>')+'<p class="continuity-foot">ทุกข้อค้นพบมี source path สำหรับย้อนกลับไปยังข้อมูลต้นทาง</p>','',null);
+  }catch(err){error(err);}
+}
+$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+

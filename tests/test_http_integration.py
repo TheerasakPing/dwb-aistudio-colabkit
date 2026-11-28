@@ -175,6 +175,18 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
 
+    def test_continuity_report_is_read_only_and_does_not_create_history(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, report = self.request("GET", path + "/continuity")
+        self.assertEqual(status, 200)
+        self.assertTrue(report["read_only"])
+        self.assertEqual(report["summary"]["total"], 0)
+        status, rows = self.request("GET", path + "/history")
+        self.assertEqual(status, 200)
+        self.assertEqual([row["number"] for row in rows], [1])
+
     def test_story_bible_crud_links_assets_and_blocks_dangling_deletes(self):
         status, created = self.create_project()
         self.assertEqual(status, 200)

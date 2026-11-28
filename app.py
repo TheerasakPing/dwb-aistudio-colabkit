@@ -26,6 +26,7 @@ import ffmpeg_setup
 import project_backup
 import story as story_model
 import screenplay
+import continuity
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -423,7 +424,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,f.read_bytes(),"image/png")
                 return
             with MUTATIONS, dwb.locked(root):
-                if not post and tail == ["screenplay", "outline"]:
+                if not post and tail == ["continuity"]:
+                    result = continuity.analyze(history.current(root)["plan"])
+                elif not post and tail == ["screenplay", "outline"]:
                     result = screenplay.parse_fountain(history.current(root)["script"])
                 elif not post and tail == ["screenplay", "fountain"]:
                     source = screenplay.export_fountain(history.current(root)["script"])
