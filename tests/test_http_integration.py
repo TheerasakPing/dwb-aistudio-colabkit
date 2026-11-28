@@ -1,10 +1,14 @@
 """Offline HTTP integration/security tests for the local board server."""
+import base64
+from io import BytesIO
 import http.client
 import json
 from pathlib import Path
 import tempfile
 import threading
 import unittest
+
+from PIL import Image
 
 import app
 
@@ -170,6 +174,84 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
+
+    def test_story_bible_crud_links_assets_and_blocks_dangling_deletes(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        image = Image.new("RGB", (3, 3), (25, 90, 140))
+        stream = BytesIO()
+        image.save(stream, format="PNG")
+        upload = base64.b64encode(stream.getvalue()).decode("ascii")
+
+        status, event = self.request("POST", path, {
+            "version": 1, "op": "story_entity", "collection": "characters", "new": True,
+            "entity": {"id": "CH01", "name": "Mali", "role": "protagonist"}, "upload": upload,
+        })
+        self.assertEqual(status, 200, event)
+        character_image = event["plan"]["story"]["characters"][0]["image"]
+        self.assertTrue((self.workspace / created["id"] / character_image).is_file())
+
+        status, event = self.request("POST", path, {
+            "version": 2, "op": "story_entity", "collection": "locations", "new": True,
+            "entity": {"id": "LOC01", "name": "Small Room", "kind": "interior"},
+        })
+        self.assertEqual(status, 200, event)
+        status, event = self.request("POST", path, {
+            "version": 3, "op": "story_entity", "collection": "props", "new": True,
+            "entity": {"id": "PROP01", "name": "Old Letter", "owner_character_id": "CH01"},
+        })
+        self.assertEqual(status, 200, event)
+        status, event = self.request("POST", path, {
+            "version": 4, "op": "story_entity", "collection": "wardrobe", "new": True,
+            "entity": {"id": "WARD01", "name": "Everyday Outfit", "character_id": "CH01"},
+        })
+        self.assertEqual(status, 200, event)
+
+        scene = {
+            "id": "SC01", "heading": "INT. SMALL ROOM - NIGHT", "order": 1,
+            "location_id": "LOC01", "character_ids": ["CH01"],
+            "prop_ids": ["PROP01"], "wardrobe_ids": ["WARD01"], "status": "planned",
+        }
+        status, event = self.request("POST", path, {
+            "version": 5, "op": "scene", "new": True, "scene": scene,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["number"], 6)
+
+        for collection, entity_id in (
+            ("characters", "CH01"), ("locations", "LOC01"),
+            ("props", "PROP01"), ("wardrobe", "WARD01"),
+        ):
+            status, result = self.request("POST", path, {
+                "version": 6, "op": "delete_story_entity", "collection": collection, "id": entity_id,
+            })
+            self.assertEqual(status, 400)
+            self.assertIn("ยังลบไม่ได้", result["error"])
+
+        unlinked_scene = {
+            "id": "SC01", "heading": "INT. SMALL ROOM - NIGHT", "order": 1,
+            "character_ids": [], "prop_ids": [], "wardrobe_ids": [], "status": "planned",
+        }
+        status, event = self.request("POST", path, {
+            "version": 6, "op": "scene", "new": False, "scene": unlinked_scene,
+        })
+        self.assertEqual(status, 200, event)
+
+        version = 7
+        for collection, entity_id in (
+            ("props", "PROP01"), ("wardrobe", "WARD01"),
+            ("characters", "CH01"), ("locations", "LOC01"),
+        ):
+            status, event = self.request("POST", path, {
+                "version": version, "op": "delete_story_entity", "collection": collection, "id": entity_id,
+            })
+            self.assertEqual(status, 200, event)
+            version += 1
+        self.assertEqual(event["number"], 11)
+        self.assertTrue((self.workspace / created["id"] / character_image).is_file())
+        self.assertEqual(event["plan"]["story"]["characters"], [])
+        self.assertEqual(event["plan"]["story"]["locations"], [])
 
     def test_fountain_import_outline_export_and_history_are_lossless(self):
         status, created = self.create_project()

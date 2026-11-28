@@ -231,3 +231,19 @@ body:not(.at-home) #error { color:#ffb49e; }
 .fountain-character { padding:4px 9px; border:1px solid var(--line); border-radius:20px; font-size:12px; }
 .fountain-export { display:inline-block; margin:4px 0 16px; color:var(--signal); }
 @media(max-width:520px){.fountain-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.fountain-scenes li{grid-template-columns:25px minmax(0,1fr);}.fountain-scenes small{grid-column:2;}}
+
+/* Story Bible entity manager */
+.bible-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.bible-tabs button { font-size:12px; padding:7px 10px; }
+.bible-tabs button[aria-pressed=true] { border-color:var(--signal); color:var(--signal); }
+.bible-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+.bible-row > img,.bible-placeholder { flex:none; width:48px; height:48px; border-radius:6px; object-fit:cover; background:#0c1a2e; }
+.bible-placeholder { display:grid; place-items:center; color:var(--signal); font:12px Consolas,monospace; border:1px solid var(--line); }
+.bible-row > div:nth-child(2) { display:grid; gap:3px; min-width:0; flex:1; }
+.bible-row strong { font-size:13px; overflow-wrap:anywhere; }
+.bible-row small { color:var(--quiet); font-size:12px; }
+.bible-image-field { display:grid; gap:8px; margin-top:14px; }
+#bibleImagePreview { max-width:220px; max-height:150px; object-fit:contain; border:1px solid var(--line); border-radius:6px; }
+.bible-remove-image { display:flex; align-items:center; gap:8px; }
+.bible-remove-image input { width:auto; }
+body:not(.at-home) dialog select[multiple] { min-height:104px; }

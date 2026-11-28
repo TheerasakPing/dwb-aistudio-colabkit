@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -221,6 +221,8 @@ function scriptForm(create=false){
 }
 function readonly(){$('fields').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);submit=null;}
 function options(name,label,items,current){return '<label for="f-'+name+'">'+label+'</label><select id="f-'+name+'">'+Object.entries(items).map(([v,k])=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select>';}
+function multiOptions(name,label,items,selected=[]){const chosen=new Set(selected);return '<label for="f-'+name+'">'+label+'</label><select id="f-'+name+'" multiple size="4">'+Object.entries(items).map(([v,k])=>'<option value="'+esc(v)+'" '+(chosen.has(v)?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select>';}
+function optionalField(name,label,value='',area=false){return '<label for="f-'+name+'">'+label+'</label>'+(area?'<textarea id="f-'+name+'">'+esc(value)+'</textarea>':'<input id="f-'+name+'" value="'+esc(value)+'">');}
 function nextId(){let i=1;while(event.plan.shots.some(s=>s.id==='S'+String(i).padStart(2,'0')))i++;return 'S'+String(i).padStart(2,'0');}
 function readUpload(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('อ่านรูปไม่ได้'));r.readAsDataURL(file);});}
 function shotForm(key){
@@ -307,14 +309,26 @@ function sceneForm(key){
   const scenes=event.plan.story?.scenes||[];
   const current=scenes.find(scene=>scene.id===key);
   const scene=current||{id:nextSceneId(),heading:'',summary:'',order:scenes.length+1,character_ids:[],prop_ids:[],wardrobe_ids:[],status:'planned'};
-  const v=live;
+  const v=live, bible=event.plan.story||{};
+  const locationChoices={'':'ไม่ระบุสถานที่',...Object.fromEntries((bible.locations||[]).map(item=>[item.id,item.id+' · '+item.name]))};
+  const characterChoices=Object.fromEntries((bible.characters||[]).map(item=>[item.id,item.id+' · '+item.name]));
+  const propChoices=Object.fromEntries((bible.props||[]).map(item=>[item.id,item.id+' · '+item.name]));
+  const wardrobeChoices=Object.fromEntries((bible.wardrobe||[]).map(item=>[item.id,item.id+' · '+item.name]));
+  const actChoices={'':'ไม่ระบุองก์',...Object.fromEntries((bible.acts||[]).map(item=>[item.id,item.id+' · '+item.title]))};
   modal((key?'แก้ไขฉาก ':'เพิ่มฉาก ')+scene.id,
     field('heading','หัวฉาก (เช่น INT. ห้องนอน - NIGHT)',scene.heading)+
     '<label for="f-summary">สรุปเหตุการณ์ในฉาก</label><textarea id="f-summary">'+esc(scene.summary||'')+'</textarea>'+
-    '<div class="pair"><div>'+field('order','ลำดับฉาก',scene.order,false,'number')+'</div><div>'+options('scene_status','สถานะฉาก',{planned:'วางแผน',ready:'พร้อมถ่าย',shot:'ถ่ายแล้ว',reviewed:'ตรวจแล้ว'},scene.status||'planned')+'</div></div>',
+    '<div class="pair"><div>'+field('order','ลำดับฉาก',scene.order,false,'number')+'</div><div>'+options('scene_status','สถานะฉาก',{planned:'วางแผน',ready:'พร้อมถ่าย',shot:'ถ่ายแล้ว',reviewed:'ตรวจแล้ว'},scene.status||'planned')+'</div></div>'+
+    options('act_id','องก์',actChoices,scene.act_id||'')+options('location_id','สถานที่',locationChoices,scene.location_id||'')+
+    multiOptions('character_ids','ตัวละครในฉาก',characterChoices,scene.character_ids||[])+
+    multiOptions('prop_ids','พร็อพในฉาก',propChoices,scene.prop_ids||[])+
+    multiOptions('wardrobe_ids','เครื่องแต่งกายในฉาก',wardrobeChoices,scene.wardrobe_ids||[]),
     past?'':'บันทึกฉาก',async()=>{
       const value={...scene,heading:val('heading'),summary:val('summary'),order:Number(val('order')),status:val('scene_status')};
-      value.character_ids=value.character_ids||[];value.prop_ids=value.prop_ids||[];value.wardrobe_ids=value.wardrobe_ids||[];
+      value.act_id=val('act_id')||undefined;value.location_id=val('location_id')||undefined;
+      value.character_ids=Array.from($('f-character_ids').selectedOptions,option=>option.value);
+      value.prop_ids=Array.from($('f-prop_ids').selectedOptions,option=>option.value);
+      value.wardrobe_ids=Array.from($('f-wardrobe_ids').selectedOptions,option=>option.value);
       await mutate({op:'scene',scene:value,new:!key},v);
     });
   $('f-order').min=1;
@@ -341,7 +355,83 @@ async function screenplayWorkspace(){
     };
   }catch(err){error(err);}
 }
-$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
+const bibleDefinitions={
+  characters:{label:'ตัวละคร',prefix:'CH'},locations:{label:'สถานที่',prefix:'LOC'},
+  props:{label:'พร็อพ',prefix:'PROP'},wardrobe:{label:'เครื่องแต่งกาย',prefix:'WARD'}
+};
+function nextBibleId(collection){const prefix=bibleDefinitions[collection].prefix,items=event.plan.story?.[collection]||[];let i=1;while(items.some(item=>item.id===prefix+String(i).padStart(2,'0')))i++;return prefix+String(i).padStart(2,'0');}
+function bibleWorkspace(collection='characters'){
+  const story=event.plan.story||{},items=story[collection]||[],definition=bibleDefinitions[collection];
+  const tabs=Object.entries(bibleDefinitions).map(([key,item])=>'<button type="button" data-bible-tab="'+key+'" '+(key===collection?'aria-pressed="true"':'')+'>'+item.label+' ('+(story[key]||[]).length+')</button>').join('');
+  const rows=items.map(item=>{
+    const detail=collection==='characters'?item.role:collection==='locations'?item.kind:collection==='props'?(item.state||'พร็อพ'):((story.characters||[]).find(ch=>ch.id===item.character_id)?.name||item.character_id);
+    return '<article class="bible-row">'+(item.image?'<img src="'+url()+'/'+esc(item.image)+'" alt="">':'<span class="bible-placeholder">'+esc(item.id.slice(0,2))+'</span>')+
+      '<div><strong>'+esc(item.id)+' · '+esc(item.name)+'</strong><small>'+esc(detail||'ยังไม่มีรายละเอียด')+'</small></div>'+
+      '<div class="scene-actions"><button type="button" data-bible-edit="'+esc(item.id)+'">แก้ไข</button><button type="button" data-bible-delete="'+esc(item.id)+'">ลบ</button></div></article>';
+  }).join('');
+  modal('Story Bible · '+definition.label,'<nav class="bible-tabs">'+tabs+'</nav>'+
+    (rows||'<p class="note">ยังไม่มีข้อมูล'+definition.label+' เพิ่มรายการแรกเพื่อใช้ใน Scene Breakdown</p>')+
+    (past?'':'<button type="button" id="addBibleEntity" class="primary">＋ เพิ่ม'+definition.label+'</button>'),'',null);
+  $('fields').onclick=async e=>{
+    const tab=e.target.closest('[data-bible-tab]')?.dataset.bibleTab;
+    const edit=e.target.closest('[data-bible-edit]')?.dataset.bibleEdit;
+    const remove=e.target.closest('[data-bible-delete]')?.dataset.bibleDelete;
+    if(tab){bibleWorkspace(tab);return;}
+    if(edit){bibleEntityForm(collection,edit);return;}
+    if(remove){
+      if(!confirm('ยืนยันลบ '+remove+'?'))return;
+      try{await mutate({op:'delete_story_entity',collection,id:remove},live);bibleWorkspace(collection);}catch(err){error(err);}
+    }
+  };
+  if(!past)$('addBibleEntity').onclick=()=>bibleEntityForm(collection,null);
+}
+function bibleEntityForm(collection,key){
+  const story=event.plan.story||{},items=story[collection]||[],current=items.find(item=>item.id===key);
+  const entity=current||{id:nextBibleId(collection)};const v=live;
+  const characters=Object.fromEntries((story.characters||[]).map(item=>[item.id,item.id+' · '+item.name]));
+  let fields='';
+  if(collection==='characters'){
+    fields=field('name','ชื่อตัวละคร',entity.name)+field('role','บทบาท',entity.role)+
+      optionalField('age_range','ช่วงอายุ',entity.age_range)+optionalField('personality','บุคลิก',entity.personality,true)+
+      optionalField('motivation','แรงจูงใจ',entity.motivation,true)+optionalField('goal','เป้าหมาย',entity.goal,true)+
+      optionalField('conflict','ความขัดแย้ง',entity.conflict,true)+optionalField('arc','พัฒนาการตัวละคร',entity.arc,true)+
+      optionalField('backstory','ภูมิหลัง',entity.backstory,true)+optionalField('appearance','รูปลักษณ์',entity.appearance,true)+optionalField('voice','น้ำเสียง',entity.voice,true);
+  }else if(collection==='locations'){
+    fields=field('name','ชื่อสถานที่',entity.name)+options('kind','ประเภท',{interior:'ภายใน',exterior:'ภายนอก',mixed:'ผสม',virtual:'เสมือน'},entity.kind||'interior')+
+      optionalField('description','รายละเอียด',entity.description,true)+
+      options('time_of_day','ช่วงเวลา',{'':'ไม่ระบุ',dawn:'รุ่งเช้า',day:'กลางวัน',dusk:'พลบค่ำ',night:'กลางคืน',continuous:'ต่อเนื่อง',unspecified:'ไม่ระบุ'},entity.time_of_day||'')+
+      optionalField('weather','สภาพอากาศ',entity.weather)+optionalField('lighting','แนวทางแสง',entity.lighting,true);
+  }else if(collection==='props'){
+    fields=field('name','ชื่อพร็อพ',entity.name)+options('owner_character_id','เจ้าของ',{'':'ไม่ระบุ',...characters},entity.owner_character_id||'')+
+      optionalField('description','รายละเอียด',entity.description,true)+optionalField('state','สภาพ/สถานะ',entity.state)+optionalField('continuity_notes','บันทึกความต่อเนื่อง',entity.continuity_notes,true);
+  }else{
+    fields=field('name','ชื่อชุด/เครื่องแต่งกาย',entity.name)+options('character_id','ตัวละครที่สวมใส่',characters,entity.character_id||'')+
+      optionalField('description','รายละเอียด',entity.description,true)+optionalField('state','สภาพ/สถานะ',entity.state)+optionalField('continuity_notes','บันทึกความต่อเนื่อง',entity.continuity_notes,true);
+  }
+  fields+='<section class="bible-image-field"><label for="bibleImageFile">ภาพอ้างอิง</label><img id="bibleImagePreview" alt="ภาพอ้างอิง" '+(entity.image?'src="'+url()+'/'+esc(entity.image)+'"':'hidden')+'>'+
+    '<input id="bibleImageFile" type="file" accept="image/png,image/jpeg,image/webp">'+
+    (entity.image?'<label class="bible-remove-image"><input id="removeBibleImage" type="checkbox"> เอาภาพอ้างอิงเดิมออก</label>':'')+'</section>';
+  modal((key?'แก้ไข':'เพิ่ม')+bibleDefinitions[collection].label+' · '+entity.id,fields,past?'':'บันทึกข้อมูล',async()=>{
+    const value={id:entity.id,name:val('name')};let upload=null;
+    if(collection==='characters'){
+      value.role=val('role');for(const k of ['age_range','personality','motivation','goal','conflict','arc','backstory','appearance','voice'])value[k]=val(k);
+    }else if(collection==='locations'){
+      value.kind=val('kind');for(const k of ['description','weather','lighting'])value[k]=val(k);if(val('time_of_day'))value.time_of_day=val('time_of_day');
+    }else if(collection==='props'){
+      for(const k of ['description','state','continuity_notes'])value[k]=val(k);if(val('owner_character_id'))value.owner_character_id=val('owner_character_id');
+    }else{
+      if(!val('character_id'))throw Error('เพิ่มตัวละครก่อน แล้วเลือกผู้สวมใส่');
+      value.character_id=val('character_id');for(const k of ['description','state','continuity_notes'])value[k]=val(k);
+    }
+    if(entity.image&&!$('removeBibleImage')?.checked)value.image=entity.image;
+    const file=$('bibleImageFile').files[0];
+    if(file){if(file.size>22*1024*1024)throw Error('เลือกภาพไม่เกิน 22 MB');upload=await readUpload(file);}
+    await mutate({op:'story_entity',collection,entity:value,new:!key,upload},v);
+  });
+  if(past){readonly();return;}
+  $('bibleImageFile').onchange=()=>{const file=$('bibleImageFile').files[0],img=$('bibleImagePreview');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.hidden=!file&&!entity.image;if(!img.hidden)img.src=file?URL.createObjectURL(file):url()+'/'+entity.image;};
+}
+$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+

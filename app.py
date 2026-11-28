@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
 MUTATIONS = threading.RLock()
 BACKUP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,180}\.zip")
+STORY_BIBLE_COLLECTIONS = {"characters", "locations", "props", "wardrobe"}
 
 
 def backup_directory(workspace):
@@ -140,6 +141,55 @@ def change(root, old, body):
         else:
             scenes[idx] = scene
             action = "แก้ไขฉาก " + str(scene_id)
+    elif op == "story_entity":
+        collection = body.get("collection")
+        entity = body.get("entity")
+        if collection not in STORY_BIBLE_COLLECTIONS or not isinstance(entity, dict):
+            raise ValueError("ข้อมูล Story Bible ไม่ถูกต้อง")
+        items = story_model.ensure(plan)[collection]
+        entity = deepcopy(entity)
+        entity_id = entity.get("id")
+        idx = next((i for i, row in enumerate(items) if row.get("id") == entity_id), len(items))
+        if type(body.get("new")) is not bool or body["new"] != (idx == len(items)):
+            raise ValueError("รหัสข้อมูลซ้ำหรือไม่พบรายการเดิม")
+        if body.get("upload"):
+            raw = base64.b64decode(body["upload"], validate=True)
+            entity["image"] = dwb.import_image(root, io.BytesIO(raw))
+        if idx == len(items):
+            items.append(entity)
+            action = "เพิ่ม " + collection + " " + str(entity_id)
+        else:
+            items[idx] = entity
+            action = "แก้ไข " + collection + " " + str(entity_id)
+    elif op == "delete_story_entity":
+        collection = body.get("collection")
+        entity_id = body.get("id")
+        story = plan.get("story")
+        if collection not in STORY_BIBLE_COLLECTIONS or not isinstance(story, dict):
+            raise ValueError("ไม่พบ Story Bible ที่ต้องการแก้ไข")
+        items = story.get(collection, [])
+        idx = next((i for i, row in enumerate(items) if row.get("id") == entity_id), None)
+        if idx is None:
+            raise ValueError("ไม่พบข้อมูลที่ต้องการลบ")
+        scenes = story.get("scenes", [])
+        linked = []
+        if collection == "characters":
+            if any(entity_id in scene.get("character_ids", []) for scene in scenes):
+                linked.append("ฉาก")
+            if any(prop.get("owner_character_id") == entity_id for prop in story.get("props", [])):
+                linked.append("พร็อพ")
+            if any(item.get("character_id") == entity_id for item in story.get("wardrobe", [])):
+                linked.append("ชุด")
+        elif collection == "locations" and any(scene.get("location_id") == entity_id for scene in scenes):
+            linked.append("ฉาก")
+        elif collection == "props" and any(entity_id in scene.get("prop_ids", []) for scene in scenes):
+            linked.append("ฉาก")
+        elif collection == "wardrobe" and any(entity_id in scene.get("wardrobe_ids", []) for scene in scenes):
+            linked.append("ฉาก")
+        if linked:
+            raise ValueError("ยังลบไม่ได้: รายการนี้ถูกใช้งานใน " + ", ".join(linked) + " กรุณาถอดความเชื่อมโยงก่อน")
+        items.pop(idx)
+        action = "ลบ " + collection + " " + str(entity_id)
     elif op == "delete_scene":
         story = plan.get("story")
         scene_id = body.get("id")
