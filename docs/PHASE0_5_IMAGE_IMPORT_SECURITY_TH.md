@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.9.6, Pillow 11.3.0
-สถานะ: Local verification passed; cross-platform CI for this revision pending
+สถานะ: Local + cross-platform CI verified
 
 ## 1. ผลการตรวจ source
 ตรวจเส้นทางนำเข้าภาพจาก CLI และ HTTP API ซึ่งเรียก `dwb.import_image()` เป็นแกนกลาง
@@ -64,15 +64,21 @@ Observed:
 - No global Python packages were installed or modified
 - Virtual environment is ignored by Git and stored on the Data drive workspace
 
-## 6. Limitations
-- Cross-platform CI for this exact revision has not yet run.
+## 6. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46137053247
+- Commit: 96f10ec093a61c9d2780412acbecac46e9d47fe9
+- 6/6 jobs succeeded: Windows, macOS and Ubuntu × Python 3.11 and 3.12
+- Every job ran 78 tests successfully; Python compile and all five JavaScript syntax checks passed
+
+## 7. Limitations
+- Cross-platform CI verified for commit 96f10ec; subsequent commits require their own CI run.
 - No fuzzing campaign or malicious corpus test has been performed.
 - No actual multi-gigabyte source was read; over-limit tests use sparse files / bounded in-memory fixtures.
 - No live user project was modified.
 - This is focused input hardening, not a complete image decoder security certification.
 
-## 7. Next tasks
+## 8. Next tasks
 - [ ] Commit and push this change on dev; preserve main
-- [ ] Inspect six CI jobs for this exact commit
+- [x] Inspect six CI jobs for this exact commit; all six passed
 - [ ] Review import route and browser upload UX for size/error feedback
-- [ ] Continue remaining Phase 1.5 backup/restore round-trip work
+- [x] Phase 1.5 backup/restore service started; see PHASE1_5_BACKUP_RESTORE_TH.md

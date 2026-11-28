@@ -126,14 +126,18 @@ JSON Schema draft อยู่ที่ `docs/schemas/project-manifest-v1.schema
 - [x] ห้ามลบไฟล์อัตโนมัติ (local verified; CI pending)
 
 ### P1.5 — Backup / Restore
-- [ ] Backup format versioned
-- [ ] SHA-256 checksum manifest
-- [ ] Include canonical, history, assets และ renders ตาม policy
-- [ ] Verify archive ก่อน restore
-- [ ] Zip Slip / symlink / path traversal protection
-- [ ] Restore ลง staging directory แล้ว atomic promote
-- [ ] Conflict detection และ explicit overwrite confirmation
-- [ ] Round-trip backup/restore E2E
+รายงาน: [Phase 1.5 Backup / Restore](PHASE1_5_BACKUP_RESTORE_TH.md)
+- [x] Backup format versioned (ZIP format v1)
+- [x] SHA-256 checksum manifest พร้อม file size
+- [x] Include canonical, history, assets และ renders ตาม policy
+- [x] Verify archive ก่อน restore
+- [x] Zip Slip / symlink / path traversal / duplicate / case-collision protection
+- [x] Restore ลง staging directory แล้ว atomic promote
+- [x] Conflict detection และ explicit overwrite confirmation; preserve previous destination
+- [x] Round-trip backup/restore E2E ด้วย legacy fixture
+- [x] Python API + CLI: create / verify / restore
+- [ ] Cross-platform CI for this implementation
+- [ ] Graphical Backup / Restore wizard and progress UI
 
 ## 6. Test Matrix / Acceptance Criteria
 | Case | Expected |
@@ -159,9 +163,9 @@ Phase 1 exit criteria:
 ## 7. Immediate Next Implementation
 1. [x] Read-only `project_inspector.py` and legacy fixture tests.
 2. [x] Manifest v1 contract/schema draft and migration dry-run/apply/rollback.
-3. [ ] Build Asset Registry read-only report.
-4. [ ] Design general Backup / Restore format and round-trip tests.
-4. Implement backup/restore after migration behavior is stable.
+3. [x] Build Asset Registry read-only report.
+4. [x] Implement versioned backup/restore service, CLI and round-trip security tests.
+5. [ ] Add graphical Backup / Restore wizard after cross-platform CI passes.
 
 ## 8. Non-goals for Phase 1
 - No rewrite of the existing project data model.
