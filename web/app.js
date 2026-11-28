@@ -106,10 +106,10 @@ function render(){
     const start=at;at+=s.seconds;
     const pic=shotPicture(event.raw[s.id]);
     return '<button data-jump="'+esc(s.id)+'">'+(pic?'<img src="'+esc(thumbUrl(pic))+'" alt="">':'<i></i>')+
-      '<span><small>'+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
+      '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -231,14 +231,17 @@ function shotForm(key){
     for(const ref of row.references||[]) assets[ref.image]=ref.label;
   }
   const preview='<img id="imgpreview" class="preview" '+(s.image?'src="'+url()+'/'+esc(s.image)+'"':'hidden')+' alt="ภาพของช็อต">';
+  const scenes=event.plan.story?.scenes||[];
+  const sceneChoices={'':'ไม่ผูกกับฉาก',...Object.fromEntries(scenes.map(scene=>[scene.id,scene.id+' · '+scene.heading]))};
   modal((key?'ช็อต ':'เพิ่มช็อต ')+s.id,
-    field('title','ชื่อช็อต',s.title)+preview+options('image','ภาพบนกระดาน',{'':'เลือกภาพ',...assets},s.image)+
+    field('title','ชื่อช็อต',s.title)+options('scene_id','ฉากที่สังกัด',sceneChoices,s.scene_id||'')+preview+options('image','ภาพบนกระดาน',{'':'เลือกภาพ',...assets},s.image)+
     (past?'':'<label for="upload">นำเข้าภาพจากเครื่อง</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp">')+
     options('role','บทบาทภาพหลัก',refRoles,s.role)+'<section class="refbox"><h3>ภาพแนบของช็อต</h3><div id="refs"></div>'+(past?'':'<button id="addref" type="button">＋ แนบภาพ</button>')+'</section>'+field('action','การแสดง',s.action,true)+field('camera','กล้อง',s.camera,true)+field('sound','เสียงจาก MiniMax',s.sound,true)+
     '<div class="pair"><div>'+field('seconds','ความยาว (วินาที)',s.seconds,false,'number')+'</div><div>'+options('aspect','สัดส่วน',{'16:9':'16:9','9:16':'9:16','1:1':'1:1'},s.aspect)+'</div></div>',
     past?'':'บันทึกช็อต',async()=>{
       const file=$('upload').files[0], shot={id:s.id};
       for(const k of ['title','image','role','action','camera','sound','aspect'])shot[k]=val(k);
+      shot.scene_id=val('scene_id');
       shot.seconds=Number(val('seconds'));
       // An unwired draft can receive a media card on the canvas.
       if(file && file.size>22*1024*1024)throw Error('เลือกรูปที่มีขนาดไม่เกิน 22 MB');
@@ -278,7 +281,46 @@ function shotForm(key){
     img.hidden=!f&&!val('image');if(!img.hidden)img.src=f?URL.createObjectURL(f):url()+'/'+val('image');};
   $('f-image').onchange=()=>{$('upload').value='';previewFile();};$('upload').onchange=previewFile;
 }
-$('script').onclick=()=>scriptForm();$('add').onclick=()=>shotForm(null);
+function nextSceneId(){let i=1;while((event.plan.story?.scenes||[]).some(scene=>scene.id==='SC'+String(i).padStart(2,'0')))i++;return 'SC'+String(i).padStart(2,'0');}
+function storyWorkspace(){
+  const scenes=event.plan.story?.scenes||[];
+  const rows=scenes.map(scene=>{
+    const linked=event.plan.shots.filter(shot=>shot.scene_id===scene.id);
+    const beats=(event.plan.story?.beats||[]).filter(beat=>beat.scene_id===scene.id);
+    return '<article class="scene-row"><div><strong>'+esc(scene.id)+' · '+esc(scene.heading)+'</strong><small>'+linked.length+' ช็อต · '+beats.length+' บีต · '+esc(scene.status)+'</small></div><div class="scene-actions"><button type="button" data-scene-edit="'+esc(scene.id)+'">แก้ไข</button><button type="button" data-scene-delete="'+esc(scene.id)+'">ลบ</button></div></article>';
+  }).join('');
+  modal('จัดการฉาก','<p class="scene-summary">'+scenes.length+' ฉาก · '+event.plan.shots.filter(shot=>shot.scene_id).length+' ช็อตที่ผูกฉากแล้ว</p>'+
+    (rows||'<p class="note">ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง</p>')+
+    (past?'':'<button type="button" id="addScene" class="primary">＋ เพิ่มฉาก</button>'),'',null);
+  $('fields').onclick=async e=>{
+    const edit=e.target.closest('[data-scene-edit]')?.dataset.sceneEdit;
+    const remove=e.target.closest('[data-scene-delete]')?.dataset.sceneDelete;
+    if(edit){sceneForm(edit);return;}
+    if(remove){
+      if(!confirm('ยืนยันลบฉาก '+remove+'?'))return;
+      try{await mutate({op:'delete_scene',id:remove},live);storyWorkspace();}catch(err){error(err);}
+    }
+  };
+  if(!past)$('addScene').onclick=()=>sceneForm(null);
+}
+function sceneForm(key){
+  const scenes=event.plan.story?.scenes||[];
+  const current=scenes.find(scene=>scene.id===key);
+  const scene=current||{id:nextSceneId(),heading:'',summary:'',order:scenes.length+1,character_ids:[],prop_ids:[],wardrobe_ids:[],status:'planned'};
+  const v=live;
+  modal((key?'แก้ไขฉาก ':'เพิ่มฉาก ')+scene.id,
+    field('heading','หัวฉาก (เช่น INT. ห้องนอน - NIGHT)',scene.heading)+
+    '<label for="f-summary">สรุปเหตุการณ์ในฉาก</label><textarea id="f-summary">'+esc(scene.summary||'')+'</textarea>'+
+    '<div class="pair"><div>'+field('order','ลำดับฉาก',scene.order,false,'number')+'</div><div>'+options('scene_status','สถานะฉาก',{planned:'วางแผน',ready:'พร้อมถ่าย',shot:'ถ่ายแล้ว',reviewed:'ตรวจแล้ว'},scene.status||'planned')+'</div></div>',
+    past?'':'บันทึกฉาก',async()=>{
+      const value={...scene,heading:val('heading'),summary:val('summary'),order:Number(val('order')),status:val('scene_status')};
+      value.character_ids=value.character_ids||[];value.prop_ids=value.prop_ids||[];value.wardrobe_ids=value.wardrobe_ids||[];
+      await mutate({op:'scene',scene:value,new:!key},v);
+    });
+  $('f-order').min=1;
+  if(past)readonly();
+}
+$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+

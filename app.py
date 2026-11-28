@@ -24,6 +24,7 @@ import drive_picker
 import review_cut
 import ffmpeg_setup
 import project_backup
+import story as story_model
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -116,8 +117,43 @@ def change(root, old, body):
             raise ValueError("ไม่พบช็อตปลายทาง")
         graph.wire(plan, shot, body["source"], body["kind"], remove=op=="disconnect")
         action = ("ผูกภาพ " if op=="connect" else "ถอดภาพ ") + shot["id"]
+    elif op == "scene":
+        scene = body.get("scene")
+        if not isinstance(scene, dict):
+            raise ValueError("ข้อมูลฉากไม่ถูกต้อง")
+        scenes = story_model.ensure(plan)["scenes"]
+        scene_id = scene.get("id")
+        idx = next((i for i, row in enumerate(scenes) if row.get("id") == scene_id), len(scenes))
+        if type(body.get("new")) is not bool or body["new"] != (idx == len(scenes)):
+            raise ValueError("รหัสฉากซ้ำหรือไม่พบฉากเดิม")
+        if idx == len(scenes):
+            scenes.append(scene)
+            action = "เพิ่มฉาก " + str(scene_id)
+        else:
+            scenes[idx] = scene
+            action = "แก้ไขฉาก " + str(scene_id)
+    elif op == "delete_scene":
+        story = plan.get("story")
+        scene_id = body.get("id")
+        scenes = story.get("scenes", []) if isinstance(story, dict) else []
+        idx = next((i for i, row in enumerate(scenes) if row.get("id") == scene_id), None)
+        if idx is None:
+            raise ValueError("ไม่พบฉากที่ต้องการลบ")
+        linked_shots = [shot.get("id") for shot in shots if shot.get("scene_id") == scene_id]
+        linked_beats = [beat.get("id") for beat in story.get("beats", []) if beat.get("scene_id") == scene_id]
+        if linked_shots or linked_beats:
+            raise ValueError("ยังลบฉากไม่ได้: ยกเลิกการเชื่อมช็อตและบีตที่อ้างถึงฉากนี้ก่อน")
+        scenes.pop(idx)
+        action = "ลบฉาก " + str(scene_id)
     elif op == "shot":
         shot = {k: body["shot"][k] for k in ("id","title","action","camera","sound","aspect","role","seconds","image")}
+        if "scene_id" in body["shot"]:
+            if body["shot"]["scene_id"]:
+                shot["scene_id"] = body["shot"]["scene_id"]
+        elif not body.get("new"):
+            existing = next((row for row in shots if row.get("id") == shot["id"]), None)
+            if existing and "scene_id" in existing:
+                shot["scene_id"] = existing["scene_id"]
         if body.get("upload"):
             raw = base64.b64decode(body["upload"], validate=True)
             shot["image"] = dwb.import_image(root, io.BytesIO(raw))

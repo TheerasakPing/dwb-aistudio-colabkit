@@ -171,6 +171,62 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
 
+    def test_scene_and_shot_mapping_is_revisioned_and_preserved(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        scene = {
+            "id": "SC01", "heading": "INT. SMALL ROOM - NIGHT", "summary": "The first reveal.",
+            "order": 1, "character_ids": [], "prop_ids": [], "wardrobe_ids": [], "status": "planned",
+        }
+        status, event = self.request("POST", path, {
+            "version": 1, "op": "scene", "new": True, "scene": scene,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["number"], 2)
+
+        shot = {
+            "id": "S01", "title": "Opening", "action": "A door opens.",
+            "camera": "Static medium shot.", "sound": "Room tone.", "aspect": "16:9",
+            "role": "character_reference", "seconds": 5, "image": "", "references": [],
+            "scene_id": "SC01",
+        }
+        status, event = self.request("POST", path, {
+            "version": 2, "op": "shot", "new": True, "shot": shot,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["plan"]["shots"][0]["scene_id"], "SC01")
+
+        legacy_update = {key: value for key, value in shot.items() if key != "scene_id"}
+        legacy_update["title"] = "Opening revised"
+        status, event = self.request("POST", path, {
+            "version": 3, "op": "shot", "new": False, "shot": legacy_update,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["plan"]["shots"][0]["scene_id"], "SC01")
+
+        status, result = self.request("POST", path, {
+            "version": 4, "op": "delete_scene", "id": "SC01",
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("ยกเลิกการเชื่อม", result["error"])
+
+        unassigned = {**shot, "scene_id": ""}
+        status, event = self.request("POST", path, {
+            "version": 4, "op": "shot", "new": False, "shot": unassigned,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertNotIn("scene_id", event["plan"]["shots"][0])
+
+        status, event = self.request("POST", path, {
+            "version": 5, "op": "delete_scene", "id": "SC01",
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["plan"]["story"]["scenes"], [])
+        status, history_rows = self.request("GET", path + "/history")
+        self.assertEqual(status, 200)
+        self.assertEqual([row["number"] for row in history_rows], [6, 5, 4, 3, 2, 1])
+
 
 if __name__ == "__main__":
     unittest.main()

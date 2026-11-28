@@ -152,7 +152,7 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 |---|---|---|
 | P2.0 | Story Workspace PRD + data contract | Approved architecture, backward-compatibility tests |
 | P2.1 | Story Bible model + schema + validator | Valid/invalid fixture tests; no legacy regression |
-| P2.2 | Scene ↔ Shot mapping + breakdown | Stable IDs, no dangling links, history round-trip |
+| P2.2 | Scene ↔ Shot mapping + breakdown UI | Scene CRUD, Shot assignment, revision guard, no dangling links, history round-trip |
 | P2.3 | Fountain parser + screenplay outline | Import/export fixtures round-trip without content loss |
 | P2.4 | Character / Location / Prop / Wardrobe UI | CRUD with revision guard, asset references |
 | P2.5 | Continuity rules engine | Actionable findings with source paths; no auto-write |
@@ -189,4 +189,14 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [x] Add regression tests for IDs, dangling references, images and legacy plans
 - [x] Verify history + backup/restore round-trip
 - [x] Run macOS local suite: 140/140 passed; compile + five JS checks passed
-- [ ] Run six cross-platform CI jobs for P2.1
+- [x] Run six cross-platform CI jobs for P2.1: 6/6 passed on commit `cd807ad`
+
+รายงาน P2.2: [Scene Breakdown & Shot Mapping](PHASE2_2_SCENE_BREAKDOWN_TH.md)
+- [x] Scene create/update/delete through revision-guarded project history
+- [x] Shot ↔ Scene assignment and safe unassignment
+- [x] Preserve `scene_id` when older clients update a Shot without that field
+- [x] Prevent deleting Scenes referenced by Shots or Beats
+- [x] Add Scene workspace UI and Shot editor selector
+- [x] Run full local regression suite for P2.2: 141/141 passed; Python compile, five JS checks and diff check passed
+- [ ] Run six cross-platform CI jobs for P2.2
+- [ ] Browser visual E2E for Scene workspace
