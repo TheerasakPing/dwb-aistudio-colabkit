@@ -209,5 +209,5 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [x] Pin exports to current project revision and include per-file SHA-256 manifest
 - [x] Verify PDF signatures, ZIP contents, asset bytes and manifest hashes locally
 - [x] Run full local suite for P2.7: 158/158 passed; compile, five JS syntax checks and diff check passed
-- [ ] Run six cross-platform CI jobs for P2.7
+- [x] Run six cross-platform CI jobs for P2.7: 6/6 passed, 158 tests per job (run `46146688626`)
 - [ ] Browser visual E2E for Export workspace
