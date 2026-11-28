@@ -1,0 +1,107 @@
+/*
+ * Real-browser E2E for the human-approved Story Assistant lifecycle.
+ * Requires Playwright to be installed outside the application runtime.
+ * Usage: node tests/browser/story_assistant_e2e.cjs
+ */
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const baseURL = process.env.DWB_E2E_BASE_URL || 'http://127.0.0.1:4198';
+const workspace = path.resolve(__dirname, '../..');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [];
+  let projectId = '';
+  page.on('pageerror', error => errors.push('pageerror: ' + error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push('console: ' + message.text());
+  });
+  page.on('requestfailed', request => errors.push(
+    'requestfailed: ' + request.url() + ' ' + request.failure()?.errorText
+  ));
+
+  try {
+    await page.goto(baseURL, { waitUntil: 'networkidle' });
+    await page.locator('#createProject').click();
+    await page.locator('#f-title').fill('Browser E2E Temporary');
+    await page.locator('#f-script').fill('A character enters a room.');
+    await page.locator('#formActions button[type=submit]').click();
+    await page.waitForFunction(() => location.hash.startsWith('#projects/'));
+    projectId = decodeURIComponent(new URL(page.url()).hash.slice(1));
+
+    await page.locator('#storyAssistant').click();
+    await page.locator('#editor').waitFor({ state: 'visible' });
+    if (!(await page.locator('#fields').innerText()).includes('ยังไม่ได้ตั้งค่า AI Provider')) {
+      throw new Error('Expected safe, unconfigured-provider guidance');
+    }
+    if (process.env.DWB_E2E_SCREENSHOT) {
+      await page.screenshot({ path: process.env.DWB_E2E_SCREENSHOT, fullPage: false });
+    }
+
+    // Create a proposal and prove that it does not mutate the Story before approval.
+    await page.locator('#newStoryProposal').click();
+    await page.locator('#f-proposalTitle').fill('E2E approve logline');
+    await page.locator('#f-proposalRationale').fill('Verify human approval gate');
+    await page.locator('#proposalValue').fill('A quiet musician discovers a door to another world.');
+    await page.locator('#formActions button[type=submit]').click();
+    await page.locator('#editor').waitFor({ state: 'hidden' });
+    let state = await readProject(page, projectId);
+    if (state.plan.story?.logline) throw new Error('Proposal mutated Story before approval');
+
+    // Approve explicitly and verify that exactly the accepted value is persisted.
+    await page.locator('#storyAssistant').click();
+    await page.locator('[data-proposal]').filter({ hasText: 'E2E approve logline' }).click();
+    await page.locator('#approveStoryProposal').click();
+    await page.getByText('อนุมัติข้อเสนอและบันทึกเป็น Revision ใหม่แล้ว').waitFor();
+    state = await readProject(page, projectId);
+    if (state.plan.story?.logline !== 'A quiet musician discovers a door to another world.') {
+      throw new Error('Approved Story value not persisted');
+    }
+    const approvedRevision = state.number;
+
+    // Reject a second proposal and prove Story/revision remain unchanged.
+    await page.locator('#storyAssistant').click();
+    await page.locator('#newStoryProposal').click();
+    await page.locator('#f-proposalTitle').fill('E2E reject synopsis');
+    await page.locator('#f-proposalRationale').fill('Verify reject is non-mutating');
+    await page.locator('#proposalTarget').selectOption('story.synopsis');
+    await page.locator('#proposalValue').fill('This synopsis must never be written.');
+    await page.locator('#formActions button[type=submit]').click();
+    await page.locator('#editor').waitFor({ state: 'hidden' });
+    await page.locator('#storyAssistant').click();
+    await page.locator('[data-proposal]').filter({ hasText: 'E2E reject synopsis' }).click();
+    await page.locator('#rejectStoryProposal').click();
+    await page.getByText('ปฏิเสธข้อเสนอแล้ว — Story ไม่เปลี่ยนแปลง').waitFor();
+    state = await readProject(page, projectId);
+    if (state.number !== approvedRevision || state.plan.story?.synopsis) {
+      throw new Error('Rejected proposal changed Story or revision');
+    }
+    if (errors.length) throw new Error(errors.join('\n'));
+
+    console.log(JSON.stringify({
+      result: 'PASS', projectId, approvedRevision,
+      lifecycle: 'create -> no mutation -> approve -> new revision; create -> reject -> no mutation',
+      browserErrors: errors,
+    }, null, 2));
+  } finally {
+    if (projectId) {
+      const slug = projectId.split('/')[1];
+      fs.rmSync(path.join(workspace, 'projects', slug), { recursive: true, force: true });
+    }
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error.stack || error);
+  process.exit(1);
+});
+
+async function readProject(page, projectId) {
+  return page.evaluate(async id => {
+    const response = await fetch('/api/boards/' + id.split('/').map(encodeURIComponent).join('/'));
+    if (!response.ok) throw new Error('Project read failed: ' + response.status);
+    return response.json();
+  }, projectId);
+}

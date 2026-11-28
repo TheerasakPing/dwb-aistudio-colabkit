@@ -1,0 +1,66 @@
+# Phase 3 — Production Engine
+
+วันที่เริ่มดำเนินงาน: 2026-11-28  
+Repository: `TheerasakPing/dwb-aistudio-colabkit`  
+Branch: `dev`  
+สถานะ: **กำลังดำเนินการ — Provider Contract / H3 Compatibility / Generation Manifest slice ผ่าน local tests**
+
+## 1. ขอบเขตและข้อห้าม
+
+- พัฒนาบน `dev` เท่านั้น ห้ามแก้ `main` และต้องรักษา upstream `sphakanin/dwb-aistudio-colabkit`
+- รักษา `dwb.py`, Board, `graph.py`, H3 prompt compiler, Colab notebook, `live_queue.py`, `live_worker.py`, RelayVSR และโครงสร้างโปรเจกต์เดิม
+- ไม่สร้าง mock provider หรืออ้างว่ารัน GPU/Colab จริงเมื่อทดสอบเพียง local fixture
+- ผู้ใช้เป็นผู้เปิด Notebook, อนุญาต Drive/GPU และกด Run เอง ระบบห้ามเริ่ม GPU job โดยอัตโนมัติ
+- API key / token / cookie ห้ามอยู่ใน manifest, project files, logs หรือ Git
+- Input assets เป็น content-addressed files; manifest ต้อง pin hash ของ input และ output
+
+## 2. Architecture contract
+
+`GenerationProvider` คือขอบเขตระหว่าง Production Engine กับ backend โดย provider ต้องเปิดเผย:
+
+- `provider_id`, `version`, `display_name`
+- `capabilities` ที่ไม่เป็นความลับ
+- `prepare(project_root, shot, job_id, seed, gpu_profile)` ซึ่งคืน immutable request snapshot
+- `public_descriptor()` สำหรับ UI/API โดยไม่มี credentials
+
+Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.compile_shot()` และสูตร `live_recipe.py` เดิม ไม่เปลี่ยน prompt semantics, recipe identifiers, reference order หรือ Colab notebook protocol
+
+`generation_manifest.py` สร้าง manifest หลังรับผลสำเร็จ โดยเก็บ generation ID, provider/version, project revision, shot/take, parent generation, recipe/GPU/seed, input asset hashes และ output SHA-256/ขนาดไฟล์ Manifest เป็น immutable; การ replay receipt หลัง crash ต้อง idempotent และไม่เปลี่ยน lineage
+
+## 3. งานที่ทำแล้วใน slice แรก
+
+- [x] เพิ่ม provider protocol และ registry (`providers/base.py`, `providers/__init__.py`)
+- [x] เพิ่ม H3 + Colab adapter ที่คง raw prompt/recipe เดิม พร้อมตรวจ asset path, symlink และ SHA-256
+- [x] ผูก `live_queue` เข้ากับ adapter โดยยังคง request format ที่ Colab worker เดิมอ่านได้
+- [x] เพิ่ม generation manifest และ parent lineage สำหรับงาน upscale
+- [x] เพิ่ม tests สำหรับ provider contract, L4/T4 recipe selection, input hash, manifest immutability และ replay recovery
+- [x] เพิ่ม queue integration test จำลอง receipt/file จาก worker โดยไม่อ้างว่าเป็น GPU execution จริง
+- [x] เพิ่ม Retry สำหรับงาน H3 ที่ failed โดยใช้ request snapshot/seed/input hashes เดิม แต่สร้าง generation ID ใหม่และบันทึก retry lineage
+- [x] แสดง Retry action ในหน้าประวัติเทค โดยเปิดใช้เมื่อ Notebook พร้อมและเป็น session ปัจจุบัน
+
+## 4. งานคงเหลือก่อน Phase 3 จะผ่าน
+
+- [ ] Asset browser: search/filter/preview/metadata จาก Asset Registry จริง
+- [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound โดยไม่ทำลาย H3 compiler เดิม
+- [ ] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน
+- [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
+  - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่
+  - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
+  - Timeout/lease และ concurrency limit แบบกำหนดค่าได้ยังคงค้าง
+- [ ] UI แสดง generation manifests / take lineage และ error ที่แก้ไขได้
+- [ ] Browser visual E2E บน browser จริง
+- [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์
+- [ ] Cross-platform CI หลัง implementation slice นี้
+
+## 5. เกณฑ์ตรวจรับ Phase 3
+
+1. H3/Colab workflow เดิมยังใช้ได้โดยไม่เปลี่ยน protocol ที่ worker คาดหวัง
+2. Queue jobs มี identity, idempotency, retry/cancel/timeout/concurrency และ recovery ที่ทดสอบได้
+3. Generation manifest ระบุ input/output hashes และ lineage ตรงกับไฟล์จริง
+4. อย่างน้อยหนึ่ง adapter ผ่าน integration test กับ backend จริง (ไม่ใช่ mock)
+5. ไม่มี secret ใน repository และไม่มี GPU execution ที่เริ่มโดยไม่ได้รับอนุญาต
+6. Local tests, CI matrix, browser E2E และ evidence report ผ่านก่อนเสนอผู้ใช้ตรวจรับ
+
+## 6. ข้อจำกัดของหลักฐานในปัจจุบัน
+
+การทดสอบ H3 ในรอบนี้เป็น offline adapter/queue contract test และจำลอง worker receipt เพื่อยืนยันการ map ไฟล์กับ manifest เท่านั้น ยังไม่ได้เชื่อม Google Colab หรือ GPU จริง จึงยังไม่ถือว่า Phase 3 ผ่าน

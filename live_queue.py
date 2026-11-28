@@ -11,10 +11,11 @@ from pathlib import Path
 from uuid import uuid4
 
 import dwb
-import graph
 import history
 import relay
-from live_recipe import RECIPE, T4_RECIPE, checksum, make_graph, media_paths
+import generation_manifest
+from providers import get_provider
+from live_recipe import checksum, media_paths
 
 TOKEN = re.compile("[a-f0-9]{32}")
 IN_FLIGHT = {"sending", "running"}
@@ -166,7 +167,8 @@ def binary_copy(source, target, digest):
 def upscale_job(source, key, session, worker):
     return dict(id=key,session=session["id"],relative=session.get("relative"),worker=worker,
                 shot=source["shot"],take=source["take"],version=source["version"],source=source["id"],
-                source_sha256=source["sha256"],recipe=relay.RECIPE,status="queued",created=time.time())
+                source_sha256=source["sha256"],provider="relayvsr",provider_version=relay.RECIPE,
+                recipe=relay.RECIPE,status="queued",created=time.time())
 
 
 def action(root, drive, body):
@@ -228,15 +230,15 @@ def action(root, drive, body):
         if any(j["session"] == session["id"] and j["version"] == current["number"] and
                j["status"] in IN_FLIGHT | {"queued"} for j in takes):
             return public(state, drive)
-        raw = graph.compile_shot(shot)
         seed = secrets.randbits(63)
-        recipe = T4_RECIPE if gpu == "t4" else RECIPE
-        make_graph(raw, seed, key, recipe)
+        prepared = get_provider("h3-colab").prepare(root, shot, job_id=key, seed=seed, gpu_profile=gpu)
         state["jobs"].append(dict(id=key, session=session["id"], relative=session.get("relative"), worker=session["worker"],
-            shot=shot["id"], take=len(takes)+1, version=current["number"], seed=seed,
-            recipe=recipe, gpu=gpu, raw=raw, status="queued", created=int(time.time()),
+            shot=shot["id"], take=len(takes)+1, version=current["number"], seed=prepared["seed"],
+            provider=prepared["provider"], provider_version=prepared["provider_version"],
+            input_assets=prepared["input_assets"], recipe=prepared["recipe"], gpu=prepared["gpu"],
+            raw=prepared["raw"], status="queued", attempt=1, created=int(time.time()),
             then_upscale=body.get("then_upscale") is True))
-    elif op in ("cancel", "select"):
+    elif op in ("cancel", "select", "retry"):
         job = next((j for j in state["jobs"] if j["id"] == body["id"]), None)
         if not job:
             raise ValueError("ไม่พบเทค")
@@ -244,6 +246,33 @@ def action(root, drive, body):
             job.update(status="cancelled",ended_at=time.time())
         elif op == "select" and job["status"] == "done" and not job.get("source"):
             state["selected"][job["shot"]] = job["id"]
+        elif op == "retry" and job["status"] == "failed":
+            if not session or body.get("session") != session["id"]:
+                raise FileExistsError("เปิด Live session ปัจจุบันก่อน Retry")
+            pulse = worker_status(drive, session)
+            if not pulse or pulse.get("phase") != "ready":
+                raise ValueError("รอให้ Notebook พร้อมรับเทคก่อน Retry")
+            retry_id = uuid4().hex
+            if job.get("source"):
+                source = next((row for row in state["jobs"] if row["id"] == job["source"]), None)
+                movie = root / "renders" / (job["source"] + ".mp4")
+                if not source or not movie.is_file() or checksum(movie) != job.get("source_sha256"):
+                    raise ValueError("ไฟล์ต้นฉบับของงาน Upscale ไม่ครบหรือแฮชไม่ตรง")
+                retry_job = upscale_job(source, retry_id, session, pulse["worker"])
+                retry_job["attempt"] = int(job.get("attempt", 1)) + 1
+                retry_job["retry_of"] = job["id"]
+            else:
+                provider = get_provider(job.get("provider", "h3-colab"))
+                pinned_assets = provider.validate_snapshot(root, job, job_id=retry_id)
+                retry_job = {key: value for key, value in job.items() if key not in {
+                    "error", "dispatch_at", "published_at", "started_at", "claim_file_at",
+                    "render_finished_at", "prepare_seconds", "process_seconds", "ended_at",
+                }}
+                retry_job.update(id=retry_id, session=session["id"], relative=session.get("relative"),
+                                 worker=pulse["worker"], provider=provider.provider_id, provider_version=provider.version,
+                                 input_assets=pinned_assets, status="queued", created=time.time(),
+                                 attempt=int(job.get("attempt", 1)) + 1, retry_of=job["id"])
+            state["jobs"].append(retry_job)
         else:
             raise FileExistsError("สถานะเทคเปลี่ยนแล้ว")
     else:
@@ -319,6 +348,8 @@ def sync_job(root, drive, state, j, current, available):
             if type(value) in (int,float) and 0 <= value < 1.e11:
                 j[key] = value
         j["ended_at"] = time.time()
+        if j.get("status") == "done":
+            generation_manifest.write(root, j, root / "renders" / (j["id"] + ".mp4"))
         save(root,state)
     elif claim.exists():
         if j["status"] != "running" or not ("started_at" in j or "claim_file_at" in j):

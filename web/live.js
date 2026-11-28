@@ -32,6 +32,7 @@ const takeIcons={
   upscale:'<path d="M9 3H3v6m12 12h6v-6M3 3l6 6m12 12-6-6"/>',
   select:'<path d="m4 12 5 5L20 6"/>',
   cancel:'<path d="m6 6 12 12M6 18 18 6"/>',
+  retry:'<path d="M20 7v5h-5M4 17v-5h5m-4-4a8 8 0 0 1 13.7-2L20 7M4 17l1.3 1.3A8 8 0 0 0 19 14"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   notebook:'<rect x="4" y="3" width="16" height="17" rx="2"/><path d="M8 3v17m3-12h6m-6 4h5"/>'
 };
@@ -248,9 +249,10 @@ function livePanel(state) {
       else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×',!dual||Boolean(child));
       if(!j.source&&!chosen)actions+=takeAction('select',j.id,'เลือกใช้');
     }
+    if(j.status==='failed')actions+=takeAction('retry',j.id,'Retry ด้วย Input เดิม',!ready||!session||j.session!==session.id);
     const name=(shot?'':j.shot+' · ')+'เทค '+j.take;
     return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':j.gpu==='t4'?'พรีวิว T4':'ต้นฉบับ')+'</em></div>'+
-      '<small class="take-meta">'+esc('ฉบับ '+j.version+' · '+label+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
+      '<small class="take-meta">'+esc('ฉบับ '+j.version+' · '+label+(j.attempt>1?' · ครั้งที่ '+j.attempt:'')+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
       '<div class="take-actions">'+actions+'</div>'+timing(j)+(j.error?'<p class="take-error">'+esc(j.error)+'</p>':'')+'</article>';
   }
   const takes=state.jobs.filter(j=>(!shot||j.shot===shot.id)&&!pending.includes(j)).reverse();
@@ -350,6 +352,7 @@ $('liveBody').addEventListener('click',async e=>{
   }
   if(op==='replace' && !window.confirm('เริ่มเซสชันใหม่และยกเลิกเทคที่ยังรอคิว? เทคที่ส่งไปแล้วจะรอผลจาก Notebook เดิม'))return;
   const body={op,id:job};
+  if(op==='retry')Object.assign(body,{session:liveState.session.id});
   if(op==='replace')Object.assign(body,{op:'connect',replace:true,session:liveState.session.id});
   const board=id;
   const retryKey=submissionKey(id,liveState?.session?.id,op==='upscale'?'2x/'+job:liveShot,live);

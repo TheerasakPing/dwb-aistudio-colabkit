@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-สถานะ: Local + cross-platform CI passed; browser visual E2E deferred
+สถานะ: Local + cross-platform CI passed; real-browser E2E passed 2026-11-28
 
 ## 1. แนวทางความปลอดภัย
 ระบบนี้แยก “ข้อเสนอจาก AI” ออกจาก “ข้อมูล Story จริง” อย่างชัดเจน การสร้าง/นำเข้าข้อเสนอไม่แก้ `shots.json`, `SCRIPT.md` หรือสร้าง History revision ผู้ใช้ต้องตรวจ Before/After diff และกดอนุมัติด้วยตนเอง
@@ -66,11 +66,23 @@ export DWB_AI_BASE_URL="https://api.openai.com/v1/chat/completions"
 - Python compile: PASS; JavaScript syntax: 5/5 PASS; `git diff --check`: PASS.
 - Full local suite: 188/188 passed (latest integrated run); Python compile, five JavaScript syntax checks and `git diff --check` passed.
 - Cross-platform GitHub Actions run `46150433505`: 6/6 jobs passed; 188 tests/job across Windows, macOS and Ubuntu with Python 3.11/3.12; Python compile and five JavaScript syntax checks passed in every job.
-- [ ] Browser visual E2E for Assistant review/approval UI.
+- [x] Real-browser E2E for Assistant review/approval UI: create proposal without mutation, approve into a new revision, reject without mutation; Chromium 148 / Playwright 1.60 / macOS, viewport 1440×1000, zero browser console/page/request errors. Reproducible script: `tests/browser/story_assistant_e2e.cjs`.
 
-## 7. ข้อจำกัดที่เปิดเผย
+## 7. วิธีรัน Browser E2E ซ้ำ
+
+ติดตั้ง Playwright แยกจาก runtime ของแอป แล้วเปิด local server ในอีก terminal:
+
+```bash
+npm install --prefix /tmp/dwb-colabkit-e2e playwright
+python app.py --workspace /absolute/path/to/repo --port 4198
+NODE_PATH=/tmp/dwb-colabkit-e2e/node_modules node tests/browser/story_assistant_e2e.cjs
+```
+
+หากต้องติดตั้ง Chromium ให้กำหนด `PLAYWRIGHT_BROWSERS_PATH` ไปยัง browser cache ของเครื่อง แล้วรัน `playwright install chromium`
+
+## 8. ข้อจำกัดที่เปิดเผย
 - Adapter รองรับ OpenAI-compatible Chat Completions เท่านั้น; ต้องตั้งค่า environment variables ก่อนเปิดแอป
 - หากไม่ตั้งค่า provider ระบบยังทำงานแบบ manual Prompt helper ได้
 - ยังไม่ได้ทดสอบกับบัญชี/โมเดลจริง; automated tests ใช้ mocked provider response
 - Proposal approval ไม่รับรูปภาพใหม่โดยตรง; ใช้ได้เฉพาะ asset path ที่มีอยู่และผ่าน checksum validation
-- Browser visual E2E ยังไม่ได้ตรวจด้วย browser จริง
+- Browser visual E2E ตรวจแล้วด้วย Chromium จริงตาม `tests/browser/story_assistant_e2e.cjs`; ทดสอบ create/approve/reject และไม่พบ browser errors

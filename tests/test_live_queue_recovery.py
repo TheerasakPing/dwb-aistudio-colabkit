@@ -157,6 +157,92 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         self.assertEqual(len(live_queue.load(self.root)["jobs"]), 1)
         self.assertEqual(live_queue.load(self.root)["jobs"][0]["status"], "sending")
 
+    def test_completed_colab_receipt_writes_generation_manifest_and_output_hash(self):
+        live_queue.action(self.root, self.drive, self.body)
+        live_queue.reconcile(self.root, self.drive)
+        box = self.drive.folder(SESSION) / "to" / WORKER / REQUEST
+        movie = box / "movie.mp4"
+        movie.write_bytes(b"fake-but-verified-video")
+        digest = hashlib.sha256(movie.read_bytes()).hexdigest()
+        dwb.save(box / "result.json", dwb.encoded({
+            "id": REQUEST, "status": "done", "bytes": movie.stat().st_size,
+            "streams": ["video", "audio"], "sha256": digest,
+            "render_finished_at": time.time(),
+        }))
+        live_queue.reconcile(self.root, self.drive)
+        state = live_queue.load(self.root)
+        self.assertEqual(state["jobs"][0]["status"], "done")
+        manifest = self.root / "renders" / "manifests" / (REQUEST + ".json")
+        self.assertTrue(manifest.is_file())
+        data = dwb.read_json(manifest)
+        self.assertEqual(data["provider"], "h3-colab")
+        self.assertEqual(data["output"]["sha256"], digest)
+        self.assertEqual(data["input_assets"][0]["sha256"], hashlib.sha256(b"controlled-test-image-bytes").hexdigest())
+
+    def _fail_published_job(self):
+        live_queue.action(self.root, self.drive, self.body)
+        live_queue.reconcile(self.root, self.drive)
+        box = self.drive.folder(SESSION) / "to" / WORKER / REQUEST
+        dwb.save(box / "result.json", dwb.encoded({
+            "id": REQUEST, "status": "failed", "error": "transient worker error",
+        }))
+        live_queue.reconcile(self.root, self.drive)
+        return box
+
+    def test_failed_h3_job_can_retry_same_pinned_inputs_with_new_identity(self):
+        self._fail_published_job()
+        original = live_queue.load(self.root)["jobs"][0]
+        result = live_queue.action(self.root, self.drive, {
+            "op": "retry", "id": REQUEST, "session": SESSION,
+        })
+        state = live_queue.load(self.root)
+        self.assertEqual(len(state["jobs"]), 2)
+        retry = state["jobs"][1]
+        self.assertEqual(retry["status"], "queued")
+        self.assertEqual(retry["attempt"], 2)
+        self.assertEqual(retry["retry_of"], REQUEST)
+        self.assertNotEqual(retry["id"], REQUEST)
+        self.assertEqual(retry["raw"], original["raw"])
+        self.assertEqual(retry["seed"], original["seed"])
+        self.assertEqual(retry["input_assets"], original["input_assets"])
+        self.assertEqual(result["jobs"][1]["status"], "queued")
+        live_queue.reconcile(self.root, self.drive)
+        retry_box = self.drive.folder(SESSION) / "to" / WORKER / retry["id"]
+        self.assertTrue((retry_box / "request.json").is_file())
+
+    def test_retry_rejects_changed_input_asset_hash(self):
+        self._fail_published_job()
+        original = live_queue.load(self.root)["jobs"][0]
+        asset = self.root / original["input_assets"][0]["path"]
+        asset.write_bytes(b"changed-after-failure")
+        with self.assertRaisesRegex(ValueError, "Input Asset เปลี่ยนแปลง"):
+            live_queue.action(self.root, self.drive, {
+                "op": "retry", "id": REQUEST, "session": SESSION,
+            })
+        self.assertEqual(len(live_queue.load(self.root)["jobs"]), 1)
+
+    def test_legacy_failed_job_without_provider_metadata_can_retry_safely(self):
+        self._fail_published_job()
+        state = live_queue.load(self.root)
+        state["jobs"][0].pop("provider", None)
+        state["jobs"][0].pop("provider_version", None)
+        state["jobs"][0].pop("input_assets", None)
+        live_queue.save(self.root, state)
+        result = live_queue.action(self.root, self.drive, {
+            "op": "retry", "id": REQUEST, "session": SESSION,
+        })
+        retry = live_queue.load(self.root)["jobs"][1]
+        self.assertEqual(result["jobs"][1]["status"], "queued")
+        self.assertEqual(retry["provider"], "h3-colab")
+        self.assertEqual(retry["input_assets"][0]["sha256"], hashlib.sha256(b"controlled-test-image-bytes").hexdigest())
+
+    def test_retry_is_only_available_for_failed_jobs(self):
+        live_queue.action(self.root, self.drive, self.body)
+        with self.assertRaises(FileExistsError):
+            live_queue.action(self.root, self.drive, {
+                "op": "retry", "id": REQUEST, "session": SESSION,
+            })
+
     def test_stale_worker_heartbeat_prevents_enqueue(self):
         self._create_session(age_seconds=181)
         with self.assertRaisesRegex(ValueError, "รอให้ Notebook พร้อมรับเทค"):

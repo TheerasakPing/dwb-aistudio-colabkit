@@ -6,7 +6,7 @@
 - Upstream: `sphakanin/dwb-aistudio-colabkit`
 - Branch พัฒนา: `dev`
 - Baseline: `main` (ต้นฉบับที่ Fork มา)
-- สถานะ ณ 2026-11-28: Phase 0 และ Phase 1 ผ่านเกณฑ์ตรวจรับ; Phase 2 implementation ผ่าน local regression 188/188 และ cross-platform CI 6/6 jobs (run `46150433505`); Browser visual E2E เป็น follow-up
+- สถานะ ณ 2026-11-28: Phase 0 และ Phase 1 ผ่านเกณฑ์ตรวจรับ; Phase 2 implementation ผ่าน local regression 188/188 และ cross-platform CI 6/6 jobs (run `46150433505`); real-browser E2E ผ่าน (Chromium 148 / Playwright 1.60)
 
 ## 1. เป้าหมายผลิตภัณฑ์
 
@@ -92,18 +92,21 @@
 - [x] P2.8 AI Story Assistant แบบ proposal/diff และ human approval
 
 **ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot จัดการ character/location/prop/wardrobe ตรวจ continuity สร้าง Animatic และ export จากข้อมูลจริงได้
-สถานะ: Implementation ผ่าน Local regression และ CI matrix; Browser visual E2E ยังเป็น follow-up และ AI provider ต้องตั้งค่า credentials เอง
+สถานะ: Implementation ผ่าน Local regression, CI matrix และ real-browser E2E (Chromium 148 / Playwright 1.60); การเรียก AI จริงต้องตั้งค่า credentials เอง
 
 ### Phase 3 — Asset & Generation workflow
+
+รายละเอียดและหลักฐาน: [Phase 3 Production Engine](PHASE3_PRODUCTION_ENGINE_TH.md)
 
 - [ ] Asset browser พร้อมค้นหา/กรอง/preview และ metadata
 - [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound
 - [ ] Reference graph แยกภาพที่ส่งเข้าโมเดลกับภาพที่ใช้เป็น continuity context
-- [ ] Provider adapter interface เพื่อแยก UI ออกจาก backend
-- [ ] คง H3/Colab pipeline เดิมเป็น adapter แรก
+- [x] Provider adapter interface เพื่อแยก UI ออกจาก backend (offline contract tests)
+- [x] คง H3/Colab pipeline เดิมเป็น adapter แรก (legacy request compatibility; live GPU run pending)
 - [ ] เพิ่ม adapter อื่นเฉพาะเมื่อมี integration test และเอกสารข้อจำกัด
-- [ ] Queue: retry, cancel, timeout, concurrency limit และ recovery หลัง restart
-- [ ] บันทึก generation parameters, model/version, seed (ถ้ามี), input asset hashes และ output
+- [x] Queue: manual retry สำหรับ failed job โดยตรวจ input hash และเก็บ retry lineage; cancel เฉพาะ queued ตาม protocol เดิม
+- [ ] Queue: timeout/lease, cancellation handshake สำหรับ running job, concurrency limit แบบกำหนดค่าได้ และ recovery หลัง restart
+- [x] บันทึก generation parameters, model/version, seed (ถ้ามี), input asset hashes และ output (immutable manifest)
 
 **ผ่านเมื่อ:** รันงานทดสอบจริงผ่าน adapter อย่างน้อยหนึ่งตัว มีสถานะคิวและผลลัพธ์ตรงกับไฟล์จริง
 
