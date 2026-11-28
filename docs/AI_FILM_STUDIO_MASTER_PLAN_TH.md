@@ -71,14 +71,14 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [ ] Localhost web server, local workspace and browser UI
 
 ### 4.6 Existing Security / Integrity Controls
-- [ ] Bind server to 127.0.0.1
-- [ ] Project path containment and request body limit
-- [ ] JSON content-type validation
-- [ ] Revision guard and project lock
-- [ ] Image metadata stripping and SHA-256 asset addressing
+- [x] Bind server to 127.0.0.1
+- [x] Project path containment and request body limit
+- [x] JSON content-type validation
+- [x] Revision guard and project lock
+- [x] Image metadata stripping and SHA-256 asset addressing
 - [ ] Colab input hash / output containment
 - [ ] FFmpeg archive checksum validation
-- [ ] Origin/Host/CSRF policy and direct CLI compatibility verification
+- [x] Origin/Host/CSRF policy and direct CLI compatibility verification
 
 ## 5. Feature Inventory — ฟีเจอร์ใหม่ที่จะเพิ่ม
 รายการนี้เป็นเป้าหมายผลิตภัณฑ์ ไม่ได้อ้างว่ามี implementation แล้ว
@@ -245,7 +245,8 @@ For every task:
 | 2026-11-28 | CI run 46129955999 | 6/6 jobs success; 25 tests passed in every job | History recovery added; Python 3.11/3.12 × three OS |
 | 2026-11-28 | CI run 46130394916 | 6/6 jobs success; 31 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; compile + JS syntax |
 | 2026-11-28 | CI run 46130687884 | 6/6 jobs success; 38 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; image import security |
-| 2026-11-28 | Local Mac M4 run | 39/39 tests passed; compile + JS syntax passed | Python 3.12.16 + Pillow 12.3.0; full offline E2E added |
+| 2026-11-28 | CI run 46130913961 | 6/6 jobs success; 39 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; offline E2E |
+| 2026-11-28 | Local Mac M4 run | 40/40 tests passed; compile + JS syntax passed | Python 3.12.16 + Pillow 12.3.0; Origin marker + offline E2E |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.

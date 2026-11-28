@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.12.16, Pillow 12.3.0
-สถานะ: Local verification passed; cross-platform CI pending for this phase
+สถานะ: E2E local + cross-platform CI verified; later Origin-marker change is pending CI
 
 ## 1. Workflow ที่ทดสอบ
 ใช้ HTTP server factory จริงและ workspace ชั่วคราว ทำ workflow ต่อเนื่อง:
@@ -35,12 +35,19 @@ Observed:
 - Full test suite after E2E addition: 39 passed in 7.767 seconds; compile and five JavaScript syntax checks passed
 - No external provider or GPU side effects
 
-## 4. Limitations
+## 4. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46130913961
+- Commit tested: 090687c56c65ed88d2771dc4ff86b8240e280121
+- 6/6 jobs succeeded on Windows/macOS/Ubuntu and Python 3.11/3.12
+- Every job ran all 39 tests successfully; compile and JavaScript syntax checks passed
+- A subsequent Origin-marker hardening change adds one HTTP test; its CI run is pending
+
+## 5. Limitations
 - This is an API/local-server lifecycle smoke test, not a browser automation test.
 - It does not certify actual ComfyUI, Google Colab, Drive sync, model download or media rendering.
 - Cross-platform CI for this E2E addition is pending.
 
-## 5. Next
-- [ ] Review and close the missing-Origin / local CSRF hardening gap without breaking CLI compatibility.
+## 6. Next
+- [x] Missing-Origin policy hardened: same-origin browser POST or marked direct CLI request.
 - [ ] Close Phase 0 after cross-platform CI for the complete offline suite.
 - [ ] Start Phase 1 Product Foundation only after Phase 0 exit criteria are satisfied.

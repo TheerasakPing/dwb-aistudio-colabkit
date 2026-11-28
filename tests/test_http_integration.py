@@ -27,8 +27,8 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.temp.cleanup()
 
     def request(self, method="GET", path="/api/boards", payload=None,
-                origin="missing", host=None, content_type="application/json",
-                content_length=None):
+                origin="same", host=None, content_type="application/json",
+                content_length=None, cli_marker=False):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
         body = payload if isinstance(payload, bytes) else (
             json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -36,8 +36,12 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         headers = {}
         if body is not None:
             headers["Content-Type"] = content_type
-        if origin != "missing":
+        if origin == "same":
+            headers["Origin"] = f"http://127.0.0.1:{self.port}"
+        elif origin != "missing":
             headers["Origin"] = origin
+        if cli_marker:
+            headers["X-DWB-Client"] = "local-cli"
         if host is not None:
             headers["Host"] = host
         if content_length is not None:
@@ -53,7 +57,7 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
             decoded = raw
         return status, decoded
 
-    def create_project(self, origin="missing"):
+    def create_project(self, origin="same"):
         return self.request("POST", "/api/boards",
                             {"title": "Integration Film", "script": "Scene one"},
                             origin=origin)
@@ -73,8 +77,19 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertRegex(result["id"], r"^projects/board-[a-f0-9]{12}$")
 
-    def test_post_without_origin_remains_compatible_with_direct_cli(self):
-        status, result = self.create_project()
+    def test_post_without_origin_requires_local_cli_marker(self):
+        status, result = self.request(
+            "POST", "/api/boards", {"title": "Unmarked", "script": "x"},
+            origin="missing"
+        )
+        self.assertEqual(status, 403)
+        self.assertIn("error", result)
+
+    def test_post_without_origin_accepts_marked_direct_cli(self):
+        status, result = self.request(
+            "POST", "/api/boards", {"title": "CLI Film", "script": "x"},
+            origin="missing", cli_marker=True
+        )
         self.assertEqual(status, 200)
         self.assertTrue(result["id"].startswith("projects/"))
 

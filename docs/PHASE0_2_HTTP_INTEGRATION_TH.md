@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, shell Python 3.9.6
-สถานะ: Local + cross-platform CI verified
+สถานะ: Local verification passed; CI for the latest Origin-marker hardening change pending
 
 ## 1. วัตถุประสงค์
 ทดสอบ HTTP handler และ server factory ของแอปด้วย HTTP จริงบน loopback และ workspace ชั่วคราว
@@ -13,7 +13,7 @@ Environment: macOS ARM64, shell Python 3.9.6
 - เพิ่ม `app.create_server(workspace, port=4197, drive_config=None)`
 - Server factory ใช้ bind address `127.0.0.1` เหมือน entry point จริง
 - ปรับ entry point ให้ใช้ factory เดียวกัน เพื่อลดความต่างระหว่าง production และ test setup
-- เพิ่ม `tests/test_http_integration.py` จำนวน 14 test cases
+- เพิ่ม `tests/test_http_integration.py` จำนวน 15 test cases รวมการตรวจ missing-Origin policy
 
 ## 3. Coverage
 | Test | Expected behavior | Result |
@@ -21,7 +21,7 @@ Environment: macOS ARM64, shell Python 3.9.6
 | Server bind | IPv4 loopback only | PASS |
 | GET catalog | Local board catalog responds | PASS |
 | Matching Origin | Same-origin POST accepted | PASS |
-| Missing Origin | Direct CLI-compatible POST accepted | PASS |
+| Missing Origin | Denied without marker; accepted with `X-DWB-Client: local-cli` | PASS |
 | Foreign Origin | POST denied | PASS |
 | Invalid Host | Request denied | PASS |
 | localhost alias | Matching localhost Host/Origin accepted | PASS |
@@ -49,6 +49,9 @@ Observed:
 - Unit + HTTP integration: 20 tests, 7.139 seconds, OK
 - JavaScript syntax checks: PASS (all five commands exited 0)
 - Process exit code: 0
+- Latest local HTTP integration suite after Origin-marker hardening: 15/15 passed
+- Latest complete local suite: 40/40 passed on Python 3.12.16 + Pillow 12.3.0
+- CI for this latest policy change is pending
 
 ## 5. Cross-platform CI evidence
 - GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46129751758
@@ -58,9 +61,10 @@ Observed:
 
 ## 6. Security observations / open items
 - Host validation is enforced for GET and POST.
-- POST requires JSON content type and validates Origin when supplied.
-- Missing Origin remains accepted to preserve direct CLI compatibility. This is a known local CSRF hardening gap; do not claim CSRF protection is complete.
-- Next security design should distinguish browser requests from CLI callers using an explicit local capability/token or equivalent mechanism without breaking supported CLI workflows.
+- POST requires JSON content type and exact same-origin `Origin` for browser requests.
+- A POST with no `Origin` is rejected unless it carries `X-DWB-Client: local-cli`.
+- Repository review found no HTTP-based CLI caller; `AGENTS.md` directs agents to use `dwb.py` CLI directly. Any external direct-HTTP CLI integration must add the marker.
+- The marker is a browser CSRF boundary, not authentication; local processes running as the same user are not authenticated by it.
 - Body-size guard rejects values above 32 MiB before reading the request body.
 - Symlink project root escape is rejected by safe_project.
 - This report is not a penetration test or external security certification.
@@ -74,6 +78,7 @@ Observed:
 ## 8. Next tasks
 - [x] Project/history crash recovery tests added; see PHASE0_3_HISTORY_RECOVERY_TH.md
 - [x] Queue/Drive sync idempotency and race-condition tests added; see PHASE0_4_QUEUE_RACE_TH.md
-- [ ] File import security review and malformed-image tests
-- [ ] Offline E2E smoke test
+- [x] File import security review and malformed-image tests added; see PHASE0_5_FILE_IMPORT_SECURITY_TH.md
+- [x] Offline E2E smoke test added; see PHASE0_6_OFFLINE_E2E_TH.md
+- [x] Missing-Origin / CLI marker policy implemented and covered by tests
 - [x] Run 46129751758: inspect all six job logs; 20 tests passed in each job

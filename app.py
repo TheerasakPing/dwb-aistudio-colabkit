@@ -182,9 +182,13 @@ class Handler(BaseHTTPRequestHandler):
         port = self.server.server_port
         if host not in (f"localhost:{port}", f"127.0.0.1:{port}"):
             raise PermissionError("Localhost required")
-        if post and (self.headers.get("Origin") not in (None, "http://"+host) or
-                     self.headers.get_content_type() != "application/json"):
-            raise PermissionError("Local JSON request required")
+        if post:
+            origin = self.headers.get("Origin")
+            cli_marker = self.headers.get("X-DWB-Client") == "local-cli"
+            if (self.headers.get_content_type() != "application/json"
+                    or (origin is None and not cli_marker)
+                    or (origin is not None and origin != "http://" + host)):
+                raise PermissionError("Same-origin browser or marked local CLI request required")
         path = unquote(urlsplit(self.path).path)
         parts = path.strip("/").split("/")
         workspace = self.server.workspace
