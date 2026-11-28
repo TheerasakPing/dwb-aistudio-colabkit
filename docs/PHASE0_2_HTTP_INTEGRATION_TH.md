@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, Python 3.15.2
-สถานะ: Local verification passed; cross-platform CI pending
+สถานะ: Local + cross-platform CI verified
 
 ## 1. วัตถุประสงค์
 ทดสอบ HTTP handler และ server factory ของแอปด้วย HTTP จริงบน loopback และ workspace ชั่วคราว
@@ -50,7 +50,13 @@ Observed:
 - JavaScript syntax checks: PASS (all five commands exited 0)
 - Process exit code: 0
 
-## 5. Security observations / open items
+## 5. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46129751758
+- Commit tested: d9931d784ea59f081fab31efd6ee2cfd30cffab5
+- 6/6 jobs succeeded: macOS/Windows/Ubuntu on Python 3.11 and 3.12
+- Every job ran all 20 tests successfully; compile and five JavaScript syntax checks passed
+
+## 6. Security observations / open items
 - Host validation is enforced for GET and POST.
 - POST requires JSON content type and validates Origin when supplied.
 - Missing Origin remains accepted to preserve direct CLI compatibility. This is a known local CSRF hardening gap; do not claim CSRF protection is complete.
@@ -59,15 +65,15 @@ Observed:
 - Symlink project root escape is rejected by safe_project.
 - This report is not a penetration test or external security certification.
 
-## 6. Limitations
+## 7. Limitations
 - Verified locally on macOS ARM64 with Python 3.15.2 only.
-- Windows, Ubuntu, Python 3.11 and 3.12 require GitHub Actions evidence for this change.
+- Cross-platform CI verified in run 46129751758 on Windows, Ubuntu and macOS with Python 3.11/3.12.
 - No GPU, Colab, live Drive sync or production media render was exercised.
 - Tests use temporary directories and controlled HTTP requests; no user project data was modified.
 
-## 7. Next tasks
-- [ ] Project/history crash recovery and pending-marker tests
+## 8. Next tasks
+- [x] Project/history crash recovery tests added; see PHASE0_3_HISTORY_RECOVERY_TH.md
 - [ ] Queue/Drive sync idempotency and race-condition tests
 - [ ] File import security review and malformed-image tests
 - [ ] Offline E2E smoke test
-- [ ] Run and inspect all six CI jobs for this commit
+- [x] Run 46129751758: inspect all six job logs; 20 tests passed in each job

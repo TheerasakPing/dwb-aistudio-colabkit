@@ -151,7 +151,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] Six offline regression tests
 - [x] CI matrix: Ubuntu/Windows/macOS × Python 3.11/3.12
 - [x] P0.2 Local HTTP integration/security tests
-- [ ] P0.3 History/project recovery tests
+- [x] P0.3 History/project recovery tests
 - [ ] P0.4 Queue/Drive synchronization race tests
 - [ ] P0.5 File import security tests
 - [ ] P0.6 Offline E2E smoke test
@@ -231,7 +231,7 @@ For every task:
 - [x] Test Host validation, content type, malformed JSON and body-size boundary
 - [x] Test path containment and revision conflict behavior
 - [x] Verify bind address is loopback only
-- [ ] Add project/history recovery tests using temporary directories
+- [x] Add project/history recovery tests using temporary directories
 - [ ] Add queue race/idempotency tests with controlled fakes
 - [ ] Run local tests and CI; inspect all job logs
 - [ ] Update this document with evidence and status
@@ -241,7 +241,7 @@ For every task:
 |---|---|---|---|
 | 2026-11-28 | GitHub Actions run 46127535709 | 6/6 jobs success | Compile, 6 regression tests, JS syntax |
 | 2026-11-28 | main...dev compare | ahead 9, behind 0 | Branch relationship |
-| 2026-11-28 | Local Mac M4 run | 20/20 tests passed; compile + JS syntax passed | Python 3.15.2, offline HTTP integration + regression |
+| 2026-11-28 | CI run 46129751758 | 6/6 jobs success; 20 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; compile + JS syntax |
 
 ## 11. Explicitly Deferred
 - GPU/Colab full render certification until dedicated environment test.
