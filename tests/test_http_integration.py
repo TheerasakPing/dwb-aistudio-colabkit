@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -175,6 +176,215 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
+
+    def test_animatic_endpoint_is_revision_pinned_and_does_not_change_story(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        key = "a" * 64
+        manifest = {"key": key, "revision": current["review"]["revision"],
+                    "revision_number": current["number"], "duration_seconds": 5,
+                    "audio_attached": False}
+        with patch("app.animatic.status", return_value={"ready": False, "ffmpeg_available": True}), \
+             patch("app.animatic.render", return_value=manifest) as render:
+            status, availability = self.request("GET", path + "/animatic")
+            self.assertEqual(status, 200)
+            self.assertTrue(availability["ffmpeg_available"])
+            status, result = self.request("POST", path + "/animatic", {
+                "version": current["number"], "aspect": "16:9", "audio": None, "audio_name": ""})
+        self.assertEqual(status, 200, result)
+        self.assertEqual(result["key"], key)
+        self.assertFalse(result["stale"])
+        render.assert_called_once()
+        status, latest = self.request("GET", path)
+        self.assertEqual(latest["number"], current["number"])
+
+    def test_animatic_movie_endpoint_supports_http_byte_ranges(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        movie = self.workspace / "animatic-test.mp4"
+        movie.write_bytes(b"0123456789")
+        path = f"/api/boards/{created['id']}/animatic/" + "a" * 64
+        with patch("app.animatic.movie_path", return_value=movie):
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+            connection.request("GET", path, headers={"Range": "bytes=2-5"})
+            response = connection.getresponse()
+            content = response.read()
+            self.assertEqual(response.status, 206)
+            self.assertEqual(response.getheader("Content-Range"), "bytes 2-5/10")
+            self.assertEqual(response.getheader("Accept-Ranges"), "bytes")
+            self.assertEqual(content, b"2345")
+            connection.close()
+
+            connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+            connection.request("GET", path, headers={"Range": "bytes=20-30"})
+            response = connection.getresponse()
+            self.assertEqual(response.status, 416)
+            self.assertEqual(response.getheader("Content-Range"), "bytes */10")
+            response.read()
+            connection.close()
+
+    def test_ai_provider_generate_endpoint_creates_pending_proposal_only(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        generated = {"title": "AI logline", "rationale": "A stronger protagonist goal",
+                     "source": "external-ai", "patches": [{"target": "story.logline", "value": "A new logline."}]}
+        with patch("app.ai_provider.public_status", return_value={"configured": True, "provider": "OpenAI-compatible", "model": "mock", "endpoint_host": "localhost"}), \
+             patch("app.ai_provider.generate", return_value=generated):
+            status, provider = self.request("GET", path + "/assistant/status")
+            self.assertEqual(status, 200)
+            self.assertTrue(provider["configured"])
+            status, proposal = self.request("POST", path + "/assistant/generate", {
+                "target": "story.logline", "instructions": "Keep it short"})
+        self.assertEqual(status, 200, proposal)
+        self.assertEqual(proposal["status"], "pending")
+        status, unchanged = self.request("GET", path)
+        self.assertEqual(unchanged["number"], current["number"])
+        self.assertNotIn("story", unchanged["plan"])
+
+    def test_story_assistant_review_ui_and_prompt_helper_are_served(self):
+        status, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'id="storyAssistant"', page)
+        status, script = self.request("GET", "/app.js")
+        self.assertEqual(status, 200)
+        for marker in (b"storyAssistantWorkspace", b"copyStoryPrompt", b"approveStoryProposal",
+                       b"rejectStoryProposal", b"proposal-diff", b"assistant/status", b"generateStoryWithAI",
+                       b"renderAnimatic", b"animaticAudio"):
+            self.assertIn(marker, script)
+
+    def test_story_overview_acts_and_beats_are_revisioned_with_safe_delete_guards(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        version = current["number"]
+        status, event = self.request("POST", path, {"version": version, "op": "story_metadata",
+            "logline": "นักดนตรีตามหาเสียงที่หายไป", "synopsis": "เรื่องย่อภาษาไทย", "genre": "Drama",
+            "target_audience": "วัยรุ่นและครอบครัว", "premise": "เสียงเพลงเชื่อมความทรงจำ",
+            "central_conflict": "ตัวเอกต้องเลือกระหว่างชื่อเสียงกับครอบครัว", "stakes": "สูญเสียคนที่รัก",
+            "themes": ["ครอบครัว", "ความทรงจำ"]})
+        self.assertEqual(status, 200, event)
+        version = event["number"]
+        status, event = self.request("POST", path, {"version": version, "op": "story_structure",
+            "collection": "acts", "new": True,
+            "item": {"id": "ACT01", "title": "Act One", "summary": "Setup", "order": 1}})
+        self.assertEqual(status, 200, event)
+        version = event["number"]
+        scene = {"id": "SC01", "heading": "INT. MUSIC ROOM - DAY", "order": 1,
+                 "act_id": "ACT01", "character_ids": [], "prop_ids": [], "wardrobe_ids": [], "status": "planned"}
+        status, event = self.request("POST", path, {"version": version, "op": "scene", "new": True, "scene": scene})
+        self.assertEqual(status, 200, event)
+        version = event["number"]
+        beat = {"id": "BEAT01", "act_id": "ACT01", "scene_id": "SC01", "title": "Inciting incident",
+                "description": "The melody returns", "order": 1}
+        status, event = self.request("POST", path, {"version": version, "op": "story_structure",
+            "collection": "beats", "new": True, "item": beat})
+        self.assertEqual(status, 200, event)
+        version = event["number"]
+        for collection, entity_id in (("acts", "ACT01"),):
+            status, result = self.request("POST", path, {"version": version, "op": "delete_story_structure",
+                "collection": collection, "id": entity_id})
+            self.assertEqual(status, 400)
+            self.assertIn("ยังลบ Act ไม่ได้", result["error"])
+        status, result = self.request("POST", path, {"version": version, "op": "delete_scene", "id": "SC01"})
+        self.assertEqual(status, 400)
+        self.assertIn("ยังลบฉากไม่ได้", result["error"])
+        status, event = self.request("POST", path, {"version": version, "op": "delete_story_structure",
+            "collection": "beats", "id": "BEAT01"})
+        self.assertEqual(status, 200, event)
+        version = event["number"]
+        status, event = self.request("POST", path, {"version": version, "op": "delete_scene", "id": "SC01"})
+        self.assertEqual(status, 200, event)
+        version = event["number"]
+        status, event = self.request("POST", path, {"version": version, "op": "delete_story_structure",
+            "collection": "acts", "id": "ACT01"})
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["plan"]["story"]["themes"], ["ครอบครัว", "ความทรงจำ"])
+        self.assertEqual(event["plan"]["story"]["target_audience"], "วัยรุ่นและครอบครัว")
+        self.assertEqual(event["plan"]["story"]["central_conflict"], "ตัวเอกต้องเลือกระหว่างชื่อเสียงกับครอบครัว")
+        self.assertEqual(event["plan"]["story"]["acts"], [])
+
+    def test_story_assistant_proposal_requires_explicit_approval_and_records_audit(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        self.assertEqual(status, 200)
+        payload = {
+            "version": current["number"], "title": "Logline option",
+            "rationale": "Clarify the protagonist goal", "source": "external-ai",
+            "patches": [{"target": "story.logline", "value": "A young woman finds the truth."}],
+        }
+        status, proposal = self.request("POST", path + "/proposals", payload)
+        self.assertEqual(status, 200, proposal)
+        self.assertEqual(proposal["status"], "pending")
+        status, pending = self.request("GET", path + "/proposals")
+        self.assertEqual(status, 200)
+        self.assertEqual(pending[0]["id"], proposal["id"])
+        status, detail = self.request("GET", path + "/proposals/" + proposal["id"])
+        self.assertEqual(status, 200)
+        self.assertEqual(detail["audit"][0]["action"], "created")
+        status, unchanged = self.request("GET", path)
+        self.assertEqual(status, 200)
+        self.assertNotIn("story", unchanged["plan"])
+        self.assertEqual(unchanged["number"], current["number"])
+
+        status, approved = self.request("POST", path + "/proposals/" + proposal["id"] + "/approve",
+                                        {"version": current["number"]})
+        self.assertEqual(status, 200, approved)
+        self.assertEqual(approved["proposal"]["status"], "approved")
+        self.assertEqual(approved["event"]["plan"]["story"]["logline"], "A young woman finds the truth.")
+        self.assertEqual(approved["event"]["author"], "agent")
+        status, detail = self.request("GET", path + "/proposals/" + proposal["id"])
+        self.assertEqual([row["action"] for row in detail["audit"]], ["created", "approved"])
+
+    def test_story_assistant_rejects_stale_revision_and_dangling_patch(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        payload = {"version": current["number"], "title": "Bad scene", "rationale": "test",
+                   "patches": [{"target": "story.scenes", "value": [{
+                       "id": "SC01", "heading": "INT. ROOM - DAY", "order": 1,
+                       "location_id": "LOC_MISSING", "character_ids": [], "prop_ids": [],
+                       "wardrobe_ids": [], "status": "planned",
+                   }]}]}
+        status, rejected = self.request("POST", path + "/proposals", payload)
+        self.assertEqual(status, 400)
+        self.assertIn("error", rejected)
+        payload["patches"] = [{"target": "story.logline", "value": "A new line."}]
+        status, proposal = self.request("POST", path + "/proposals", payload)
+        self.assertEqual(status, 200)
+        status, newer = self.request("POST", path, {"version": current["number"], "op": "script",
+                                                     "title": current["plan"]["title"], "script": "new script"})
+        self.assertEqual(status, 200)
+        status, conflict = self.request("POST", path + "/proposals/" + proposal["id"] + "/approve",
+                                        {"version": newer["number"]})
+        self.assertEqual(status, 409)
+        self.assertIn("error", conflict)
+
+    def test_story_assistant_rejection_is_audited_without_project_revision(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        proposal_body = {"version": current["number"], "title": "Alternative", "rationale": "Try another tone",
+                         "patches": [{"target": "story.genre", "value": "Drama"}]}
+        status, proposal = self.request("POST", path + "/proposals", proposal_body)
+        self.assertEqual(status, 200)
+        status, rejected = self.request("POST", path + "/proposals/" + proposal["id"] + "/reject",
+                                        {"reason": "ไม่ใช้แนวทางนี้"})
+        self.assertEqual(status, 200)
+        self.assertEqual(rejected["status"], "rejected")
+        status, latest = self.request("GET", path)
+        self.assertEqual(latest["number"], current["number"])
+        self.assertNotIn("story", latest["plan"])
+        status, detail = self.request("GET", path + "/proposals/" + proposal["id"])
+        self.assertEqual([row["action"] for row in detail["audit"]], ["created", "rejected"])
 
     def test_export_csv_zip_manifest_and_print_view_are_revision_pinned(self):
         status, created = self.create_project()

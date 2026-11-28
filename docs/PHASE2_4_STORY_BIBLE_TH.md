@@ -10,6 +10,8 @@ Branch: dev
 - แนบภาพอ้างอิงผ่าน content-addressed asset store เดิม
 - Scene Breakdown เชื่อม Location, Characters, Props และ Wardrobe ได้
 - ลำดับ Scene และสถานะยังคงใช้ Story schema เดิม
+- Story Overview รองรับ Logline, Synopsis, Genre, Target Audience, Premise, Central Conflict, Stakes และ Themes
+- เพิ่ม Acts/Beats CRUD พร้อม revision guard และป้องกันลบ Act ที่ยังถูก Scene/Beat อ้างถึง
 
 ## 2. Integrity rules
 - Entity ทุกตัวผ่าน `story-v1.schema.json` และ `story.validate()` ก่อน persist
@@ -37,6 +39,5 @@ Branch: dev
 - [ ] Browser visual E2E for Story Bible and Scene relationship selectors.
 
 ## 5. Scope boundary
-- Acts and Beats do not yet have CRUD UI.
 - Character relationship map and per-scene prop/wardrobe state timeline remain later work.
-- No AI-generated changes are written automatically.
+- AI suggestions are proposals and require explicit approval before mutation.

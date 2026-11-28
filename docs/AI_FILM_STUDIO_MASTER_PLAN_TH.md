@@ -171,23 +171,17 @@ Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/
 Exit: PASS — legacy examples remain compatible; migration dry-run/apply/verify/rollback and backup/restore round trip verified; CI run 46140408856 passed 6/6 jobs (116 tests/job). Visual browser E2E and packaged-app resource validation are deferred follow-ups, not Phase 1 exit blockers.
 
 ### Phase 2 — Story & Pre-production
-- [ ] Story workspace and screenplay editor
-- [ ] Scene/shot breakdown and linking
-- [ ] Character/location/prop bibles
-- [ ] Storyboard workflow and import/export
-Exit: one sample project can move from script to approved shot plan without manual JSON editing.
-
-### Phase 2 — Story & Pre-production
 - [x] P2.0 Story Workspace PRD, data contract and backward-compatible architecture
-- [ ] P2.1 Story Bible model, schema and relationship validator
-- [ ] P2.2 Scene breakdown and Shot linking
-- [ ] P2.3 Fountain screenplay parser/editor
-- [ ] P2.4 Character/Location/Prop/Wardrobe bibles
-- [ ] P2.5 Continuity rules engine
-- [ ] P2.6 Storyboard workflow
-- [ ] P2.7 Export packages
-- [ ] P2.8 AI Story Assistant with human approval
-เอกสาร: [Phase 2 Story Workspace & Pre-production](PHASE2_STORY_WORKSPACE_TH.md)
+- [x] P2.1 Story Bible model, schema and relationship validator
+- [x] P2.2 Scene breakdown and Shot linking
+- [x] P2.3 Fountain screenplay parser/editor
+- [x] P2.4 Character/Location/Prop/Wardrobe bibles
+- [x] P2.5 Continuity rules engine
+- [x] P2.6 Storyboard workflow
+- [x] P2.7 Export packages
+- [x] P2.8 AI Story Assistant with human approval
+เอกสาร: [Phase 2 Story Workspace & Pre-production](PHASE2_STORY_WORKSPACE_TH.md) · [Storyboard & Animatic](PHASE2_6_STORYBOARD_TH.md) · [Export Package](PHASE2_7_EXPORT_TH.md) · [AI Story Assistant](PHASE2_8_STORY_ASSISTANT_TH.md)
+Exit: Implementation PASS — local integrated suite and cross-platform CI for P2.1–P2.7; P2.8 local verification completed and CI pending. Real FFmpeg Animatic E2E passed on a temporary example. Browser visual E2E remains an open follow-up; real AI calls require user-supplied credentials.
 
 ### Phase 3 — Production Engine
 - [ ] Provider adapter contract

@@ -28,6 +28,9 @@ import story as story_model
 import screenplay
 import continuity
 import project_export
+import story_assistant
+import ai_provider
+import animatic
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -128,6 +131,42 @@ def change(root, old, body):
             raise ValueError("ไม่พบช็อตปลายทาง")
         graph.wire(plan, shot, body["source"], body["kind"], remove=op=="disconnect")
         action = ("ผูกภาพ " if op=="connect" else "ถอดภาพ ") + shot["id"]
+    elif op == "story_metadata":
+        story = story_model.ensure(plan)
+        for field in ("logline", "synopsis", "genre", "target_audience", "premise", "central_conflict", "stakes", "themes"):
+            if field in body:
+                story[field] = deepcopy(body[field])
+        action = "แก้ไข Story Overview"
+    elif op == "story_structure":
+        collection = body.get("collection")
+        item = body.get("item")
+        if collection not in {"acts", "beats"} or not isinstance(item, dict):
+            raise ValueError("ข้อมูล Act/Beat ไม่ถูกต้อง")
+        items = story_model.ensure(plan)[collection]
+        item = deepcopy(item)
+        item_id = item.get("id")
+        idx = next((i for i, row in enumerate(items) if row.get("id") == item_id), len(items))
+        if type(body.get("new")) is not bool or body["new"] != (idx == len(items)):
+            raise ValueError("รหัส Act/Beat ซ้ำหรือไม่พบรายการเดิม")
+        if idx == len(items):
+            items.append(item)
+            action = "เพิ่ม " + ("Act " if collection == "acts" else "Beat ") + str(item_id)
+        else:
+            items[idx] = item
+            action = "แก้ไข " + ("Act " if collection == "acts" else "Beat ") + str(item_id)
+    elif op == "delete_story_structure":
+        collection, item_id = body.get("collection"), body.get("id")
+        if collection not in {"acts", "beats"}:
+            raise ValueError("ประเภท Act/Beat ไม่ถูกต้อง")
+        story = story_model.ensure(plan)
+        items = story[collection]
+        if not any(row.get("id") == item_id for row in items):
+            raise ValueError("ไม่พบ Act/Beat ที่ต้องการลบ")
+        if collection == "acts" and (any(row.get("act_id") == item_id for row in story["beats"])
+                                      or any(row.get("act_id") == item_id for row in story["scenes"])):
+            raise ValueError("ยังลบ Act ไม่ได้ เพราะมี Beat หรือ Scene อ้างอิงอยู่")
+        story[collection] = [row for row in items if row.get("id") != item_id]
+        action = "ลบ " + ("Act " if collection == "acts" else "Beat ") + str(item_id)
     elif op == "scene":
         scene = body.get("scene")
         if not isinstance(scene, dict):
@@ -439,8 +478,61 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("ภาพไม่ถูกต้อง")
                 self.send_data(200,f.read_bytes(),"image/png")
                 return
+            if not post and tail == ["animatic"]:
+                with MUTATIONS, dwb.locked(root):
+                    current = history.current(root)
+                result = animatic.status(root, current["review"]["revision"])
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
+            if post and tail == ["animatic"]:
+                with MUTATIONS, dwb.locked(root):
+                    current = history.current(root)
+                    if body.get("version") != current["number"]:
+                        raise FileExistsError("โปรเจกต์มี Revision ใหม่ กรุณาโหลดก่อนสร้าง Animatic")
+                audio = None
+                if body.get("audio"):
+                    audio = base64.b64decode(body["audio"], validate=True)
+                result = animatic.render(root, current, body.get("aspect", "16:9"), audio, body.get("audio_name", ""))
+                with MUTATIONS, dwb.locked(root):
+                    latest = history.current(root)
+                    result["stale"] = latest["review"]["revision"] != current["review"]["revision"]
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
+            if not post and len(tail) == 2 and tail[0] == "animatic":
+                self.send_movie(animatic.movie_path(root, tail[1]))
+                return
+            if not post and tail == ["assistant", "status"]:
+                self.send_data(200, dwb.encoded(ai_provider.public_status()), "application/json; charset=utf-8")
+                return
+            if post and tail == ["assistant", "generate"]:
+                with MUTATIONS, dwb.locked(root):
+                    current = history.current(root)
+                generated = ai_provider.generate(current, body.get("target"), body.get("instructions", ""))
+                with MUTATIONS, dwb.locked(root):
+                    latest = history.current(root)
+                    if latest["number"] != current["number"] or latest["review"]["revision"] != current["review"]["revision"]:
+                        raise FileExistsError("โปรเจกต์เปลี่ยนระหว่างสร้างข้อเสนอ กรุณาเริ่มใหม่จาก Revision ล่าสุด")
+                    result = story_assistant.create(root, latest, {"version": latest["number"], **generated})
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
             with MUTATIONS, dwb.locked(root):
-                if not post and tail == ["export", "screenplay.pdf"]:
+                if tail == ["proposals"]:
+                    if post:
+                        current = history.current(root)
+                        result = story_assistant.create(root, current, body)
+                    else:
+                        history.current(root)
+                        result = story_assistant.list_proposals(root)
+                elif len(tail) == 2 and tail[0] == "proposals":
+                    if post:
+                        raise FileNotFoundError()
+                    result = story_assistant.detail(root, tail[1])
+                elif len(tail) == 3 and tail[0] == "proposals" and tail[2] == "approve" and post:
+                    current = history.current(root)
+                    result = story_assistant.approve(root, current, tail[1], body.get("version"))
+                elif len(tail) == 3 and tail[0] == "proposals" and tail[2] == "reject" and post:
+                    result = story_assistant.reject(root, tail[1], body.get("reason", ""))
+                elif not post and tail == ["export", "screenplay.pdf"]:
                     event = history.current(root)
                     self.send_data(200, project_export.screenplay_pdf(
                         event["plan"], event["script"], event["review"]["revision"]),

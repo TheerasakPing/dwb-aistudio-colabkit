@@ -6,7 +6,7 @@
 - Upstream: `sphakanin/dwb-aistudio-colabkit`
 - Branch พัฒนา: `dev`
 - Baseline: `main` (ต้นฉบับที่ Fork มา)
-- สถานะ: Planning / ยังไม่ถือว่าฟีเจอร์ใดผ่านการทดสอบจนกว่าจะมีหลักฐานจากการรันจริง
+- สถานะ ณ 2026-11-28: Phase 0 และ Phase 1 ผ่านเกณฑ์ตรวจรับ; Phase 2 implementation ผ่าน local regression โดย cross-platform CI ของชุดรวมล่าสุดรอผลหลัง push; Browser visual E2E เป็น follow-up
 
 ## 1. เป้าหมายผลิตภัณฑ์
 
@@ -87,11 +87,12 @@
 - [x] P2.3 Fountain outline parser และ lossless import/export
 - [x] P2.4 Character, Location, Prop และ Wardrobe bibles
 - [x] P2.5 Read-only rule-based continuity checker
-- [x] P2.6 Storyboard/Shot board เชื่อม script ↔ scene ↔ shot
-- [ ] P2.7 PDF/CSV/Storyboard export package
-- [ ] P2.8 AI Story Assistant แบบ proposal/diff และ human approval
+- [x] P2.6 Storyboard/Shot board เชื่อม script ↔ scene ↔ shot พร้อม local Animatic และ optional scratch audio
+- [x] P2.7 PDF/CSV/Storyboard export package
+- [x] P2.8 AI Story Assistant แบบ proposal/diff และ human approval
 
-**ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot จัดการ character/location/prop/wardrobe และตรวจ continuity ได้จากข้อมูลจริง
+**ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot จัดการ character/location/prop/wardrobe ตรวจ continuity สร้าง Animatic และ export จากข้อมูลจริงได้
+สถานะ: Implementation ผ่าน Local regression และ CI matrix; Browser visual E2E ยังเป็น follow-up และ AI provider ต้องตั้งค่า credentials เอง
 
 ### Phase 3 — Asset & Generation workflow
 

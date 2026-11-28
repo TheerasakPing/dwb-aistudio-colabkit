@@ -82,6 +82,12 @@ class StoryModelTests(unittest.TestCase):
         self.assertEqual(second["characters"], [])
         self.assertEqual(first["version"], 1)
 
+    def test_older_story_v1_without_new_overview_fields_remains_valid(self):
+        plan = {"version": 1, "title": "Legacy Story", "target": {}, "shots": [], "story": story.default_story()}
+        for field in ("target_audience", "premise", "central_conflict", "stakes"):
+            plan["story"].pop(field)
+        story.validate(plan, self.root)
+
     def test_legacy_plan_without_story_remains_valid_and_unmodified(self):
         original = json.dumps(self.plan, sort_keys=True)
         dwb.check(self.root, self.plan, self.script)

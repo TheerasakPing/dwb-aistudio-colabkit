@@ -1,6 +1,15 @@
 # DWB Colab Kit · เว็บกระดานเตรียมงาน
 
-บน Windows แตก ZIP ทั้งโฟลเดอร์ ติดตั้ง Python 3.10 ขึ้นไป แล้วรัน `python -m pip install -r requirements.txt` หนึ่งครั้งเพื่อติดตั้ง Pillow สำหรับภาพ และ jsonschema สำหรับตรวจสอบ Project Manifest ดับเบิลคลิก **Open-Board.cmd** เพื่อเปิดเว็บแอปในเบราว์เซอร์ ให้หน้าต่างโปรแกรมทำงานไว้ระหว่างใช้ ถ้าเปิดไว้แล้ว เข้าสู่ [เว็บกระดาน](http://127.0.0.1:4197/) ได้เลย บนระบบอื่นใช้ `python app.py --open`
+บน Windows แตก ZIP ทั้งโฟลเดอร์ ติดตั้ง Python 3.10 ขึ้นไป แล้วรัน `python -m pip install -r requirements.txt` หนึ่งครั้งเพื่อติดตั้ง Pillow สำหรับภาพ, jsonschema สำหรับตรวจสอบ Project Manifest และ ReportLab สำหรับสร้าง PDF ดับเบิลคลิก **Open-Board.cmd** เพื่อเปิดเว็บแอปในเบราว์เซอร์ ให้หน้าต่างโปรแกรมทำงานไว้ระหว่างใช้ ถ้าเปิดไว้แล้ว เข้าสู่ [เว็บกระดาน](http://127.0.0.1:4197/) ได้เลย บนระบบอื่นใช้ `python app.py --open`
+
+## Story Workspace และ AI Story Assistant
+
+- จัดการ Story Overview, Acts/Beats, Scene Breakdown และ Story Bible (ตัวละคร/สถานที่/พร็อพ/เครื่องแต่งกาย)
+- นำเข้า/ส่งออก Fountain, จัดลำดับ Storyboard และตรวจความต่อเนื่อง
+- สร้าง Local Animatic จากภาพ First Frame และ duration พร้อม Scratch audio (เลือกได้; ต้องมี FFmpeg/ffprobe ในเครื่อง)
+- ส่งออก Screenplay PDF, Storyboard PDF, CSV และ Production ZIP พร้อม SHA-256 manifest
+- AI Story Assistant ใช้ระบบ Proposal/Diff: การสร้างข้อเสนอไม่แก้ Story จนกว่าจะกดอนุมัติ และทุกการอนุมัติมี Audit Trail
+- หากต้องการเรียก AI โดยตรง ให้ตั้ง `DWB_AI_API_KEY` และ `DWB_AI_MODEL` ก่อนเริ่มแอป (ดู `docs/PHASE2_8_STORY_ASSISTANT_TH.md`) หากไม่ตั้งค่า ยังใช้ Prompt helper กับ AI ภายนอกได้
 
 - **คลังโปรเจกต์** หน้าแรกแสดงภาพจากช็อตจริง ค้นหาชื่อหรือเรียงตามวันที่แก้ไขได้ กดภาพย่อยใต้โปสเตอร์เพื่อสลับดูเฟรมตัวอย่าง คลิกภาพใหญ่หรือชื่อเพื่อเปิดกระดาน กด “สร้างโปรเจกต์” เพื่อเริ่มจากชื่อแล้วค่อยเพิ่มบท
 - **จัดการโปรเจกต์** กด “จัดการ” บนการ์ดเพื่อแก้ชื่อและบท หรือกด “เก็บถาวร” เมื่อต้องการพักงาน เปิดแท็บ “เก็บถาวร” เพื่อดูงานเดิมหรือกด “จัดการ” → “นำกลับมาใช้งาน” ภาพ ประวัติ และลิงก์กระดานเดิมใช้ต่อได้

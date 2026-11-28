@@ -76,3 +76,6 @@ Observed:
 - [ ] Cross-platform CI: Windows/macOS/Ubuntu × Python 3.11/3.12
 - [ ] P2.2 Story Workspace API and UI for Story metadata + Character/Location/Prop/Wardrobe CRUD
 - [ ] Scene ↔ Shot breakdown UI with revision guard
+
+
+เพิ่มเติมใน Story Overview: `target_audience`, `premise`, `central_conflict`, `stakes` เป็น optional fields ที่รองรับย้อนหลังและแก้ไขผ่าน UI ได้

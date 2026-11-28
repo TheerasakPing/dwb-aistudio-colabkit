@@ -70,6 +70,24 @@ class ProjectBackupTests(unittest.TestCase):
             self.assertEqual(backup_main(["verify", str(self.backup)]), 0)
         self.assertTrue(json.loads(output.getvalue())["valid"])
 
+    def test_backup_preserves_story_assistant_proposals_and_audit_trail(self):
+        import history
+        import story_assistant
+        current = history.current(self.project)
+        proposal = story_assistant.create(self.project, current, {
+            "version": current["number"], "title": "Backup proposal",
+            "rationale": "Verify proposal audit is backed up",
+            "patches": [{"target": "story.logline", "value": "A line survives backup."}],
+        })
+        self.create()
+        verified = inspect_backup(self.backup)
+        self.assertTrue(verified["valid"])
+        restored = restore_backup(self.backup, self.base / "restored-proposals")
+        self.assertTrue(restored["project_valid"])
+        detail = story_assistant.detail(self.base / "restored-proposals", proposal["id"])
+        self.assertEqual(detail["proposal"]["title"], "Backup proposal")
+        self.assertEqual(detail["audit"][0]["action"], "created")
+
     def test_backup_verify_and_restore_round_trip(self):
         result = self.create()
         self.assertEqual(result["status"], "created")

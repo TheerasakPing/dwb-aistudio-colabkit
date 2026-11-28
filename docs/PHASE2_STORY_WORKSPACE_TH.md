@@ -202,6 +202,36 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [ ] Browser visual E2E for Scene workspace
 
 
+รายงาน P2.3: [Fountain Screenplay](PHASE2_3_FOUNTAIN_TH.md)
+- [x] Lossless Fountain import/export with revision guard and original line endings
+- [x] Thai/English scene outline extraction and parser fixtures
+- [x] Run full local suite: 150/150 passed; cross-platform CI 6/6, 150 tests/job (run `46144529129`)
+- [ ] Browser visual E2E for Fountain workspace
+
+รายงาน P2.4: [Story Bible Entity Workspace](PHASE2_4_STORY_BIBLE_TH.md)
+- [x] Character / Location / Prop / Wardrobe CRUD and content-addressed image upload
+- [x] Story Overview: Logline, Synopsis, Genre, Target Audience, Premise, Central Conflict, Stakes, Themes
+- [x] Act/Beat CRUD and safe reference-aware deletion
+- [x] Run full local suite: 151/151 passed; cross-platform CI 6/6, 151 tests/job (run `46145038988`)
+- [ ] Browser visual E2E for Story Bible workspace
+
+รายงาน P2.5: [Continuity Rules Engine](PHASE2_5_CONTINUITY_TH.md)
+- [x] Read-only findings with severity, evidence paths and actionable recommendations
+- [x] No automatic mutation; API verified not to create History revisions
+- [x] Run full local suite: 156/156 passed; cross-platform CI 6/6, 156 tests/job (run `46145414606`)
+- [ ] Browser visual E2E for Continuity workspace
+
+รายงาน P2.6: [Storyboard Workflow & Animatic](PHASE2_6_STORYBOARD_TH.md)
+- [x] Storyboard frame order, scene grouping, notes and revision history
+- [x] Add revision-pinned Animatic render, optional scratch audio and SHA-256 manifest
+- [x] Generate local H.264 Animatic from actual First Frames and per-shot durations
+- [x] Support optional Scratch audio with ffprobe validation
+- [x] Pin Animatic to Story revision and SHA-256 manifest
+- [x] Real FFmpeg 9.0.2 E2E passed on temporary legacy example: silent 16:9 and AAC-audio 9:16 MP4, each 4.0 seconds and ffprobe-verified
+- [x] Mocked FFmpeg unit tests: 6/6 passed
+- [ ] Run six cross-platform CI jobs for the new Animatic + Story Assistant integration
+- [ ] Browser visual E2E for Storyboard/Animatic workspace
+
 รายงาน P2.7: [Production Export Package](PHASE2_7_EXPORT_TH.md)
 - [x] Generate Thai-capable Screenplay PDF and Storyboard PDF with bundled Anuphan font
 - [x] Export Scene Breakdown CSV and Storyboard CSV
@@ -211,3 +241,16 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [x] Run full local suite for P2.7: 158/158 passed; compile, five JS syntax checks and diff check passed
 - [x] Run six cross-platform CI jobs for P2.7: 6/6 passed, 158 tests per job (run `46146688626`)
 - [ ] Browser visual E2E for Export workspace
+
+
+รายงาน P2.8: [Human-approved Story Assistant](PHASE2_8_STORY_ASSISTANT_TH.md)
+- [x] Add Story Overview and Act/Beat CRUD with revision guard and safe delete rules
+- [x] Import structured AI/manual proposals as non-mutating patches
+- [x] Show before/after diff and rationale for review
+- [x] Require explicit approval before committing to Story / SCRIPT
+- [x] Reject stale proposals when project revision changes
+- [x] Validate Story schema, foreign keys, asset hashes and project invariants before approval
+- [x] Append immutable audit events for created / approved / rejected proposals
+- [x] Include proposal records and audit events in project Backup/Restore
+- [x] Provide prompt helper and optional OpenAI-compatible provider adapter; generation requires explicit user action and creates pending proposal only
+- [ ] Browser visual E2E for Assistant review/approval UI

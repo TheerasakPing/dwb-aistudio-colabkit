@@ -14,6 +14,10 @@
     "logline": { "type": "string", "maxLength": 1000 },
     "synopsis": { "type": "string", "maxLength": 12000 },
     "genre": { "type": "string", "maxLength": 120 },
+    "target_audience": { "type": "string", "maxLength": 240 },
+    "premise": { "type": "string", "maxLength": 4000 },
+    "central_conflict": { "type": "string", "maxLength": 4000 },
+    "stakes": { "type": "string", "maxLength": 4000 },
     "themes": {
       "type": "array", "maxItems": 50, "uniqueItems": true,
       "items": { "type": "string", "minLength": 1, "maxLength": 160 }

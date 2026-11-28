@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','bible','continuity','storyboard','export','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','continuity','storyboard','storyAssistant','export','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -284,31 +284,98 @@ function shotForm(key){
   $('f-image').onchange=()=>{$('upload').value='';previewFile();};$('upload').onchange=previewFile;
 }
 function nextSceneId(){let i=1;while((event.plan.story?.scenes||[]).some(scene=>scene.id==='SC'+String(i).padStart(2,'0')))i++;return 'SC'+String(i).padStart(2,'0');}
+function nextStructureId(collection){
+  const prefix=collection==='acts'?'ACT':'BEAT',items=event.plan.story?.[collection]||[];let i=1;
+  while(items.some(item=>item.id===prefix+String(i).padStart(2,'0')))i++;
+  return prefix+String(i).padStart(2,'0');
+}
 function storyWorkspace(){
-  const scenes=event.plan.story?.scenes||[];
-  const rows=scenes.map(scene=>{
+  const story=event.plan.story||{},acts=[...(story.acts||[])].sort((a,b)=>a.order-b.order);
+  const beats=story.beats||[],scenes=story.scenes||[];
+  const sceneRows=scenes.map(scene=>{
     const linked=event.plan.shots.filter(shot=>shot.scene_id===scene.id);
-    const beats=(event.plan.story?.beats||[]).filter(beat=>beat.scene_id===scene.id);
-    return '<article class="scene-row"><div><strong>'+esc(scene.id)+' · '+esc(scene.heading)+'</strong><small>'+linked.length+' ช็อต · '+beats.length+' บีต · '+esc(scene.status)+'</small></div><div class="scene-actions"><button type="button" data-scene-edit="'+esc(scene.id)+'">แก้ไข</button><button type="button" data-scene-delete="'+esc(scene.id)+'">ลบ</button></div></article>';
+    const sceneBeats=beats.filter(beat=>beat.scene_id===scene.id);
+    return '<article class="scene-row"><div><strong>'+esc(scene.id)+' · '+esc(scene.heading)+'</strong><small>'+linked.length+' ช็อต · '+sceneBeats.length+' บีต · '+esc(scene.status)+'</small></div><div class="scene-actions"><button type="button" data-scene-edit="'+esc(scene.id)+'">แก้ไข</button><button type="button" data-scene-delete="'+esc(scene.id)+'">ลบ</button></div></article>';
   }).join('');
-  modal('จัดการฉาก','<p class="scene-summary">'+scenes.length+' ฉาก · '+event.plan.shots.filter(shot=>shot.scene_id).length+' ช็อตที่ผูกฉากแล้ว</p>'+
-    (rows||'<p class="note">ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง</p>')+
+  const actRows=acts.map(act=>{
+    const rows=beats.filter(beat=>beat.act_id===act.id).sort((a,b)=>a.order-b.order).map(beat=>
+      '<article class="structure-row"><div><strong>'+esc(beat.id)+' · '+esc(beat.title)+'</strong><small>'+esc(beat.description||'')+'</small></div><div class="scene-actions"><button type="button" data-beat-edit="'+esc(beat.id)+'">แก้ไข</button><button type="button" data-beat-delete="'+esc(beat.id)+'">ลบ</button></div></article>').join('');
+    return '<section class="act-block"><div class="act-heading"><div><strong>'+esc(act.id)+' · '+esc(act.title)+'</strong><small>Act '+act.order+' · '+beats.filter(beat=>beat.act_id===act.id).length+' Beats</small></div><div class="scene-actions"><button type="button" data-act-edit="'+esc(act.id)+'">แก้ไข</button><button type="button" data-act-delete="'+esc(act.id)+'">ลบ</button><button type="button" data-beat-add="'+esc(act.id)+'">＋ Beat</button></div></div><p>'+esc(act.summary||'')+'</p>'+(rows||'<small class="note">ยังไม่มี Beat ในองก์นี้</small>')+'</section>';
+  }).join('');
+  const overview='<section class="story-overview"><div><small>LOGLINE</small><p>'+esc(story.logline||'ยังไม่ได้กำหนด Logline')+'</p></div><div><small>GENRE / TARGET AUDIENCE</small><p>'+esc(story.genre||'ยังไม่ได้กำหนด Genre')+' · '+esc(story.target_audience||'ยังไม่ได้กำหนดกลุ่มผู้ชม')+'</p></div><div><small>SYNOPSIS</small><p>'+esc(story.synopsis||'ยังไม่ได้เขียน Synopsis')+'</p></div><div><small>PREMISE</small><p>'+esc(story.premise||'ยังไม่ได้กำหนด Premise')+'</p></div><div><small>CENTRAL CONFLICT</small><p>'+esc(story.central_conflict||'ยังไม่ได้กำหนดความขัดแย้งหลัก')+'</p></div><div><small>STAKES</small><p>'+esc(story.stakes||'ยังไม่ได้กำหนดเดิมพันของเรื่อง')+'</p></div><div><small>THEMES</small><p>'+esc((story.themes||[]).join(' · ')||'ยังไม่ได้กำหนด Themes')+'</p></div><button type="button" id="editStoryMetadata">แก้ไข Story Overview</button></section>';
+  modal('Story Workspace',overview+'<h3>โครงสร้างองก์และบีต</h3>'+(actRows||'<p class="note">ยังไม่มี Act เริ่มจากกำหนดโครงสร้างเรื่อง</p>')+
+    (past?'':'<button type="button" id="addAct" class="primary">＋ เพิ่ม Act</button>')+
+    '<h3>Scene Breakdown</h3>'+(sceneRows||'<p class="note">ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง</p>')+
     (past?'':'<button type="button" id="addScene" class="primary">＋ เพิ่มฉาก</button>'),'',null);
+  $('editor').classList.add('wide');
   $('fields').onclick=async e=>{
-    const edit=e.target.closest('[data-scene-edit]')?.dataset.sceneEdit;
-    const remove=e.target.closest('[data-scene-delete]')?.dataset.sceneDelete;
-    if(edit){sceneForm(edit);return;}
-    if(remove){
-      if(!confirm('ยืนยันลบฉาก '+remove+'?'))return;
-      try{await mutate({op:'delete_scene',id:remove},live);storyWorkspace();}catch(err){error(err);}
+    if(e.target.closest('#editStoryMetadata')){storyMetadataForm();return;}
+    if(e.target.closest('#addAct')){storyStructureForm('acts',null);return;}
+    if(e.target.closest('#addScene')){sceneForm(null);return;}
+    const actAdd=e.target.closest('[data-beat-add]')?.dataset.beatAdd;
+    if(actAdd){storyStructureForm('beats',null,actAdd);return;}
+    const actEdit=e.target.closest('[data-act-edit]')?.dataset.actEdit;
+    if(actEdit){storyStructureForm('acts',actEdit);return;}
+    const beatEdit=e.target.closest('[data-beat-edit]')?.dataset.beatEdit;
+    if(beatEdit){storyStructureForm('beats',beatEdit);return;}
+    const actDelete=e.target.closest('[data-act-delete]')?.dataset.actDelete;
+    const beatDelete=e.target.closest('[data-beat-delete]')?.dataset.beatDelete;
+    const sceneEdit=e.target.closest('[data-scene-edit]')?.dataset.sceneEdit;
+    const sceneDelete=e.target.closest('[data-scene-delete]')?.dataset.sceneDelete;
+    if(actDelete||beatDelete){
+      const collection=actDelete?'acts':'beats',target=actDelete||beatDelete;
+      if(!confirm('ยืนยันลบ '+target+'?'))return;
+      try{await mutate({op:'delete_story_structure',collection,id:target},live);storyWorkspace();}catch(err){error(err);}
+      return;
+    }
+    if(sceneEdit){sceneForm(sceneEdit);return;}
+    if(sceneDelete){
+      if(!confirm('ยืนยันลบฉาก '+sceneDelete+'?'))return;
+      try{await mutate({op:'delete_scene',id:sceneDelete},live);storyWorkspace();}catch(err){error(err);}
     }
   };
-  if(!past)$('addScene').onclick=()=>sceneForm(null);
 }
+function storyMetadataForm(){
+  const story=event.plan.story||{},v=live;
+  modal('Story Overview',optionalField('logline','Logline',story.logline,true)+
+    optionalField('synopsis','Synopsis',story.synopsis,true)+optionalField('genre','Genre',story.genre)+
+    optionalField('target_audience','Target Audience',story.target_audience)+
+    optionalField('premise','Premise',story.premise,true)+optionalField('central_conflict','Central Conflict',story.central_conflict,true)+
+    optionalField('stakes','Stakes',story.stakes,true)+
+    optionalField('themes','Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)',(story.themes||[]).join(', ')),past?'':'บันทึก Story Overview',async()=>{
+      const themes=val('themes').split(',').map(item=>item.trim()).filter(Boolean);
+      await mutate({op:'story_metadata',logline:val('logline'),synopsis:val('synopsis'),genre:val('genre'),target_audience:val('target_audience'),premise:val('premise'),central_conflict:val('central_conflict'),stakes:val('stakes'),themes},v);
+    });
+  if(past)readonly();
+}
+function storyStructureForm(collection,key,defaultAct=''){
+  const story=event.plan.story||{},items=story[collection]||[],current=items.find(item=>item.id===key);
+  const isAct=collection==='acts',item=current||{id:nextStructureId(collection),order:Math.max(0,...items.map(row=>row.order||0))+1};
+  const v=live;
+  let fields=field('structureTitle',isAct?'ชื่อองก์':'ชื่อบีต',item.title)+
+    field('structureOrder','ลำดับ',item.order,false,'number')+
+    optionalField('structureDescription',isAct?'สรุปองก์':'รายละเอียดบีต',isAct?item.summary:item.description,true);
+  if(!isAct){
+    const actChoices=Object.fromEntries((story.acts||[]).map(act=>[act.id,act.id+' · '+act.title]));
+    if(!Object.keys(actChoices).length)throw Error('เพิ่ม Act ก่อนสร้าง Beat');
+    const sceneChoices={'':'ไม่ผูกฉาก',...Object.fromEntries((story.scenes||[]).map(scene=>[scene.id,scene.id+' · '+scene.heading]))};
+    fields+=options('structureAct','Act ที่สังกัด',actChoices,item.act_id||defaultAct||Object.keys(actChoices)[0]);
+    fields+=options('structureScene','Scene ที่เกี่ยวข้อง',sceneChoices,item.scene_id||'');
+  }
+  modal((key?'แก้ไข':'เพิ่ม')+(isAct?'Act':'Beat')+' · '+item.id,fields,past?'':'บันทึก',async()=>{
+    const value={id:item.id,title:val('structureTitle'),order:Number(val('structureOrder'))};
+    if(isAct)value.summary=val('structureDescription');
+    else{value.act_id=val('structureAct');value.description=val('structureDescription');if(val('structureScene'))value.scene_id=val('structureScene');}
+    await mutate({op:'story_structure',collection,item:value,new:!key},v);
+  });
+  $('f-structureOrder').min=1;
+  if(past)readonly();
+}
+
 function sceneForm(key){
   const scenes=event.plan.story?.scenes||[];
   const current=scenes.find(scene=>scene.id===key);
-  const scene=current||{id:nextSceneId(),heading:'',summary:'',order:scenes.length+1,character_ids:[],prop_ids:[],wardrobe_ids:[],status:'planned'};
+  const scene=current||{id:nextSceneId(),heading:'',summary:'',order:Math.max(0,...scenes.map(row=>row.order||0))+1,character_ids:[],prop_ids:[],wardrobe_ids:[],status:'planned'};
   const v=live, bible=event.plan.story||{};
   const locationChoices={'':'ไม่ระบุสถานที่',...Object.fromEntries((bible.locations||[]).map(item=>[item.id,item.id+' · '+item.name]))};
   const characterChoices=Object.fromEntries((bible.characters||[]).map(item=>[item.id,item.id+' · '+item.name]));
@@ -442,19 +509,137 @@ async function continuityWorkspace(){
       (findings||'<p class="continuity-clean">ไม่พบประเด็นจากกฎตรวจสอบที่เปิดใช้งาน</p>')+'<p class="continuity-foot">ทุกข้อค้นพบมี source path สำหรับย้อนกลับไปยังข้อมูลต้นทาง</p>','',null);
   }catch(err){error(err);}
 }
-function storyboardWorkspace(){
+async function storyboardWorkspace(){
   const shots=event.plan.shots,scenes=[...(event.plan.story?.scenes||[])].sort((a,b)=>a.order-b.order);
   const groups=scenes.map(scene=>({id:scene.id,title:scene.id+' · '+scene.heading,shots:shots.map((shot,index)=>({shot,index})).filter(row=>row.shot.scene_id===scene.id)}));
   const unassigned=shots.map((shot,index)=>({shot,index})).filter(row=>!row.shot.scene_id);
   if(unassigned.length)groups.push({id:'',title:'ยังไม่ผูกฉาก',shots:unassigned});
+  let animaticState={ready:false,ffmpeg_available:false};
+  try{animaticState=await api(url()+'/animatic');}catch(err){error(err);}
+  const player=animaticState.ready?'<video class="animatic-preview" controls preload="metadata" src="'+url()+'/animatic/'+esc(animaticState.key)+'"></video><small class="continuity-foot">Revision '+esc(animaticState.revision_number)+' · '+animaticState.duration_seconds+' วินาที · '+(animaticState.audio_attached?'มี Scratch audio':'ไม่มีเสียงประกอบ')+'</small>':'<p class="note">'+(animaticState.ffmpeg_available?'ยังไม่มี Animatic สำหรับ Revision นี้':'ไม่พบ FFmpeg/ffprobe บนเครื่อง ต้องติดตั้งก่อนสร้าง Animatic')+'</p>';
+  const animaticPanel='<section class="animatic-panel"><h3>Animatic Preview</h3><p class="note">สร้างวิดีโอร่างจาก First Frame ของทุกช็อตตามลำดับและระยะเวลาจริง สามารถแนบ Scratch audio เพื่อใช้ตรวจจังหวะได้</p>'+player+
+    (past?'':'<div class="animatic-controls"><label for="animaticAspect">สัดส่วนวิดีโอ</label><select id="animaticAspect"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Vertical</option><option value="1:1">1:1 Square</option></select><label for="animaticAudio">Scratch audio (ไม่บังคับ · WAV/MP3/M4A/AAC/OGG · ไม่เกิน 20 MB)</label><input id="animaticAudio" type="file" accept="audio/wav,audio/mpeg,audio/mp4,audio/aac,audio/ogg,.wav,.mp3,.m4a,.aac,.ogg"><button type="button" id="renderAnimatic" class="primary" '+(!animaticState.ffmpeg_available?'disabled':'')+'>สร้าง / อัปเดต Animatic</button></div>')+
+    '<small class="continuity-foot">ไฟล์อยู่ใน renders/animatics และจะถูกรวมใน Backup เมื่อเลือก “รวม renders”</small></section>';
   const content=groups.map(group=>'<section class="storyboard-group"><h3>'+esc(group.title)+'</h3>'+
     (group.shots.map(({shot,index})=>'<article class="frame-row"><div class="frame-thumb">'+(shot.image?'<img src="'+url()+'/'+esc(shot.image)+'" alt="">':'<span>NO FRAME</span>')+'</div><div class="frame-copy"><strong>'+esc(shot.id)+' · '+esc(shot.title)+'</strong><small>'+shot.seconds+' วินาที · '+esc(shot.aspect)+'</small><p>'+esc(shot.storyboard_note||shot.action)+'</p></div><div class="frame-order"><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index-1)+'" '+(index===0||past?'disabled':'')+' aria-label="เลื่อนขึ้น">↑</button><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index+1)+'" '+(index===shots.length-1||past?'disabled':'')+' aria-label="เลื่อนลง">↓</button></div></article>').join('')||'<p class="note">ยังไม่มีเฟรมในฉากนี้</p>')+'</section>').join('');
-  modal('Storyboard · ลำดับเฟรม','<p class="note">ลำดับจากบนลงล่างคือ frame order จริง การเลื่อนจะบันทึกเป็น revision ใหม่ และบันทึก Storyboard อยู่ในข้อมูลของแต่ละช็อต</p>'+(content||'<p class="note">เพิ่มฉากและช็อตก่อนจัด Storyboard</p>'),'',null);
+  modal('Storyboard · ลำดับเฟรม',animaticPanel+'<p class="note">ลำดับจากบนลงล่างคือ frame order จริง การเลื่อนจะบันทึกเป็น revision ใหม่ และบันทึก Storyboard อยู่ในข้อมูลของแต่ละช็อต</p>'+(content||'<p class="note">เพิ่มฉากและช็อตก่อนจัด Storyboard</p>'),'',null);
+  $('editor').classList.add('wide');
   $('fields').onclick=async e=>{
-    const button=e.target.closest('[data-frame-move]');if(!button||button.disabled)return;
-    try{await mutate({op:'reorder_shot',id:button.dataset.frameMove,index:Number(button.dataset.target)},live);storyboardWorkspace();}catch(err){error(err);}
+    const button=e.target.closest('[data-frame-move]');
+    if(button&&!button.disabled){
+      try{await mutate({op:'reorder_shot',id:button.dataset.frameMove,index:Number(button.dataset.target)},live);storyboardWorkspace();}catch(err){error(err);}
+      return;
+    }
+    if(e.target.closest('#renderAnimatic')){
+      const renderButton=$('renderAnimatic'),file=$('animaticAudio').files[0];
+      if(file&&file.size>20*1024*1024){error(Error('Scratch audio ต้องมีขนาดไม่เกิน 20 MB'));return;}
+      renderButton.disabled=true;renderButton.textContent='กำลังสร้าง Animatic…';
+      try{
+        const result=await api(url()+'/animatic',{version:live,aspect:$('animaticAspect').value,
+          audio:file?await readUpload(file):null,audio_name:file?file.name:''});
+        await select(id);
+        await storyboardWorkspace();
+        message(result.stale?'สร้าง Animatic จาก Revision ก่อนหน้า เนื่องจากมีการแก้ไขโปรเจกต์ระหว่างเรนเดอร์':'สร้าง Animatic เรียบร้อยแล้ว');
+      }catch(err){error(err);renderButton.disabled=false;renderButton.textContent='สร้าง / อัปเดต Animatic';}
+    }
   };
 }
+const proposalTargets={
+  'story.logline':'Logline','story.synopsis':'Synopsis','story.genre':'Genre','story.target_audience':'Target Audience','story.premise':'Premise','story.central_conflict':'Central Conflict','story.stakes':'Stakes',
+  'story.themes':'Themes (JSON array)','story.acts':'Acts (JSON array)',
+  'story.beats':'Beats (JSON array)','story.characters':'Characters (JSON array)',
+  'story.locations':'Locations (JSON array)','story.props':'Props (JSON array)',
+  'story.wardrobe':'Wardrobe (JSON array)','story.scenes':'Scenes (JSON array)',
+  'script':'Screenplay / Fountain text'
+};
+function proposalCurrent(target){
+  if(target==='script')return event.script;
+  const field=target.split('.')[1],story=event.plan.story||{};
+  return ['logline','synopsis','genre','target_audience','premise','central_conflict','stakes'].includes(field)?(story[field]||''):(story[field]||[]);
+}
+function storyAssistantWorkspace(){
+  Promise.all([api(url()+'/proposals'),api(url()+'/assistant/status')]).then(([rows,provider])=>{
+    const status={pending:'รอตรวจ',approved:'อนุมัติแล้ว',rejected:'ปฏิเสธ'};
+    const providerPanel=provider.configured?'<div class="provider-ready"><strong>AI Provider พร้อมใช้งาน</strong><small>'+esc(provider.provider)+' · '+esc(provider.model)+' · '+esc(provider.endpoint_host)+'</small><button type="button" id="generateStoryWithAI">สร้างข้อเสนอด้วย AI</button></div>':'<p class="note">ยังไม่ได้ตั้งค่า AI Provider — ใช้ Prompt helper เพื่อส่งไปยัง AI ภายนอกแล้วนำผลกลับมาสร้างข้อเสนอได้</p>';
+    const content='<p class="note">ข้อเสนอจะไม่เปลี่ยน Story จนกว่าจะตรวจ Diff และกดอนุมัติ การเรียก AI จะส่งข้อมูลเฉพาะเมื่อผู้ใช้กดสร้างข้อเสนอ และใช้ค่าที่ตั้งไว้ในเครื่อง</p>'+providerPanel+
+      '<button type="button" class="primary" id="newStoryProposal">＋ สร้างข้อเสนอจาก AI ภายนอก / เขียนเอง</button>'+
+      (rows.length?rows.map(row=>'<button type="button" class="proposal-row" data-proposal="'+esc(row.id)+'"><span><strong>'+esc(row.title)+'</strong><small>'+esc(row.source)+' · '+esc(new Date(row.created_at).toLocaleString('th-TH'))+'</small></span><span class="proposal-status" data-status="'+esc(row.status)+'">'+esc(status[row.status]||row.status)+'</span><small>'+row.patches.length+' patch</small></button>').join(''):'<p class="continuity-clean">ยังไม่มีข้อเสนอในโปรเจกต์นี้</p>')+
+      '<p class="continuity-foot">ข้อเสนอและ Audit Trail ถูกเก็บในโฟลเดอร์โปรเจกต์และรวมอยู่ใน Backup/Restore</p>';
+    modal('AI Story Assistant',content,'',null);
+    $('editor').classList.add('wide');
+    $('fields').onclick=e=>{
+      if(e.target.closest('#newStoryProposal')){storyProposalForm();return;}
+      if(e.target.closest('#generateStoryWithAI')){storyAIGenerateForm(provider);return;}
+      const pid=e.target.closest('[data-proposal]')?.dataset.proposal;
+      if(pid)storyProposalDetail(pid);
+    };
+  }).catch(error);
+}
+function storyAIGenerateForm(provider){
+  const opts=Object.entries(proposalTargets).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
+  modal('สร้างข้อเสนอด้วย AI Provider','<p class="note">ระบบจะส่ง Target ที่เลือก พร้อม Logline/Synopsis และข้อมูลปัจจุบันของ Target ไปยัง '+esc(provider.endpoint_host)+' · '+esc(provider.model)+' ข้อมูลจะยังไม่ถูกเขียนลง Story</p>'+
+    '<label for="aiProposalTarget">ส่วนที่ต้องการพัฒนา</label><select id="aiProposalTarget">'+opts+'</select>'+optionalField('aiProposalInstructions','คำสั่งเพิ่มเติม เช่น โทนเรื่อง จุดประสงค์ หรือข้อจำกัด','',true),
+    'สร้างข้อเสนอเพื่อรอตรวจ',async()=>{
+      const proposal=await api(url()+'/assistant/generate',{target:$('aiProposalTarget').value,instructions:$('f-aiProposalInstructions').value});
+      message('AI สร้างข้อเสนอ '+proposal.id+' แล้ว — ยังไม่แก้ Story จนกว่าจะอนุมัติ');
+    });
+}
+function storyProposalForm(){
+  const target='story.logline';
+  const opts=Object.entries(proposalTargets).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
+  const current=JSON.stringify(proposalCurrent(target),null,2);
+  const content='<p class="note">เลือกส่วนที่จะเสนอแก้ไข ระบบเก็บค่าปัจจุบันและค่าที่เสนอเพื่อให้เปรียบเทียบก่อนอนุมัติ</p>'+
+    field('proposalTitle','ชื่อข้อเสนอ','ปรับ Logline')+
+    field('proposalRationale','เหตุผล / เป้าหมาย','',true)+
+    '<label for="proposalTarget">ส่วนของ Story ที่ต้องการเสนอ</label><select id="proposalTarget">'+opts+'</select>'+
+    '<label for="proposalCurrent">ข้อมูลปัจจุบัน (อ่านอย่างเดียว)</label><textarea id="proposalCurrent" disabled>'+esc(current)+'</textarea>'+
+    '<label for="proposalValue">ข้อมูลที่เสนอใหม่'+ '</label><textarea id="proposalValue" required placeholder="วางผลลัพธ์จาก AI หรือเขียนข้อเสนอที่นี่"></textarea>'+
+    '<button type="button" id="copyStoryPrompt">คัดลอก Prompt สำหรับ AI</button><textarea id="storyPromptFallback" hidden readonly></textarea>'+
+    '<p class="continuity-foot">ฟิลด์ประเภท Array ต้องใส่ JSON array ที่ถูกต้อง ระบบจะตรวจ Schema และความสัมพันธ์ก่อนบันทึกข้อเสนอ</p>';
+  modal('สร้างข้อเสนอ Story',content,'บันทึกเป็นข้อเสนอ (ยังไม่แก้บท)',async()=>{
+    const selected=$('proposalTarget').value;
+    let value=$('proposalValue').value;
+    if(!value.trim())throw Error('กรอกข้อมูลที่เสนอใหม่');
+    if(!['script','story.logline','story.synopsis','story.genre','story.target_audience','story.premise','story.central_conflict','story.stakes'].includes(selected)){
+      try{value=JSON.parse(value);}catch(_){throw Error('ฟิลด์นี้ต้องเป็น JSON ที่ถูกต้อง');}
+    }
+    await api(url()+'/proposals',{version:live,title:$('f-proposalTitle').value,
+      rationale:$('f-proposalRationale').value,source:'external-ai',patches:[{target:selected,value}]});
+    message('บันทึกข้อเสนอแล้ว — Story ต้นฉบับยังไม่เปลี่ยน');
+  });
+  $('proposalTarget').onchange=()=>{
+    const selected=$('proposalTarget').value;
+    $('proposalCurrent').value=JSON.stringify(proposalCurrent(selected),null,2);
+    $('proposalValue').value='';
+  };
+  $('copyStoryPrompt').onclick=async()=>{
+    const selected=$('proposalTarget').value;
+    const prompt='คุณเป็นผู้ช่วยพัฒนาบทภาพยนตร์ โปรดเสนอการปรับปรุงเฉพาะ '+selected+' โดยรักษาข้อเท็จจริงและความต่อเนื่องของเรื่อง ห้ามสมมติว่ามีการบันทึกข้อมูลแล้ว\n\nข้อมูลปัจจุบัน:\n'+JSON.stringify(proposalCurrent(selected),null,2)+'\n\nส่งกลับเฉพาะค่าที่เสนอใหม่เท่านั้น ไม่ต้องมี JSON wrapper หรือคำอธิบาย หาก target เป็น Array ให้ส่ง JSON array ที่ถูกต้อง ห้ามเปลี่ยน target อื่น';
+    try{await navigator.clipboard.writeText(prompt);$('copyStoryPrompt').textContent='คัดลอก Prompt แล้ว';}
+    catch(_){$('storyPromptFallback').hidden=false;$('storyPromptFallback').value=prompt;$('storyPromptFallback').focus();$('storyPromptFallback').select();$('copyStoryPrompt').textContent='เลือก Prompt ด้านล่างเพื่อคัดลอก';}
+  };
+}
+async function storyProposalDetail(pid){
+  try{
+    const data=await api(url()+'/proposals/'+pid),p=data.proposal;
+    const states={pending:'รอตรวจ',approved:'อนุมัติแล้ว',rejected:'ปฏิเสธ'};
+    const patches=p.patches.map((patch,i)=>'<section class="proposal-diff"><strong>'+esc(proposalTargets[patch.target]||patch.target)+'</strong><div><small>ก่อนแก้</small><pre>'+esc(JSON.stringify(patch.before,null,2))+'</pre></div><div><small>ข้อเสนอ</small><pre>'+esc(JSON.stringify(patch.after,null,2))+'</pre></div></section>').join('');
+    const audit=data.audit.map(row=>'<li><strong>'+esc(row.action)+'</strong><small>'+esc(new Date(row.time).toLocaleString('th-TH'))+' · '+esc(row.actor)+'</small></li>').join('');
+    const actions=p.status==='pending'?'<button type="button" class="primary" id="approveStoryProposal">อนุมัติและเขียนลง Story</button><label for="proposalRejectReason">เหตุผลที่ปฏิเสธ</label><input id="proposalRejectReason" value="ไม่ตรงกับทิศทางของเรื่อง"><button type="button" id="rejectStoryProposal">ปฏิเสธข้อเสนอ</button>':'<p class="note">สถานะ: '+esc(states[p.status]||p.status)+'</p>';
+    modal(p.title,'<p>'+esc(p.rationale)+'</p><p class="note">อ้างอิง Revision '+esc(p.base_revision_number)+' · '+esc(p.base_revision)+'</p>'+patches+actions+'<h3>Audit Trail</h3><ol class="proposal-audit">'+audit+'</ol>','',null);
+    $('editor').classList.add('wide');
+    $('fields').onclick=async e=>{
+      if(e.target.closest('#approveStoryProposal')){
+        try{await api(url()+'/proposals/'+pid+'/approve',{version:live});$('editor').close();await select(id);message('อนุมัติข้อเสนอและบันทึกเป็น Revision ใหม่แล้ว');}
+        catch(err){error(err);}
+      }else if(e.target.closest('#rejectStoryProposal')){
+        try{await api(url()+'/proposals/'+pid+'/reject',{reason:$('proposalRejectReason').value});$('editor').close();message('ปฏิเสธข้อเสนอแล้ว — Story ไม่เปลี่ยนแปลง');}
+        catch(err){error(err);}
+      }
+    };
+  }catch(err){error(err);}
+}
+$('storyAssistant').onclick=storyAssistantWorkspace;
 function exportWorkspace(){
   const revision=event.review.revision,number=event.number;
   modal('ส่งออกโปรเจกต์','<p class="note">ไฟล์ทั้งหมดอ้างอิงจาก Revision '+esc(revision)+' · History #'+number+'</p>'+
