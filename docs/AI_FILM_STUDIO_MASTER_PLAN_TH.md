@@ -144,7 +144,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 
 ## 6. Roadmap และ Exit Criteria
 
-### Phase 0 — Reliability, Security & Test Foundation (กำลังดำเนินการ)
+### Phase 0 — Reliability, Security & Test Foundation (ผ่านเกณฑ์ Offline CI · 2026-11-28)
 - [x] Static baseline audit
 - [x] ComfyUI worker deadline/timeout guard
 - [x] FFmpeg/ffprobe subprocess timeout
@@ -155,7 +155,9 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - [x] P0.4 Queue/Drive synchronization race tests
 - [x] P0.5 File import security tests
 - [x] P0.6 Offline E2E smoke test
-Exit: all offline tests pass locally and in CI; evidence and limitations documented.
+- [x] Originless POST policy: explicit `X-DWB-Client: local-cli` marker; browser same-origin enforced
+- [x] Final offline suite: 40/40 local tests and 6/6 cross-platform CI jobs
+Exit: PASS — offline tests, CI evidence and limitations documented. GPU/Colab/render certification remains outside Phase 0.
 
 ### Phase 1 — Product Foundation
 - [ ] Project manifest and schema version
@@ -233,19 +235,20 @@ For every task:
 - [x] Verify bind address is loopback only
 - [x] Add project/history recovery tests using temporary directories
 - [x] Add queue race/idempotency tests with controlled fakes
-- [x] Run local tests and inspect CI logs for Phases 0.2–0.5
-- [ ] Update this document with evidence and status
+- [x] Run local tests and inspect CI logs for Phases 0.2–0.6, including Origin marker hardening
+- [x] Update this document with evidence and status
 
 ## 10. Current Evidence Log
 | Date | Evidence | Result | Scope |
 |---|---|---|---|
 | 2026-11-28 | GitHub Actions run 46127535709 | 6/6 jobs success | Compile, 6 regression tests, JS syntax |
-| 2026-11-28 | main...dev compare | ahead 9, behind 0 | Branch relationship |
+| 2026-11-28 | main...dev compare | ahead 17, behind 0 | `main` unchanged; `dev` only |
 | 2026-11-28 | CI run 46129751758 | 6/6 jobs success; 20 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; compile + JS syntax |
 | 2026-11-28 | CI run 46129955999 | 6/6 jobs success; 25 tests passed in every job | History recovery added; Python 3.11/3.12 × three OS |
 | 2026-11-28 | CI run 46130394916 | 6/6 jobs success; 31 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; compile + JS syntax |
 | 2026-11-28 | CI run 46130687884 | 6/6 jobs success; 38 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; image import security |
 | 2026-11-28 | CI run 46130913961 | 6/6 jobs success; 39 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; offline E2E |
+| 2026-11-28 | CI run 46131231741 | 6/6 jobs success; 40 tests passed in every job | Python 3.11/3.12 × macOS/Windows/Ubuntu; Origin marker + E2E |
 | 2026-11-28 | Local Mac M4 run | 40/40 tests passed; compile + JS syntax passed | Python 3.12.16 + Pillow 12.3.0; Origin marker + offline E2E |
 
 ## 11. Explicitly Deferred

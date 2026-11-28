@@ -3,7 +3,7 @@
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
 Environment: macOS ARM64, shell Python 3.9.6
-สถานะ: Local verification passed; CI for the latest Origin-marker hardening change pending
+สถานะ: Local + cross-platform CI verified
 
 ## 1. วัตถุประสงค์
 ทดสอบ HTTP handler และ server factory ของแอปด้วย HTTP จริงบน loopback และ workspace ชั่วคราว
@@ -51,9 +51,11 @@ Observed:
 - Process exit code: 0
 - Latest local HTTP integration suite after Origin-marker hardening: 15/15 passed
 - Latest complete local suite: 40/40 passed on Python 3.12.16 + Pillow 12.3.0
-- CI for this latest policy change is pending
+- GitHub Actions run 46131231741 verified the latest policy change: 6/6 jobs passed and all 40 tests passed in each job
 
 ## 5. Cross-platform CI evidence
+- Final verification after Origin-marker hardening: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46131231741
+- 6/6 jobs succeeded; every job ran all 40 tests successfully on Windows/macOS/Ubuntu and Python 3.11/3.12.
 - GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46129751758
 - Commit tested: d9931d784ea59f081fab31efd6ee2cfd30cffab5
 - 6/6 jobs succeeded: macOS/Windows/Ubuntu on Python 3.11 and 3.12
