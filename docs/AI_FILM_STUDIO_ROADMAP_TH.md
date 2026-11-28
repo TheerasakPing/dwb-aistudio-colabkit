@@ -107,6 +107,7 @@
 - [x] Queue: manual retry สำหรับ failed job โดยตรวจ input hash และเก็บ retry lineage; cancel เฉพาะ queued ตาม protocol เดิม
 - [ ] Queue: timeout/lease, cancellation handshake สำหรับ running job, concurrency limit แบบกำหนดค่าได้ และ recovery หลัง restart
 - [x] บันทึก generation parameters, model/version, seed (ถ้ามี), input asset hashes และ output (immutable manifest)
+- [x] เปิดดู Generation Manifest และ Take Lineage จากหน้าประวัติเทค (แสดงเฉพาะ manifest ที่มีอยู่จริง)
 
 **ผ่านเมื่อ:** รันงานทดสอบจริงผ่าน adapter อย่างน้อยหนึ่งตัว มีสถานะคิวและผลลัพธ์ตรงกับไฟล์จริง
 

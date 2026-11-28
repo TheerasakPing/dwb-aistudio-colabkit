@@ -32,6 +32,7 @@ import story_assistant
 import ai_provider
 import animatic
 import asset_registry
+import generation_manifest
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -581,6 +582,16 @@ class Handler(BaseHTTPRequestHandler):
                     drive = live_queue.ProjectDrive(root,self.server.drive_config)
                     result = (live_queue.action(root, drive, body) if post else
                               live_queue.public(live_queue.load(root), drive))
+                    for job in result.get("jobs", []):
+                        if job.get("status") != "done":
+                            job["manifest_available"] = False
+                            continue
+                        try:
+                            manifest = generation_manifest.manifest_path(root, job.get("id"))
+                            job["manifest_available"] = (not manifest.is_symlink() and manifest.is_file()
+                                and manifest.resolve().parent == manifest.parent.resolve())
+                        except ValueError:
+                            job["manifest_available"] = False
                 elif not post and tail == ["live","notebook.ipynb"]:
                     session = live_queue.load(root)["session"]
                     if not session:
@@ -597,6 +608,12 @@ class Handler(BaseHTTPRequestHandler):
                     result = (dict(source=job["source"],source_sha256=job["source_sha256"],scale=2,
                                    recipe=job["recipe"],version=job["version"]) if job.get("source") else
                               dict(raw=job["raw"],seed=str(job["seed"]),recipe=job["recipe"],version=job["version"]))
+                elif not post and len(tail)==3 and tail[:2]==["live","manifest"]:
+                    job_id = tail[2]
+                    path = generation_manifest.manifest_path(root, job_id)
+                    if path.is_symlink() or not path.is_file() or path.resolve().parent != path.parent.resolve():
+                        raise FileNotFoundError("ยังไม่มี Generation Manifest สำหรับเทคนี้")
+                    result = dwb.read_json(path)
                 elif post and not tail:
                     result = change(root, history.current(root), body)
                 elif post and tail==["archive"]:

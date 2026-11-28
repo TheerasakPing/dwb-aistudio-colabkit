@@ -33,6 +33,7 @@ const takeIcons={
   select:'<path d="m4 12 5 5L20 6"/>',
   cancel:'<path d="m6 6 12 12M6 18 18 6"/>',
   retry:'<path d="M20 7v5h-5M4 17v-5h5m-4-4a8 8 0 0 1 13.7-2L20 7M4 17l1.3 1.3A8 8 0 0 0 19 14"/>',
+  manifest:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6m-6 4h6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   notebook:'<rect x="4" y="3" width="16" height="17" rx="2"/><path d="M8 3v17m3-12h6m-6 4h5"/>'
 };
@@ -245,6 +246,7 @@ function livePanel(state) {
     let actions=takeAction('snapshot',j.id,'อินพุตของเทค');
     if(j.status==='done'){
       actions+=takeAction('play',j.id,'ดูคลิป');
+      if(j.manifest_available)actions+=takeAction('manifest',j.id,'Generation Manifest');
       if(j.source||child?.status==='done')actions+=takeAction('compare',j.source?j.id:child.id,'เทียบต้นฉบับ / 2×');
       else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×',!dual||Boolean(child));
       if(!j.source&&!chosen)actions+=takeAction('select',j.id,'เลือกใช้');
@@ -348,6 +350,25 @@ $('liveBody').addEventListener('click',async e=>{
       const pre=document.createElement('pre');
       pre.textContent=JSON.stringify(info,null,2);
       $('takePlayer').replaceChildren(pre);pre.scrollIntoView({block:'nearest'});
+    }catch(err){$('liveError').textContent=err.message;}
+    return;
+  }
+  if(op==='manifest'){
+    const board=id;
+    try{
+      const info=await api(url()+'/live/manifest/'+job);
+      if(id!==board||!liveDialog.open)return;
+      const panel=document.createElement('section');panel.className='generation-manifest';
+      const heading=document.createElement('h3');heading.textContent='Generation Manifest · '+info.shot_id+' / Take '+info.take;panel.append(heading);
+      const summary=document.createElement('dl');
+      for(const [label,value] of [['Provider',info.provider+' · '+info.provider_version],['Revision',info.project_revision],['Recipe',info.parameters?.recipe],['GPU',info.parameters?.gpu],['Seed',info.parameters?.seed],['Parent',info.parent_generation_id],['Output SHA-256',info.output?.sha256],['Output size',info.output?.bytes+' bytes']]){
+        if(value===undefined||value===null||value==='')continue;
+        const dt=document.createElement('dt');dt.textContent=label;const dd=document.createElement('dd');dd.textContent=String(value);summary.append(dt,dd);
+      }
+      panel.append(summary);
+      const inputs=document.createElement('pre');inputs.textContent=JSON.stringify(info.input_assets||[],null,2);panel.append(inputs);
+      const raw=document.createElement('details');const label=document.createElement('summary');label.textContent='Manifest JSON';const pre=document.createElement('pre');pre.textContent=JSON.stringify(info,null,2);raw.append(label,pre);panel.append(raw);
+      $('takePlayer').replaceChildren(panel);panel.scrollIntoView({block:'nearest'});
     }catch(err){$('liveError').textContent=err.message;}
     return;
   }

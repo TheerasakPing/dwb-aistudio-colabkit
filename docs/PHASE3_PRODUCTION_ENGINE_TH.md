@@ -48,7 +48,8 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
   - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
   - Timeout/lease และ concurrency limit แบบกำหนดค่าได้ยังคงค้าง
-- [ ] UI แสดง generation manifests / take lineage และ error ที่แก้ไขได้
+- [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
+- [ ] UI แสดง error ที่แก้ไขได้และ recovery guidance
 - [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview
 - [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์
 - [ ] Cross-platform CI หลัง implementation slice นี้
@@ -69,7 +70,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - JavaScript: `node --check web/*.js` — PASS
 - `git diff --check` — PASS
 - GitHub Actions: run `46154211098` — 6/6 jobs PASS, 204 tests/job, Python 3.11/3.12 × Windows/macOS/Ubuntu
-- Real-browser E2E: Chromium / Playwright — Story create/approve/reject และ Asset upload/registry/search/preview PASS, zero browser errors
+- Real-browser E2E: Chromium / Playwright — Story create/approve/reject, Asset upload/registry/search/preview และ Generation Manifest view จาก fixture ที่ระบุชัดว่าไม่ใช่ GPU run PASS, zero browser errors
 
 ## 7. ข้อจำกัดของหลักฐานในปัจจุบัน
 

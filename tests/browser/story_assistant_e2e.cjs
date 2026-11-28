@@ -5,6 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { chromium } = require('playwright');
 
 const baseURL = process.env.DWB_E2E_BASE_URL || 'http://127.0.0.1:4198';
@@ -91,7 +92,7 @@ const workspace = path.resolve(__dirname, '../..');
     await page.locator('#formActions button[type=submit]').click();
     await page.locator('#editor').waitFor({ state: 'hidden' });
     await page.locator('#assetBrowser').click();
-    await page.getByText('E2E Asset Character').waitFor();
+    await page.locator('#assetBrowserList').getByText('E2E Asset Character').waitFor();
     await page.locator('#assetSearch').fill('E2E Asset Character');
     if (await page.locator('.asset-browser-item:not([hidden])').count() !== 1) {
       throw new Error('Asset Browser search did not return the uploaded asset');
@@ -101,6 +102,34 @@ const workspace = path.resolve(__dirname, '../..');
     await page.locator('#closePhoto').click();
     await page.locator('#close').click();
     fs.rmSync(imagePath, { force: true });
+
+    // Exercise manifest visibility with an explicit local fixture (not a GPU execution claim).
+    const projectRoot = path.join(workspace, ...projectId.split('/'));
+    const renderDir = path.join(projectRoot, 'renders');
+    const manifestDir = path.join(renderDir, 'manifests');
+    fs.mkdirSync(manifestDir, { recursive: true });
+    const generationId = 'a'.repeat(32);
+    const movie = Buffer.from('browser-e2e-manifest-output');
+    const outputPath = path.join(renderDir, generationId + '.mp4');
+    fs.writeFileSync(outputPath, movie);
+    const manifest = {
+      schema_version: 1, generation_id: generationId, provider: 'h3-colab', provider_version: 'test-fixture',
+      project_revision: 'browser-e2e-revision', shot_id: 'S01', take: 1, parent_generation_id: null,
+      parameters: { recipe: 'fixture', gpu: 'L4', seed: 7, seconds: 5, aspect_ratio: '16:9' },
+      input_assets: [], output: { path: 'renders/' + generationId + '.mp4',
+        sha256: crypto.createHash('sha256').update(movie).digest('hex'), bytes: movie.length },
+      status: 'completed', created_at: 1, completed_at: 2,
+    };
+    fs.writeFileSync(path.join(manifestDir, generationId + '.json'), JSON.stringify(manifest, null, 2));
+    fs.writeFileSync(path.join(renderDir, 'live.json'), JSON.stringify({ session: null, selected: {}, jobs: [{
+      id: generationId, shot: 'S01', take: 1, version: 3, status: 'done', created: 1, ended_at: 2,
+      provider: 'h3-colab', provider_version: 'test-fixture',
+    }] }));
+    await page.locator('#openLive').click();
+    await page.locator('#liveBody [data-op=manifest]').click();
+    await page.getByText('Generation Manifest · S01 / Take 1').waitFor();
+    await page.getByText(manifest.output.sha256, { exact: true }).first().waitFor();
+    await page.locator('#closeLive').click();
     if (errors.length) throw new Error(errors.join('\n'));
 
     console.log(JSON.stringify({

@@ -214,3 +214,6 @@ details[open] > summary::after { transform:rotate(225deg); margin-bottom:-3px; }
   #boardTake { padding:4px 8px; gap:4px; }
   #boardTake .finished-clip span { display:none; }
 }
+
+.generation-manifest{margin:18px 0;padding:16px;border:1px solid var(--line,#263650);border-radius:12px;background:var(--surface,#0a1428);overflow-wrap:anywhere}
+.generation-manifest h3{margin:0 0 12px}.generation-manifest dl{display:grid;grid-template-columns:minmax(105px,150px) minmax(0,1fr);gap:8px 14px}.generation-manifest dt{color:var(--muted,#9aabc1);font-size:12px}.generation-manifest dd{margin:0;font-size:12px;overflow-wrap:anywhere}.generation-manifest pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}.generation-manifest details{margin-top:12px}
