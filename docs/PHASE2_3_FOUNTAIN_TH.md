@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-สถานะ: Local verification passed; cross-platform CI pending; browser visual E2E deferred
+สถานะ: Local + cross-platform CI passed; browser visual E2E deferred
 
 ## 1. สิ่งที่ส่งมอบ
 - `screenplay.py`: Fountain-compatible outline extractor แบบไม่แก้ไขต้นฉบับ
@@ -42,5 +42,5 @@ Branch: dev
 - Python compile: PASS.
 - JavaScript syntax: 5/5 PASS.
 - `git diff --check`: PASS.
-- Cross-platform GitHub Actions: pending push of this change.
+- Cross-platform GitHub Actions run `46144529129`: 6/6 jobs passed; 150/150 tests per job; five JavaScript syntax checks passed per job.
 - [ ] Browser visual E2E for Fountain workspace.
