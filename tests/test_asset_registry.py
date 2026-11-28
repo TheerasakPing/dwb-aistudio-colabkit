@@ -41,6 +41,16 @@ class AssetRegistryTests(unittest.TestCase):
         self.assertEqual(registry["summary"]["missing"], 0)
         self.assertEqual(registry["summary"]["hash_mismatch"], 0)
 
+    def test_registry_enriches_assets_with_current_shot_usage_and_role(self):
+        registry = build_asset_registry(YUNA)
+        entry = next(item for item in registry["entries"] if item["status"] == "referenced")
+        self.assertIn("labels", entry)
+        self.assertIn("roles", entry)
+        self.assertTrue(entry["roles"])
+        self.assertTrue(entry["uses"])
+        self.assertEqual(entry["uses"][0]["kind"], "input")
+        self.assertEqual(entry["extension"], "png")
+
     def test_orphan_asset_is_reported_without_deletion(self):
         content = b"orphan registry fixture"
         name = hashlib.sha256(content).hexdigest() + ".png"

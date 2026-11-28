@@ -31,6 +31,7 @@ import project_export
 import story_assistant
 import ai_provider
 import animatic
+import asset_registry
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -429,6 +430,10 @@ class Handler(BaseHTTPRequestHandler):
             if not (root / "shots.json").is_file():
                 raise FileNotFoundError()
             tail = parts[4:]
+            if not post and tail == ["assets"]:
+                result = asset_registry.build_asset_registry(root)
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
             if post and tail == ["backup"]:
                 include_renders = body.get("include_renders", False)
                 if type(include_renders) is not bool:

@@ -79,6 +79,28 @@ const workspace = path.resolve(__dirname, '../..');
     if (state.number !== approvedRevision || state.plan.story?.synopsis) {
       throw new Error('Rejected proposal changed Story or revision');
     }
+    // Add one real image asset and verify the registry-backed browser metadata/search/preview.
+    const imagePath = path.join(require('os').tmpdir(), 'dwb-asset-browser-e2e.png');
+    fs.writeFileSync(imagePath, Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=', 'base64'
+    ));
+    await page.locator('#newAsset').click();
+    await page.locator('#f-label').fill('E2E Asset Character');
+    await page.locator('#f-type').selectOption('character_reference');
+    await page.locator('#assetFile').setInputFiles(imagePath);
+    await page.locator('#formActions button[type=submit]').click();
+    await page.locator('#editor').waitFor({ state: 'hidden' });
+    await page.locator('#assetBrowser').click();
+    await page.getByText('E2E Asset Character').waitFor();
+    await page.locator('#assetSearch').fill('E2E Asset Character');
+    if (await page.locator('.asset-browser-item:not([hidden])').count() !== 1) {
+      throw new Error('Asset Browser search did not return the uploaded asset');
+    }
+    await page.locator('[data-asset-preview]').click();
+    await page.locator('#photoLightbox').waitFor({ state: 'visible' });
+    await page.locator('#closePhoto').click();
+    await page.locator('#close').click();
+    fs.rmSync(imagePath, { force: true });
     if (errors.length) throw new Error(errors.join('\n'));
 
     console.log(JSON.stringify({

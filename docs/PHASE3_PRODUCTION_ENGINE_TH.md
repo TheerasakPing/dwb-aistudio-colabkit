@@ -3,7 +3,7 @@
 วันที่เริ่มดำเนินงาน: 2026-11-28  
 Repository: `TheerasakPing/dwb-aistudio-colabkit`  
 Branch: `dev`  
-สถานะ: **กำลังดำเนินการ — Provider Contract / H3 Compatibility / Generation Manifest slice ผ่าน Local 204/204 และ CI 6/6 jobs (run `46154211098`)**
+สถานะ: **กำลังดำเนินการ — Provider Contract / H3 Compatibility / Generation Manifest slice ผ่าน Local 205/205 และ Asset Browser real-browser E2E**
 
 ## 1. ขอบเขตและข้อห้าม
 
@@ -41,7 +41,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 
 ## 4. งานคงเหลือก่อน Phase 3 จะผ่าน
 
-- [ ] Asset browser: search/filter/preview/metadata จาก Asset Registry จริง
+- [x] Asset browser: search/filter/preview/metadata จาก Asset Registry จริง พร้อมสถานะ orphan/missing/hash mismatch และข้อมูล role/shot usage
 - [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound โดยไม่ทำลาย H3 compiler เดิม
 - [ ] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน
 - [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
@@ -49,7 +49,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
   - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
   - Timeout/lease และ concurrency limit แบบกำหนดค่าได้ยังคงค้าง
 - [ ] UI แสดง generation manifests / take lineage และ error ที่แก้ไขได้
-- [ ] Browser visual E2E บน browser จริง
+- [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview
 - [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์
 - [ ] Cross-platform CI หลัง implementation slice นี้
 
@@ -64,12 +64,12 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 
 ## 6. หลักฐานตรวจสอบ
 
-- Local: `python -m unittest discover -s tests -q` — 204/204 PASS
+- Local: `python -m unittest discover -s tests -q` — 205/205 PASS
 - Python: `python -m compileall -q .` — PASS
 - JavaScript: `node --check web/*.js` — PASS
 - `git diff --check` — PASS
 - GitHub Actions: run `46154211098` — 6/6 jobs PASS, 204 tests/job, Python 3.11/3.12 × Windows/macOS/Ubuntu
-- Phase 2 real-browser E2E: Chromium 148 / Playwright 1.60 — create/approve/reject PASS, zero browser errors
+- Real-browser E2E: Chromium / Playwright — Story create/approve/reject และ Asset upload/registry/search/preview PASS, zero browser errors
 
 ## 7. ข้อจำกัดของหลักฐานในปัจจุบัน
 

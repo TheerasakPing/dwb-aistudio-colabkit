@@ -92,13 +92,13 @@
 - [x] P2.8 AI Story Assistant แบบ proposal/diff และ human approval
 
 **ผ่านเมื่อ:** สร้างเรื่องตัวอย่างภาษาไทย แตกเป็น scene/shot จัดการ character/location/prop/wardrobe ตรวจ continuity สร้าง Animatic และ export จากข้อมูลจริงได้
-สถานะ: Implementation ผ่าน Local regression, CI matrix และ real-browser E2E (Chromium 148 / Playwright 1.60); การเรียก AI จริงต้องตั้งค่า credentials เอง
+สถานะ: Implementation ผ่าน Local regression, CI matrix และ real-browser E2E (Chromium / Playwright); การเรียก AI จริงต้องตั้งค่า credentials เอง
 
 ### Phase 3 — Asset & Generation workflow
 
 รายละเอียดและหลักฐาน: [Phase 3 Production Engine](PHASE3_PRODUCTION_ENGINE_TH.md)
 
-- [ ] Asset browser พร้อมค้นหา/กรอง/preview และ metadata
+- [x] Asset browser พร้อมค้นหา/กรอง/preview และ metadata จาก Asset Registry จริง (รวม orphan/missing/hash mismatch)
 - [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound
 - [ ] Reference graph แยกภาพที่ส่งเข้าโมเดลกับภาพที่ใช้เป็น continuity context
 - [x] Provider adapter interface เพื่อแยก UI ออกจาก backend (offline contract tests)

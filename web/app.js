@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','bible','continuity','storyboard','storyAssistant','export','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','continuity','storyboard','storyAssistant','export','screenplay','review','newAsset','assetBrowser','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -199,6 +199,43 @@ function modal(title,fields,action,handler){
   submit=handler;if(!$('editor').open)$('editor').showModal();
 }
 $('close').onclick=()=>$('editor').close();
+
+async function openAssetBrowser(){
+  const snapshot=live;
+  const registry=await api(url()+'/assets');
+  if(snapshot!==live)return;
+  const statusLabels={referenced:'มีการใช้งาน',orphaned:'ยังไม่ถูกใช้งาน',missing:'ไฟล์หาย',hash_mismatch:'Hash ไม่ตรง',unreadable:'อ่านไม่ได้'};
+  const roleLabels={character_reference:'ตัวละคร',first_frame:'First Frame',location:'สถานที่',wardrobe:'เครื่องแต่งกาย',prop:'พร็อพ'};
+  const summary=registry.summary||{};
+  const header='<div class="asset-browser-head"><div class="asset-browser-stats"><span>ไฟล์ '+Number(summary.files||0)+'</span><span>อ้างอิง '+Number(summary.referenced||0)+'</span><span>Orphan '+Number(summary.orphaned||0)+'</span><span>ปัญหา '+(Number(summary.missing||0)+Number(summary.hash_mismatch||0)+Number(summary.invalid_names||0))+'</span></div>'+
+    '<div class="asset-browser-filters"><input id="assetSearch" type="search" placeholder="ค้นหาชื่อ, ไฟล์ หรือ SHA-256" aria-label="ค้นหาคลังภาพ"><select id="assetStatus" aria-label="กรองสถานะ"><option value="all">ทุกสถานะ</option><option value="referenced">มีการใช้งาน</option><option value="orphaned">ยังไม่ถูกใช้งาน</option><option value="missing">ไฟล์หาย</option><option value="hash_mismatch">Hash ไม่ตรง</option></select></div></div>';
+  const rows=(registry.entries||[]).map((item,index)=>{
+    const label=(item.labels||[]).join(' · ')||item.path.split('/').pop();
+    const roles=(item.roles||[]).map(role=>roleLabels[role]||role).join(' · ');
+    const uses=(item.uses||[]).map(use=>use.shot_id+' · '+use.shot_title+' ('+(use.kind==='context'?'Context':'Input')+')');
+    const searchable=[item.path,label,roles,item.sha256,...uses].join(' ').toLowerCase();
+    const preview=item.exists?'<button type="button" class="asset-browser-preview" data-asset-preview="'+esc(item.path)+'" data-asset-label="'+esc(label)+'"><img loading="lazy" src="'+url()+'/cover/'+encodeURIComponent(item.path.split('/').pop())+'" alt="'+esc(label)+'"></button>':'<div class="asset-browser-missing">ไม่มีไฟล์</div>';
+    return '<article class="asset-browser-item" data-status="'+esc(item.status)+'" data-search="'+esc(searchable)+'">'+preview+'<div class="asset-browser-info"><strong>'+esc(label)+'</strong><small>'+esc(item.path)+'</small><div class="asset-browser-tags"><span>'+esc(statusLabels[item.status]||item.status)+'</span>'+(roles?'<span>'+esc(roles)+'</span>':'')+'</div><small>'+Number(item.size_bytes||0).toLocaleString('th-TH')+' bytes · '+esc((item.extension||'').toUpperCase()||'—')+'</small>'+(item.sha256?'<code>'+esc(item.sha256)+'</code>':'')+(uses.length?'<small>ใช้ใน: '+esc(uses.join(', '))+'</small>':'<small>ยังไม่มีการอ้างอิงในช็อต</small>')+'</div></article>';
+  }).join('');
+  const content=header+'<div id="assetBrowserList" class="asset-browser-list">'+(rows||'<p class="note">โปรเจกต์นี้ยังไม่มี Asset</p>')+'</div><p id="assetBrowserEmpty" class="note" hidden>ไม่พบภาพที่ตรงกับตัวกรอง</p><p class="note">คลังนี้อ่านจาก Asset Registry จริง ไม่แก้ไขหรือลบไฟล์อัตโนมัติ · '+(registry.ok?'ตรวจสอบโครงสร้างโปรเจกต์ผ่าน':'พบปัญหาความสมบูรณ์ของ Asset โปรดตรวจสถานะรายไฟล์')+'</p>';
+  modal('คลังภาพ · Asset Browser',content,'',null);
+  $('editor').classList.add('wide');
+  const filter=()=>{
+    const q=$('assetSearch').value.trim().toLowerCase(),status=$('assetStatus').value;
+    let shown=0;
+    for(const row of $('assetBrowserList').querySelectorAll('.asset-browser-item')){
+      const visible=(status==='all'||row.dataset.status===status)&&row.dataset.search.includes(q);
+      row.hidden=!visible;if(visible)shown++;
+    }
+    $('assetBrowserEmpty').hidden=shown>0;
+  };
+  $('assetSearch').oninput=filter;$('assetStatus').onchange=filter;
+  $('fields').onclick=e=>{
+    const preview=e.target.closest('[data-asset-preview]');
+    if(preview){$('photoTitle').textContent=preview.dataset.assetLabel;$('lightboxImage').alt=preview.dataset.assetLabel;$('lightboxImage').src=url()+'/'+preview.dataset.assetPreview;setPhotoScale(false);lightbox.showModal();}
+  };
+}
+$('assetBrowser').onclick=()=>openAssetBrowser().catch(error);
 $('form').onsubmit=async e=>{
   e.preventDefault();if(!submit)return;
   const btn=$('formActions').querySelector('[type=submit]');if(btn)btn.disabled=true;
