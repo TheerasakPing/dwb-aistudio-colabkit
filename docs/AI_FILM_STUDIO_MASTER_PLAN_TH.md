@@ -181,7 +181,7 @@ Exit: PASS — legacy examples remain compatible; migration dry-run/apply/verify
 - [x] P2.7 Export packages
 - [x] P2.8 AI Story Assistant with human approval
 เอกสาร: [Phase 2 Story Workspace & Pre-production](PHASE2_STORY_WORKSPACE_TH.md) · [Storyboard & Animatic](PHASE2_6_STORYBOARD_TH.md) · [Export Package](PHASE2_7_EXPORT_TH.md) · [AI Story Assistant](PHASE2_8_STORY_ASSISTANT_TH.md)
-Exit: Implementation PASS — local integrated suite and cross-platform CI for P2.1–P2.7; P2.8 local verification completed and CI pending. Real FFmpeg Animatic E2E passed on a temporary example. Browser visual E2E remains an open follow-up; real AI calls require user-supplied credentials.
+Exit: Implementation PASS — local integrated suite 188/188 and cross-platform GitHub Actions run `46150433505` passed 6/6 jobs (188 tests/job) on Windows/macOS/Ubuntu with Python 3.11/3.12. Real FFmpeg 9.0.2 Animatic E2E passed with silent and AAC-audio output. Browser visual E2E remains an open follow-up; real AI calls require user-supplied credentials.
 
 ### Phase 3 — Production Engine
 - [ ] Provider adapter contract

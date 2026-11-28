@@ -6,7 +6,7 @@
 - Upstream: `sphakanin/dwb-aistudio-colabkit`
 - Branch พัฒนา: `dev`
 - Baseline: `main` (ต้นฉบับที่ Fork มา)
-- สถานะ ณ 2026-11-28: Phase 0 และ Phase 1 ผ่านเกณฑ์ตรวจรับ; Phase 2 implementation ผ่าน local regression โดย cross-platform CI ของชุดรวมล่าสุดรอผลหลัง push; Browser visual E2E เป็น follow-up
+- สถานะ ณ 2026-11-28: Phase 0 และ Phase 1 ผ่านเกณฑ์ตรวจรับ; Phase 2 implementation ผ่าน local regression 188/188 และ cross-platform CI 6/6 jobs (run `46150433505`); Browser visual E2E เป็น follow-up
 
 ## 1. เป้าหมายผลิตภัณฑ์
 

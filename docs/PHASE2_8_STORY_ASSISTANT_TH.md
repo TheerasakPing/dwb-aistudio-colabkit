@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-สถานะ: Local verification passed; cross-platform CI pending; browser visual E2E deferred
+สถานะ: Local + cross-platform CI passed; browser visual E2E deferred
 
 ## 1. แนวทางความปลอดภัย
 ระบบนี้แยก “ข้อเสนอจาก AI” ออกจาก “ข้อมูล Story จริง” อย่างชัดเจน การสร้าง/นำเข้าข้อเสนอไม่แก้ `shots.json`, `SCRIPT.md` หรือสร้าง History revision ผู้ใช้ต้องตรวจ Before/After diff และกดอนุมัติด้วยตนเอง
@@ -65,7 +65,7 @@ export DWB_AI_BASE_URL="https://api.openai.com/v1/chat/completions"
 - HTTP generate endpoint creates a pending proposal and leaves project revision unchanged.
 - Python compile: PASS; JavaScript syntax: 5/5 PASS; `git diff --check`: PASS.
 - Full local suite: 188/188 passed (latest integrated run); Python compile, five JavaScript syntax checks and `git diff --check` passed.
-- Cross-platform GitHub Actions: pending push of this change.
+- Cross-platform GitHub Actions run `46150433505`: 6/6 jobs passed; 188 tests/job across Windows, macOS and Ubuntu with Python 3.11/3.12; Python compile and five JavaScript syntax checks passed in every job.
 - [ ] Browser visual E2E for Assistant review/approval UI.
 
 ## 7. ข้อจำกัดที่เปิดเผย

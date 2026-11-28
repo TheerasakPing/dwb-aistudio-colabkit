@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-สถานะ: Storyboard + Animatic local E2E passed; cross-platform CI pending; browser visual E2E deferred
+สถานะ: Local + cross-platform CI passed; browser visual E2E deferred
 
 ## 1. สิ่งที่ส่งมอบ
 - เพิ่ม `reorder_shot` mutation สำหรับย้ายเฟรมในลำดับ `plan.shots`
@@ -48,7 +48,7 @@ Branch: dev
 - `git diff --check`: PASS.
 - Mocked FFmpeg tests: 6/6 passed, including missing binary, invalid audio extension and symlink guard.
 - Real FFmpeg 9.0.2 E2E: PASS on a temporary copy of `examples/yuna` using its real first-frame asset; generated silent 16:9 H.264 MP4 (1280×720, 4.0 s) and 9:16 MP4 with AAC scratch audio (720×1280, 4.0 s); ffprobe verified streams and durations.
-- Cross-platform GitHub Actions for the new Animatic code: pending push.
+- Cross-platform GitHub Actions run `46150433505`: 6/6 jobs passed; 188 tests/job; Python compile and five JavaScript syntax checks passed in every job.
 - [ ] Browser visual E2E for Storyboard/Animatic workspace.
 
 ## 6. Scope boundary

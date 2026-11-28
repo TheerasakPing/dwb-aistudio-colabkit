@@ -229,7 +229,7 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [x] Pin Animatic to Story revision and SHA-256 manifest
 - [x] Real FFmpeg 9.0.2 E2E passed on temporary legacy example: silent 16:9 and AAC-audio 9:16 MP4, each 4.0 seconds and ffprobe-verified
 - [x] Mocked FFmpeg unit tests: 6/6 passed
-- [ ] Run six cross-platform CI jobs for the new Animatic + Story Assistant integration
+- [x] Run six cross-platform CI jobs for the combined Phase 2 implementation: 6/6 passed, 188 tests/job (run `46150433505`)
 - [ ] Browser visual E2E for Storyboard/Animatic workspace
 
 รายงาน P2.7: [Production Export Package](PHASE2_7_EXPORT_TH.md)
@@ -253,4 +253,5 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - [x] Append immutable audit events for created / approved / rejected proposals
 - [x] Include proposal records and audit events in project Backup/Restore
 - [x] Provide prompt helper and optional OpenAI-compatible provider adapter; generation requires explicit user action and creates pending proposal only
+- [x] Run six cross-platform CI jobs for P2.8: 6/6 passed, 188 tests/job (run `46150433505`)
 - [ ] Browser visual E2E for Assistant review/approval UI
