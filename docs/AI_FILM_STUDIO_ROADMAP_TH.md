@@ -82,12 +82,12 @@
 แผนละเอียด: [Phase 2 Story Workspace & Pre-production Studio](PHASE2_STORY_WORKSPACE_TH.md)
 
 - [x] P2.0 Story Workspace PRD, data contract และ backward-compatibility design
-- [ ] P2.1 Story Bible model, Draft 2020-12 schema และ relationship validator
-- [ ] P2.2 Scene breakdown และ Shot list เชื่อมด้วย stable IDs
-- [ ] P2.3 Fountain screenplay parser/editor และ import/export
-- [ ] P2.4 Character, Location, Prop และ Wardrobe bibles
-- [ ] P2.5 Rule-based continuity checker และ advisory AI review
-- [ ] P2.6 Storyboard/Shot board เชื่อม script ↔ scene ↔ shot
+- [x] P2.1 Story Bible model, Draft 2020-12 schema และ relationship validator
+- [x] P2.2 Scene breakdown และ Shot list เชื่อมด้วย stable IDs
+- [x] P2.3 Fountain outline parser และ lossless import/export
+- [x] P2.4 Character, Location, Prop และ Wardrobe bibles
+- [x] P2.5 Read-only rule-based continuity checker
+- [x] P2.6 Storyboard/Shot board เชื่อม script ↔ scene ↔ shot
 - [ ] P2.7 PDF/CSV/Storyboard export package
 - [ ] P2.8 AI Story Assistant แบบ proposal/diff และ human approval
 

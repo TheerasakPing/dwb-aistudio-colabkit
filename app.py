@@ -204,8 +204,23 @@ def change(root, old, body):
             raise ValueError("ยังลบฉากไม่ได้: ยกเลิกการเชื่อมช็อตและบีตที่อ้างถึงฉากนี้ก่อน")
         scenes.pop(idx)
         action = "ลบฉาก " + str(scene_id)
+    elif op == "reorder_shot":
+        shot_id = body.get("id")
+        target = body.get("index")
+        current = next((i for i, row in enumerate(shots) if row.get("id") == shot_id), None)
+        if current is None or type(target) is not int or not 0 <= target < len(shots):
+            raise ValueError("ลำดับเฟรมที่ต้องการไม่ถูกต้อง")
+        frame = shots.pop(current)
+        shots.insert(target, frame)
+        action = "จัดลำดับเฟรม " + str(shot_id)
     elif op == "shot":
         shot = {k: body["shot"][k] for k in ("id","title","action","camera","sound","aspect","role","seconds","image")}
+        if "storyboard_note" in body["shot"]:
+            shot["storyboard_note"] = body["shot"]["storyboard_note"]
+        elif not body.get("new"):
+            existing_note = next((row for row in shots if row.get("id") == shot["id"]), None)
+            if existing_note and "storyboard_note" in existing_note:
+                shot["storyboard_note"] = existing_note["storyboard_note"]
         if "scene_id" in body["shot"]:
             if body["shot"]["scene_id"]:
                 shot["scene_id"] = body["shot"]["scene_id"]

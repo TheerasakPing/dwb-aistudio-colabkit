@@ -149,6 +149,9 @@ def check(root, plan, script):
         ids.add(sid.casefold())
         for name in ("title", "action", "camera", "sound"):
             required_text(shot.get(name), f"{sid} {name}")
+        storyboard_note = shot.get("storyboard_note", "")
+        if not isinstance(storyboard_note, str) or len(storyboard_note) > 4000:
+            raise ValueError(f"{sid} บันทึก Storyboard ต้องไม่เกิน 4,000 ตัวอักษร")
         if shot.get("role") not in REF_ROLES or shot.get("aspect") not in ("16:9", "9:16", "1:1"):
             raise ValueError(f"{sid} ตรวจบทบาทภาพและสัดส่วนช็อต")
         if type(shot.get("seconds")) is not int or not 4 <= shot["seconds"] <= 15:

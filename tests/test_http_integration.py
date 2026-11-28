@@ -175,6 +175,66 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
 
+    def test_storyboard_reorder_notes_and_generated_board_are_revisioned(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        scene = {
+            "id": "SC01", "heading": "INT. STUDIO - NIGHT", "order": 1,
+            "character_ids": [], "prop_ids": [], "wardrobe_ids": [], "status": "planned",
+        }
+        status, event = self.request("POST", path, {
+            "version": 1, "op": "scene", "new": True, "scene": scene,
+        })
+        self.assertEqual(status, 200, event)
+
+        def add_shot(version, shot_id, note):
+            shot = {
+                "id": shot_id, "title": "Frame " + shot_id, "action": "A character enters.",
+                "camera": "Wide shot.", "sound": "Room tone.", "aspect": "16:9",
+                "role": "character_reference", "seconds": 5, "image": "",
+                "scene_id": "SC01", "storyboard_note": note,
+            }
+            return self.request("POST", path, {"version": version, "op": "shot", "new": True, "shot": shot})
+
+        for version, shot_id, note in ((2, "S01", "Establish the room"), (3, "S02", "Hold on the doorway"), (4, "S03", "Reveal the letter")):
+            status, event = add_shot(version, shot_id, note)
+            self.assertEqual(status, 200, event)
+
+        status, event = self.request("POST", path, {
+            "version": 5, "op": "reorder_shot", "id": "S03", "index": 0,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual([shot["id"] for shot in event["plan"]["shots"]], ["S03", "S01", "S02"])
+
+        legacy_shot = {
+            "id": "S03", "title": "Frame S03 revised", "action": "A character enters.",
+            "camera": "Wide shot.", "sound": "Room tone.", "aspect": "16:9",
+            "role": "character_reference", "seconds": 5, "image": "",
+            "references": [],
+        }
+        status, event = self.request("POST", path, {
+            "version": 6, "op": "shot", "new": False, "shot": legacy_shot,
+        })
+        self.assertEqual(status, 200, event)
+        self.assertEqual(event["plan"]["shots"][0]["scene_id"], "SC01")
+        self.assertEqual(event["plan"]["shots"][0]["storyboard_note"], "Reveal the letter")
+
+        board_html = (self.workspace / created["id"] / "BOARD.html").read_text(encoding="utf-8")
+        board_md = (self.workspace / created["id"] / "BOARD.md").read_text(encoding="utf-8")
+        self.assertIn("SC01 · INT. STUDIO - NIGHT", board_html)
+        self.assertIn("Reveal the letter", board_html)
+        self.assertIn("Reveal the letter", board_md)
+
+        status, result = self.request("POST", path, {
+            "version": 7, "op": "reorder_shot", "id": "S03", "index": 99,
+        })
+        self.assertEqual(status, 400)
+        self.assertIn("ลำดับเฟรม", result["error"])
+        status, rows = self.request("GET", path + "/history")
+        self.assertEqual(status, 200)
+        self.assertEqual([row["number"] for row in rows], [7, 6, 5, 4, 3, 2, 1])
+
     def test_continuity_report_is_read_only_and_does_not_create_history(self):
         status, created = self.create_project()
         self.assertEqual(status, 200)

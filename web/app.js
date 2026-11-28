@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','bible','continuity','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','continuity','storyboard','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -238,12 +238,12 @@ function shotForm(key){
   modal((key?'ช็อต ':'เพิ่มช็อต ')+s.id,
     field('title','ชื่อช็อต',s.title)+options('scene_id','ฉากที่สังกัด',sceneChoices,s.scene_id||'')+preview+options('image','ภาพบนกระดาน',{'':'เลือกภาพ',...assets},s.image)+
     (past?'':'<label for="upload">นำเข้าภาพจากเครื่อง</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp">')+
-    options('role','บทบาทภาพหลัก',refRoles,s.role)+'<section class="refbox"><h3>ภาพแนบของช็อต</h3><div id="refs"></div>'+(past?'':'<button id="addref" type="button">＋ แนบภาพ</button>')+'</section>'+field('action','การแสดง',s.action,true)+field('camera','กล้อง',s.camera,true)+field('sound','เสียงจาก MiniMax',s.sound,true)+
+    options('role','บทบาทภาพหลัก',refRoles,s.role)+'<section class="refbox"><h3>ภาพแนบของช็อต</h3><div id="refs"></div>'+(past?'':'<button id="addref" type="button">＋ แนบภาพ</button>')+'</section>'+field('action','การแสดง',s.action,true)+field('camera','กล้อง',s.camera,true)+field('sound','เสียงจาก MiniMax',s.sound,true)+optionalField('storyboard_note','บันทึกสำหรับ Storyboard',s.storyboard_note,true)+
     '<div class="pair"><div>'+field('seconds','ความยาว (วินาที)',s.seconds,false,'number')+'</div><div>'+options('aspect','สัดส่วน',{'16:9':'16:9','9:16':'9:16','1:1':'1:1'},s.aspect)+'</div></div>',
     past?'':'บันทึกช็อต',async()=>{
       const file=$('upload').files[0], shot={id:s.id};
       for(const k of ['title','image','role','action','camera','sound','aspect'])shot[k]=val(k);
-      shot.scene_id=val('scene_id');
+      shot.scene_id=val('scene_id');shot.storyboard_note=val('storyboard_note');
       shot.seconds=Number(val('seconds'));
       // An unwired draft can receive a media card on the canvas.
       if(file && file.size>22*1024*1024)throw Error('เลือกรูปที่มีขนาดไม่เกิน 22 MB');
@@ -442,7 +442,20 @@ async function continuityWorkspace(){
       (findings||'<p class="continuity-clean">ไม่พบประเด็นจากกฎตรวจสอบที่เปิดใช้งาน</p>')+'<p class="continuity-foot">ทุกข้อค้นพบมี source path สำหรับย้อนกลับไปยังข้อมูลต้นทาง</p>','',null);
   }catch(err){error(err);}
 }
-$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
+function storyboardWorkspace(){
+  const shots=event.plan.shots,scenes=[...(event.plan.story?.scenes||[])].sort((a,b)=>a.order-b.order);
+  const groups=scenes.map(scene=>({id:scene.id,title:scene.id+' · '+scene.heading,shots:shots.map((shot,index)=>({shot,index})).filter(row=>row.shot.scene_id===scene.id)}));
+  const unassigned=shots.map((shot,index)=>({shot,index})).filter(row=>!row.shot.scene_id);
+  if(unassigned.length)groups.push({id:'',title:'ยังไม่ผูกฉาก',shots:unassigned});
+  const content=groups.map(group=>'<section class="storyboard-group"><h3>'+esc(group.title)+'</h3>'+
+    (group.shots.map(({shot,index})=>'<article class="frame-row"><div class="frame-thumb">'+(shot.image?'<img src="'+url()+'/'+esc(shot.image)+'" alt="">':'<span>NO FRAME</span>')+'</div><div class="frame-copy"><strong>'+esc(shot.id)+' · '+esc(shot.title)+'</strong><small>'+shot.seconds+' วินาที · '+esc(shot.aspect)+'</small><p>'+esc(shot.storyboard_note||shot.action)+'</p></div><div class="frame-order"><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index-1)+'" '+(index===0||past?'disabled':'')+' aria-label="เลื่อนขึ้น">↑</button><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index+1)+'" '+(index===shots.length-1||past?'disabled':'')+' aria-label="เลื่อนลง">↓</button></div></article>').join('')||'<p class="note">ยังไม่มีเฟรมในฉากนี้</p>')+'</section>').join('');
+  modal('Storyboard · ลำดับเฟรม','<p class="note">ลำดับจากบนลงล่างคือ frame order จริง การเลื่อนจะบันทึกเป็น revision ใหม่ และบันทึก Storyboard อยู่ในข้อมูลของแต่ละช็อต</p>'+(content||'<p class="note">เพิ่มฉากและช็อตก่อนจัด Storyboard</p>'),'',null);
+  $('fields').onclick=async e=>{
+    const button=e.target.closest('[data-frame-move]');if(!button||button.disabled)return;
+    try{await mutate({op:'reorder_shot',id:button.dataset.frameMove,index:Number(button.dataset.target)},live);storyboardWorkspace();}catch(err){error(err);}
+  };
+}
+$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+
