@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-Environment: macOS ARM64, Python 3.15.2
+Environment: macOS ARM64, shell Python 3.9.6
 สถานะ: Local tests passed; cross-platform CI pending for this phase
 
 ## 1. ขอบเขตการตรวจสอบ
@@ -38,7 +38,13 @@ Observed:
 - ไม่มีการเรียก GPU, Colab หรือ Google Drive
 - ยังไม่ได้ทดสอบไฟดับ/kill process จริงบน project ที่ใช้งานจริง; ใช้ deterministic crash-state fixture
 
-## 5. Next tasks
+## 5. Cross-platform CI evidence
+- GitHub Actions run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46129955999
+- Commit tested: 728461659408cf64b490002a5902e8f1e151908c
+- 6/6 jobs succeeded: macOS/Windows/Ubuntu on Python 3.11 and 3.12
+- Every job ran all 25 tests successfully; compile and five JavaScript syntax checks passed
+
+## 6. Next tasks
 - [ ] Queue / Drive synchronization idempotency and race tests
 - [ ] File import security and malformed-image tests
 - [ ] Offline E2E smoke test

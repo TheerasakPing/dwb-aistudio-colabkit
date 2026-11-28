@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-Environment: macOS ARM64, Python 3.15.2
+Environment: macOS ARM64, shell Python 3.9.6
 สถานะ: Local + cross-platform CI verified
 
 ## 1. วัตถุประสงค์
@@ -66,14 +66,14 @@ Observed:
 - This report is not a penetration test or external security certification.
 
 ## 7. Limitations
-- Verified locally on macOS ARM64 with Python 3.15.2 only.
+- Verified locally on macOS ARM64 with shell Python 3.9.6; cross-platform coverage is provided by CI run 46129751758.
 - Cross-platform CI verified in run 46129751758 on Windows, Ubuntu and macOS with Python 3.11/3.12.
 - No GPU, Colab, live Drive sync or production media render was exercised.
 - Tests use temporary directories and controlled HTTP requests; no user project data was modified.
 
 ## 8. Next tasks
 - [x] Project/history crash recovery tests added; see PHASE0_3_HISTORY_RECOVERY_TH.md
-- [ ] Queue/Drive sync idempotency and race-condition tests
+- [x] Queue/Drive sync idempotency and race-condition tests added; see PHASE0_4_QUEUE_RACE_TH.md
 - [ ] File import security review and malformed-image tests
 - [ ] Offline E2E smoke test
 - [x] Run 46129751758: inspect all six job logs; 20 tests passed in each job

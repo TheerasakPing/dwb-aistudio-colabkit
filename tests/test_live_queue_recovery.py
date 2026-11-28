@@ -1,0 +1,186 @@
+"""Offline queue idempotency and Drive reconciliation tests."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+from pathlib import Path
+import tempfile
+import threading
+import time
+import unittest
+
+import app
+import dwb
+import history
+import live_queue
+
+
+SESSION = "a" * 32
+WORKER = "b" * 32
+REQUEST = "c" * 32
+RELATIVE = "DWBKit/QueueTests"
+
+
+class LocalDriveFixture:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.relative = RELATIVE
+        self.data = {
+            "project": {"local": str(self.root), "relative": self.relative},
+            "sessions": {
+                SESSION: {"local": str(self.root), "relative": self.relative}
+            },
+        }
+
+    def settings(self):
+        return self.data["project"]
+
+    def route(self, session, relative=None):
+        return self.data["sessions"][session]
+
+    def folder(self, session, relative=None):
+        route = self.route(session, relative)
+        return Path(route["local"]) / route["relative"] / "live" / session
+
+
+class LiveQueueRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        base = Path(self.temp.name)
+        self.root = (base / "project").resolve()
+        self.root.mkdir()
+        (self.root / "assets").mkdir()
+        (self.root / "renders").mkdir()
+        self.drive_root = base / "My Drive"
+        self.drive_root.mkdir()
+        self.drive = LocalDriveFixture(self.drive_root)
+        self._create_project()
+        self._create_session()
+        self.body = {
+            "op": "enqueue",
+            "request": REQUEST,
+            "session": SESSION,
+            "version": 1,
+            "shot": "S01",
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _create_project(self):
+        image_bytes = b"controlled-test-image-bytes"
+        image_hash = hashlib.sha256(image_bytes).hexdigest()
+        asset = "assets/" + image_hash + ".png"
+        (self.root / asset).write_bytes(image_bytes)
+        plan = {
+            "version": 1,
+            "title": "Queue Test",
+            "target": dwb.DEFAULT_TARGET,
+            "shots": [{
+                "id": "S01",
+                "title": "Opening",
+                "action": "A person enters the room.",
+                "camera": "Static wide shot.",
+                "sound": "Quiet room tone.",
+                "aspect": "16:9",
+                "role": "first_frame",
+                "seconds": 4,
+                "image": asset,
+            }],
+        }
+        script = "A person enters the room."
+        review = {
+            "revision": dwb.revision_of(plan, script),
+            "status": "approved",
+            "note": "",
+        }
+        history.commit(self.root, plan, script, review, "test", "approved fixture")
+
+    def _create_session(self, age_seconds=0):
+        state = {
+            "session": {"id": SESSION, "worker": WORKER, "relative": RELATIVE},
+            "jobs": [],
+            "selected": {},
+        }
+        live_queue.save(self.root, state)
+        workers = self.drive.folder(SESSION) / "workers"
+        workers.mkdir(parents=True, exist_ok=True)
+        pulse = {
+            "worker": WORKER,
+            "session": SESSION,
+            "time": time.time() - age_seconds,
+            "phase": "ready",
+            "gpu": "l4",
+            "upscale": True,
+        }
+        dwb.save(workers / (WORKER + ".json"), dwb.encoded(pulse))
+
+    def _locked_enqueue(self):
+        with app.MUTATIONS, dwb.locked(self.root):
+            return live_queue.action(self.root, self.drive, self.body)
+
+    def test_duplicate_request_id_is_idempotent(self):
+        first = live_queue.action(self.root, self.drive, self.body)
+        second = live_queue.action(self.root, self.drive, self.body)
+        state = live_queue.load(self.root)
+        self.assertEqual(len(state["jobs"]), 1)
+        self.assertEqual(state["jobs"][0]["id"], REQUEST)
+        self.assertEqual(first["jobs"][0]["id"], second["jobs"][0]["id"])
+
+    def test_concurrent_duplicate_requests_are_serialized_by_production_locks(self):
+        barrier = threading.Barrier(3)
+
+        def submit():
+            barrier.wait(timeout=3)
+            return self._locked_enqueue()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(submit), pool.submit(submit)]
+            barrier.wait(timeout=3)
+            results = [future.result(timeout=5) for future in futures]
+
+        self.assertEqual(len(live_queue.load(self.root)["jobs"]), 1)
+        self.assertEqual([result["jobs"][0]["id"] for result in results], [REQUEST, REQUEST])
+
+    def test_reconcile_publishes_request_once_and_preserves_job_identity(self):
+        live_queue.action(self.root, self.drive, self.body)
+        live_queue.reconcile(self.root, self.drive)
+        box = self.drive.folder(SESSION) / "to" / WORKER / REQUEST
+        request_file = box / "request.json"
+        self.assertTrue(request_file.is_file())
+        first_bytes = request_file.read_bytes()
+        payload = dwb.read_json(request_file)
+        self.assertEqual(payload["id"], REQUEST)
+        self.assertEqual(payload["session"], SESSION)
+        self.assertEqual(payload["shot"], "S01")
+
+        live_queue.reconcile(self.root, self.drive)
+        self.assertEqual(request_file.read_bytes(), first_bytes)
+        self.assertEqual(len(live_queue.load(self.root)["jobs"]), 1)
+        self.assertEqual(live_queue.load(self.root)["jobs"][0]["status"], "sending")
+
+    def test_stale_worker_heartbeat_prevents_enqueue(self):
+        self._create_session(age_seconds=181)
+        with self.assertRaisesRegex(ValueError, "รอให้ Notebook พร้อมรับเทค"):
+            live_queue.action(self.root, self.drive, self.body)
+        self.assertEqual(live_queue.load(self.root)["jobs"], [])
+
+    def test_only_queued_job_can_be_cancelled(self):
+        live_queue.action(self.root, self.drive, self.body)
+        result = live_queue.action(
+            self.root, self.drive, {"op": "cancel", "id": REQUEST}
+        )
+        self.assertEqual(live_queue.load(self.root)["jobs"][0]["status"], "cancelled")
+        self.assertEqual(result["jobs"][0]["status"], "cancelled")
+
+    def test_running_job_cannot_be_cancelled_as_if_still_queued(self):
+        live_queue.action(self.root, self.drive, self.body)
+        state = live_queue.load(self.root)
+        state["jobs"][0]["status"] = "running"
+        live_queue.save(self.root, state)
+        with self.assertRaises(FileExistsError):
+            live_queue.action(
+                self.root, self.drive, {"op": "cancel", "id": REQUEST}
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
