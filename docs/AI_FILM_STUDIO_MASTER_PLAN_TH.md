@@ -1,0 +1,258 @@
+[Reading 256 lines from start (total: 256 lines, 0 remaining)]
+
+# แผนแม่บท AI Film Studio
+> เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
+> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | สถานะเอกสาร: Draft ที่ใช้เป็นแผนดำเนินงาน
+> หลักการ: Local-first, evidence-driven, preserve upstream, no fake product data, human approval at critical steps
+
+## 1. วิสัยทัศน์ผลิตภัณฑ์
+พัฒนา DWB Colab Kit ให้เป็น AI Film Studio ที่พาผู้ใช้จากแนวคิดเรื่องไปสู่บทภาพยนตร์
+Storyboard การผลิตวิดีโอ การตรวจ continuity การตัดต่อ และการส่งออก โดยเก็บข้อมูลและควบคุม
+กระบวนการไว้ในเครื่องผู้ใช้ รองรับ AI backend หลายชนิด และตรวจสอบย้อนกลับได้ทุกขั้นตอน
+
+## 2. ขอบเขตและกติกาการพัฒนา
+- พัฒนาใน fork `TheerasakPing/dwb-aistudio-colabkit` บน branch `dev` เท่านั้น
+- `main` เป็น baseline ห้ามแก้โดยตรง; ไม่ push หรือแก้ upstream
+- รักษาความเข้ากันได้กับข้อมูลโปรเจกต์เดิม และต้องมี migration/backup ก่อนเปลี่ยน schema
+- ห้ามสร้าง mock data ในฟีเจอร์ production; test doubles ใช้ได้เฉพาะการทดสอบที่แยกชัดเจน
+- ห้ามสั่งใช้ GPU, ส่งงานภายนอก, ลบ/เขียนทับไฟล์ หรือเลือก Take แทนผู้ใช้โดยไม่มีการยืนยัน
+- ทุกงานต้องมี checklist, test evidence, reviewer pass และบันทึกผลจริง
+- แยกสถานะ: Planned / In Progress / Implemented / Verified / Deferred
+- การมี UI หรือโค้ดไม่ถือว่า Verified จนกว่าจะมีหลักฐานทดสอบ
+
+## 3. สถานะเริ่มต้นที่ยืนยันได้
+- `dev` นำ `main` 9 commits และไม่ behind ณ การตรวจล่าสุด
+- Phase 0 เพิ่ม regression tests 6 รายการ และ offline CI matrix 3 OS × Python 3.11/3.12
+- Workflow run 46127535709 ผ่าน 6/6 jobs
+- แต่ละ job ผ่าน compile, unittest และ JavaScript syntax checks
+- ยังไม่มีหลักฐานยืนยัน GPU/Colab end-to-end หรือ full production render
+- Audit เป็น static review ไม่ใช่ security certification
+
+## 4. Feature Inventory — ความสามารถเดิมที่ต้องรักษา
+สถานะในรายการนี้หมายถึงพบจาก README/Source baseline; ต้องทำ runtime verification แยกต่างหาก
+
+### 4.1 Project & Workspace
+- [ ] Project Library, create, rename, edit story, search, sort
+- [ ] Archive / restore project และตัวอย่าง
+- [ ] Workspace path selection และเปิด workspace เดิม
+- [ ] Project data, assets, history และ renders อยู่ในโครงสร้างเดียวกัน
+- [ ] Backup/restore โฟลเดอร์โปรเจกต์โดยไม่ทำข้อมูลสูญหาย
+
+### 4.2 Storyboard & Board Editor
+- [ ] Infinite/pannable board, zoom, fit-to-board และ drag cards
+- [ ] Shot cards, shot order strip และ navigation
+- [ ] Scene/shot text, prompt, duration, aspect ratio และ first frame
+- [ ] Character/location/reference cards
+- [ ] Reference graph: production links และ continuity links
+- [ ] Raw prompt/reference preview และ JSON inspection/copy
+- [ ] Board revision conflict notification
+
+### 4.3 Story Revision & Approval
+- [ ] Revision history และดูเนื้อหาเวอร์ชันเก่า
+- [ ] Restore old revision as a new revision
+- [ ] Plan review: request changes / approve
+- [ ] Revision guard และ project lock
+- [ ] History recovery หลัง process interruption
+
+### 4.4 H3 Prompt & Production
+- [ ] H3 input compiler และ h3_inputs.json
+- [ ] Prompt, first frame, ordered references และ dialogue/audio directions
+- [ ] Live Colab notebook generation และ session identity
+- [ ] Drive folder mapping และ synchronization status
+- [ ] L4 generation / T4 preview workflow
+- [ ] Live worker, queue, enqueue/dequeue และ one-take execution
+- [ ] Result discovery, take metadata, seed/input inspection
+- [ ] Upscale 2× ผ่าน RelayVSR และ original/upscaled comparison
+- [ ] Take selection per shot
+
+### 4.5 Review, Assembly & Agent Interop
+- [ ] Preview video/audio และ review cut
+- [ ] FFmpeg/ffprobe availability, install and checksum verification
+- [ ] Assemble clips in shot order; store renders and cuts
+- [ ] AGENTS.md / CLI workflow for coding agents
+- [ ] Localhost web server, local workspace and browser UI
+
+### 4.6 Existing Security / Integrity Controls
+- [ ] Bind server to 127.0.0.1
+- [ ] Project path containment and request body limit
+- [ ] JSON content-type validation
+- [ ] Revision guard and project lock
+- [ ] Image metadata stripping and SHA-256 asset addressing
+- [ ] Colab input hash / output containment
+- [ ] FFmpeg archive checksum validation
+- [ ] Origin/Host/CSRF policy and direct CLI compatibility verification
+
+## 5. Feature Inventory — ฟีเจอร์ใหม่ที่จะเพิ่ม
+รายการนี้เป็นเป้าหมายผลิตภัณฑ์ ไม่ได้อ้างว่ามี implementation แล้ว
+
+### 5.1 Pre-production Studio
+- [ ] Story workspace, logline, synopsis, treatment
+- [ ] Screenplay editor with screenplay formatting
+- [ ] Scene breakdown, shot breakdown, script-to-shot linking
+- [ ] Character bible: appearance, wardrobe, voice, traits, reference images
+- [ ] Location bible, prop registry, visual style guide
+- [ ] Storyboard generation assistance and script import/export
+- [ ] Production notes and creative brief
+
+### 5.2 Production Engine
+- [ ] Provider adapter interface; retain H3/Colab as first adapter
+- [ ] Backend capability registry and model/version tracking
+- [ ] Prompt builder with camera, motion, dialogue, sound and negative constraints
+- [ ] Queue 2.0: priority, cancel, retry, timeout, concurrency limits
+- [ ] Worker health, lease/heartbeat, stale-job detection and crash recovery
+- [ ] Generation manifest: provider, model, prompt, references, seed, parameters, timestamps
+- [ ] Multi-backend routing with explicit user policy and cost/quality constraints
+- [ ] Asset browser and generation-to-source traceability
+
+### 5.3 AI Director & Multi-Agent
+- [ ] Director/orchestrator agent with explicit task plan
+- [ ] Writer, script supervisor, character designer, art director
+- [ ] Storyboard artist, cinematographer, prompt engineer
+- [ ] Production manager, continuity supervisor, QC reviewer
+- [ ] Editor assistant and sound designer
+- [ ] Agent permissions, scoped tools, task receipts and audit trail
+- [ ] Human approval gates for external generation, destructive changes and final selection
+- [ ] Agent output must cite project assets/revisions; no fabricated project state
+
+### 5.4 Continuity & Quality Control
+- [ ] Character identity/appearance and wardrobe consistency checks
+- [ ] Location, props, lighting, time-of-day and screen-direction checks
+- [ ] Shot-to-shot motion and narrative continuity review
+- [ ] Video integrity, resolution, frame rate and audio sync checks
+- [ ] Dialogue, subtitle and sound consistency review
+- [ ] QC report with severity, frame/time references and reviewer decision
+- [ ] Automated checks are advisory; user can accept/reject with recorded rationale
+
+### 5.5 Editing & Post-production
+- [ ] Timeline editor with video/audio tracks
+- [ ] Shot trim, split, reorder, transition and sequence management
+- [ ] Dialogue, ambience, music and SFX tracks
+- [ ] Subtitle/caption authoring and timing
+- [ ] Color/look metadata and preview render
+- [ ] Final render profiles: 16:9, 9:16, 1:1 and custom
+- [ ] Audio loudness and stream validation
+- [ ] Export manifest, versioned master and archive
+
+### 5.6 Project Intelligence & UX
+- [ ] Project manifest, schema versioning and migration tooling
+- [ ] Asset registry, deduplication and integrity scanner
+- [ ] Backup/restore wizard and recovery diagnostics
+- [ ] Event history, revision diff and generation traceability
+- [ ] Resource/worker/provider monitoring and diagnostic bundle
+- [ ] Thai/English localization, dark/light theme and accessibility
+- [ ] Dashboard, queue/agent activity, progress and notification center
+- [ ] Keyboard shortcuts, responsive layout and guided workflow
+- [ ] Clear empty/error states based on real data only
+
+## 6. Roadmap และ Exit Criteria
+
+### Phase 0 — Reliability, Security & Test Foundation (กำลังดำเนินการ)
+- [x] Static baseline audit
+- [x] ComfyUI worker deadline/timeout guard
+- [x] FFmpeg/ffprobe subprocess timeout
+- [x] Six offline regression tests
+- [x] CI matrix: Ubuntu/Windows/macOS × Python 3.11/3.12
+- [ ] P0.2 Local HTTP integration/security tests
+- [ ] P0.3 History/project recovery tests
+- [ ] P0.4 Queue/Drive synchronization race tests
+- [ ] P0.5 File import security tests
+- [ ] P0.6 Offline E2E smoke test
+Exit: all offline tests pass locally and in CI; evidence and limitations documented.
+
+### Phase 1 — Product Foundation
+- [ ] Project manifest and schema version
+- [ ] Safe migration and rollback
+- [ ] Asset registry and integrity checks
+- [ ] Backup/restore and project portability
+Exit: old projects open unchanged; backup can be restored and verified.
+
+### Phase 2 — Story & Pre-production
+- [ ] Story workspace and screenplay editor
+- [ ] Scene/shot breakdown and linking
+- [ ] Character/location/prop bibles
+- [ ] Storyboard workflow and import/export
+Exit: one sample project can move from script to approved shot plan without manual JSON editing.
+
+### Phase 3 — Production Engine
+- [ ] Provider adapter contract
+- [ ] H3 adapter compatibility
+- [ ] Queue 2.0, cancellation, retry and recovery
+- [ ] Generation manifest and take lineage
+Exit: jobs survive restart, results map to exact inputs, and existing H3 workflow remains usable.
+
+### Phase 4 — AI Director & Multi-Agent
+- [ ] Orchestrator and agent task contract
+- [ ] Scoped permissions and human approval
+- [ ] Continuity/QC review agents
+- [ ] Traceable agent reports
+Exit: multi-agent workflow completes a bounded task with reproducible evidence and no unauthorized side effects.
+
+### Phase 5 — Editing & Post-production
+- [ ] Timeline and track model
+- [ ] Audio/subtitle/transition workflow
+- [ ] Preview and final export
+- [ ] Export validation and archive
+Exit: project produces a validated final master and export manifest.
+
+### Phase 6 — Production Release
+- [ ] UX and localization polish
+- [ ] Performance and resource profiling
+- [ ] Security review and threat-model closure
+- [ ] Cross-platform install/upgrade/data-preservation tests
+- [ ] Release notes, checksums and recovery guide
+Exit: release candidate passes platform matrix and preserves user data during upgrade.
+
+## 7. Architecture Principles
+- Local-first application; local project files are the source of truth.
+- Keep UI, domain logic, provider adapters, queue/worker and persistence separated.
+- Treat generated media as immutable assets; revisions point to assets by stable IDs/hashes.
+- Every generation is reproducible to the extent supported by provider metadata.
+- External providers are adapters, not hard-coded assumptions in core domain logic.
+- Jobs use explicit states, idempotency keys, leases and recoverable transitions.
+- Never store secrets in project files, logs, notebooks or Git.
+- Migrations are versioned, backed up, tested and reversible where practical.
+- Preserve existing user data and legacy workflows until migration is proven.
+
+## 8. Quality Gates & Evidence
+For every task:
+1. Read the actual implementation and map callers/routes/data contracts.
+2. Write a checklist and define expected behavior before changing code.
+3. Add focused regression tests; tests must not require GPU/network unless explicitly marked.
+4. Run unit, integration, compile and frontend syntax checks.
+5. Run relevant E2E smoke test and inspect logs/artifacts.
+6. Perform independent review for security, compatibility and unintended scope.
+7. Record exact commit, command, environment, result and known limitations.
+8. Commit only on `dev`; inspect diff and working tree before push.
+
+## 9. Immediate Execution Backlog
+- [ ] Verify clone and branch state on Mac Data drive
+- [ ] Inspect `app.py` request handler, routing, origin/host and body parsing
+- [ ] Inspect `board.py`, `history.py`, `dwb.py`, `live_queue.py`, `drive_picker.py`
+- [ ] Build ephemeral localhost integration test harness
+- [ ] Test missing/allowed/denied Origin without breaking direct CLI clients
+- [ ] Test Host validation, content type, malformed JSON and body-size boundary
+- [ ] Test path containment and revision conflict behavior
+- [ ] Verify bind address is loopback only
+- [ ] Add project/history recovery tests using temporary directories
+- [ ] Add queue race/idempotency tests with controlled fakes
+- [ ] Run local tests and CI; inspect all job logs
+- [ ] Update this document with evidence and status
+
+## 10. Current Evidence Log
+| Date | Evidence | Result | Scope |
+|---|---|---|---|
+| 2026-11-28 | GitHub Actions run 46127535709 | 6/6 jobs success | Compile, 6 regression tests, JS syntax |
+| 2026-11-28 | main...dev compare | ahead 9, behind 0 | Branch relationship |
+| 2026-11-28 | Local clone | Pending verification | Mac Data drive workspace |
+
+## 11. Explicitly Deferred
+- GPU/Colab full render certification until dedicated environment test.
+- Automatic cloud sync or mandatory login; local-first remains default.
+- Fully autonomous agents performing destructive or billable actions.
+- Full nonlinear editor replacement until production engine and media model stabilize.
+- Claims of model/provider support without a working adapter and integration evidence.
+
+## 12. Definition of Done
+A feature is Done only when its behavior is implemented, tests pass, security and compatibility review pass,
+documentation is updated, evidence is recorded, and the change is committed on `dev`.
+A feature marked Verified must include the exact test command/run and observed result.
