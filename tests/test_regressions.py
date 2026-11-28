@@ -27,13 +27,13 @@ class ProjectPathTests(unittest.TestCase):
 
 
 class ComfyPollingTests(unittest.TestCase):
-    @patch("live_worker.request", return_value={"prompt_id": "prompt-1"})
-    def test_non_positive_deadline_is_rejected_before_polling(self, request):
+    @patch("live_worker.request")
+    def test_non_positive_deadline_is_rejected_before_submission(self, request):
         with self.assertRaises(ValueError):
             live_worker.run_graph({}, "kit_", timeout_seconds=0)
-        request.assert_called_once_with("/prompt", {"prompt": {}})
+        request.assert_not_called()
 
-    @patch("live_worker.time.monotonic", side_effect=[0, 1])
+    @patch("live_worker.time.monotonic", side_effect=[0, 0, 1])
     @patch("live_worker.request", side_effect=[
         {"prompt_id": "prompt-1"},
         {},
