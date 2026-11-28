@@ -48,9 +48,23 @@ python -m unittest discover -s tests -v
 - Tests: https://github.com/TheerasakPing/dwb-aistudio-colabkit/blob/dev/tests/test_regressions.py
 - Workflow definition: https://github.com/TheerasakPing/dwb-aistudio-colabkit/blob/dev/.github/workflows/offline-checks.yml
 
-## สิ่งที่ยังไม่อ้างว่าผ่าน
+## ผลการทดสอบที่ยืนยันแล้ว
 
-การแก้ไขและไฟล์ทดสอบถูก commit ผ่าน GitHub แล้ว แต่ยังไม่มีผล test execution ที่ยืนยันได้ในเอกสารฉบับนี้ ต้องรอ workflow ของ commit ล่าสุดให้จบก่อน จึงจะสรุป PASS/FAIL ได้
+GitHub Actions run #1 บน commit `a2d561b4aee3166e01d4b1716dc070cf01adfcf0` จบด้วยสถานะ **success** ครบ 6/6 jobs:
+- Ubuntu + Python 3.11
+- Ubuntu + Python 3.12
+- Windows + Python 3.11
+- Windows + Python 3.12
+- macOS + Python 3.11
+- macOS + Python 3.12
+
+แต่ละ job ผ่าน Python compile, regression tests 6/6 และ JavaScript syntax checks รวมผลทดสอบ 36 test executions ผ่านทั้งหมด
+
+หลักฐาน:
+- Workflow run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46127456241
+- Commit ที่ทดสอบ: https://github.com/TheerasakPing/dwb-aistudio-colabkit/commit/a2d561b4aee3166e01d4b1716dc070cf01adfcf0
+
+เอกสารฉบับนี้ถูกเพิ่มใน commit ถัดมาโดยไม่มีการเปลี่ยนแปลง source code; workflow สำหรับ commit เอกสารล่าสุดทำงานแยกต่างหาก
 
 งานที่ยังอยู่นอกขอบเขต Phase 0 รอบนี้:
 - Local HTTP server integration/security tests
