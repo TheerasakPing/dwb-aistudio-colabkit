@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dwb:story:v1",
+  "title": "DWB Story Model v1",
+  "description": "Backward-compatible story workspace model stored inside shots.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version", "logline", "synopsis", "genre", "themes",
+    "acts", "beats", "characters", "locations", "props", "wardrobe", "scenes"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "logline": { "type": "string", "maxLength": 1000 },
+    "synopsis": { "type": "string", "maxLength": 12000 },
+    "genre": { "type": "string", "maxLength": 120 },
+    "themes": {
+      "type": "array", "maxItems": 50, "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+    },
+    "acts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/act" } },
+    "beats": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/beat" } },
+    "characters": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/character" } },
+    "locations": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/location" } },
+    "props": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/prop" } },
+    "wardrobe": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/wardrobe" } },
+    "scenes": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$" },
+    "image": { "type": "string", "pattern": "^assets/[a-f0-9]{64}\\.png$" },
+    "idArray": {
+      "type": "array", "maxItems": 500, "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "act": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "order"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "order": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "beat": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "act_id", "title", "order"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "act_id": { "$ref": "#/$defs/id" },
+        "scene_id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "order": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "character": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "role"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "age_range": { "type": "string", "maxLength": 80 },
+        "personality": { "type": "string", "maxLength": 4000 },
+        "motivation": { "type": "string", "maxLength": 4000 },
+        "goal": { "type": "string", "maxLength": 4000 },
+        "conflict": { "type": "string", "maxLength": 4000 },
+        "arc": { "type": "string", "maxLength": 4000 },
+        "backstory": { "type": "string", "maxLength": 8000 },
+        "appearance": { "type": "string", "maxLength": 4000 },
+        "voice": { "type": "string", "maxLength": 2000 },
+        "image": { "$ref": "#/$defs/image" }
+      }
+    },
+    "location": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kind": { "enum": ["interior", "exterior", "mixed", "virtual"] },
+        "description": { "type": "string", "maxLength": 4000 },
+        "time_of_day": { "enum": ["dawn", "day", "dusk", "night", "continuous", "unspecified"] },
+        "weather": { "type": "string", "maxLength": 500 },
+        "lighting": { "type": "string", "maxLength": 1000 },
+        "image": { "$ref": "#/$defs/image" }
+      }
+    },
+    "prop": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "owner_character_id": { "$ref": "#/$defs/id" },
+        "description": { "type": "string", "maxLength": 4000 },
+        "state": { "type": "string", "maxLength": 1000 },
+        "continuity_notes": { "type": "string", "maxLength": 4000 },
+        "image": { "$ref": "#/$defs/image" }
+      }
+    },
+    "wardrobe": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "character_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "character_id": { "$ref": "#/$defs/id" },
+        "description": { "type": "string", "maxLength": 4000 },
+        "state": { "type": "string", "maxLength": 1000 },
+        "continuity_notes": { "type": "string", "maxLength": 4000 },
+        "image": { "$ref": "#/$defs/image" }
+      }
+    },
+    "scene": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "heading", "order", "character_ids", "prop_ids", "wardrobe_ids", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "order": { "type": "integer", "minimum": 1 },
+        "act_id": { "$ref": "#/$defs/id" },
+        "location_id": { "$ref": "#/$defs/id" },
+        "character_ids": { "$ref": "#/$defs/idArray" },
+        "prop_ids": { "$ref": "#/$defs/idArray" },
+        "wardrobe_ids": { "$ref": "#/$defs/idArray" },
+        "status": { "enum": ["planned", "ready", "shot", "reviewed"] }
+      }
+    }
+  }
+}

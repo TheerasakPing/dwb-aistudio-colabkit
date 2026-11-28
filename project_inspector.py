@@ -9,6 +9,7 @@ from jsonschema.exceptions import SchemaError
 
 import dwb
 import graph
+import story as story_model
 
 
 CANONICAL_FILES = ("shots.json", "SCRIPT.md", "review.json")
@@ -90,7 +91,10 @@ def _manifest_issues(root):
 
 def _plan_assets(plan):
     found = set()
-    if not isinstance(plan, dict) or not isinstance(plan.get("shots"), list):
+    if not isinstance(plan, dict):
+        return found
+    found.update(story_model.asset_paths(plan))
+    if not isinstance(plan.get("shots"), list):
         return found
     for ref in plan.get("library", {}).values() if isinstance(plan.get("library", {}), dict) else []:
         if isinstance(ref, dict) and isinstance(ref.get("image"), str):

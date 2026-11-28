@@ -12,6 +12,7 @@ import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import graph
+import story as story_model
 
 
 ROLES = {"character_reference": "ชีตตัวละคร · Ref2VA", "first_frame": "เฟรมเริ่มต้น"}
@@ -114,6 +115,7 @@ def required_text(value, label):
 
 
 def check(root, plan, script):
+    root = Path(root).resolve()
     if not isinstance(plan, dict) or plan.get("version") != 1 or plan.get("target") != DEFAULT_TARGET:
         raise ValueError("ข้อมูลโปรเจกต์หรือเป้าหมาย L4 ไม่ตรงกับรุ่นนี้")
     required_text(plan.get("title"), "ชื่อโปรเจกต์")
@@ -129,7 +131,7 @@ def check(root, plan, script):
             raise ValueError("ภาพต้องอยู่ใน assets ของโปรเจกต์")
         if asset not in checked:
             path = root / asset
-            if path.resolve().parent != root / "assets" or not path.is_file() or digest(path.read_bytes()) != path.stem:
+            if path.is_symlink() or path.resolve().parent != root / "assets" or not path.is_file() or digest(path.read_bytes()) != path.stem:
                 raise ValueError("ไฟล์ภาพหายหรือแฮชเปลี่ยน")
             checked.add(asset)
 
@@ -168,6 +170,7 @@ def check(root, plan, script):
                 raise ValueError("บทบาทภาพไม่ถูกต้อง")
             required_text(ref["label"], "ชื่อภาพ")
 
+    story_model.validate(plan, root, check_image)
 
 
 def edit_shot(root, plan, args):
@@ -209,7 +212,9 @@ def pack(root, plan, script, revision):
             archive.writestr("shots.json", encoded(plan))
             archive.writestr("SCRIPT.md", script.encode("utf-8"))
             archive.writestr("h3_inputs.json", encoded(graph.compiled(plan)))
-            for relative in sorted({r["image"] for r in graph.library(plan).values()}):
+            assets = {r["image"] for r in graph.library(plan).values()}
+            assets.update(story_model.asset_paths(plan))
+            for relative in sorted(assets):
                 archive.write(root / relative, relative)
             for name in ("BOARD.md", "BOARD.html", "review.json"):
                 archive.write(root / name, name)

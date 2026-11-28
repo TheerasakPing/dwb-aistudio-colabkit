@@ -180,11 +180,13 @@ Phase 2 จะไม่รื้อ `shots.json`, `SCRIPT.md`, `review.json` ท
 - Existing board generation reads only known shot fields; extra `story` metadata will not alter the current board until a dedicated Story UI is added.
 
 ## 8. Immediate Implementation Checklist
-- [ ] Add `story-v1.schema.json` (Draft 2020-12)
-- [ ] Add `story.py` defaults, schema validator and relationship validation
-- [ ] Add `plan.story` optional compatibility contract
-- [ ] Validate Story in `dwb.check()` and Project Inspector
-- [ ] Include Story image references in `graph.library()` and reviewed ZIP
-- [ ] Add regression tests for IDs, dangling references, images and legacy plans
-- [ ] Verify history + backup/restore round-trip
-- [ ] Run macOS local suite and six cross-platform CI jobs
+รายงาน P2.1: [Story Bible Model v1](PHASE2_1_STORY_MODEL_TH.md)
+- [x] Add `story-v1.schema.json` (Draft 2020-12)
+- [x] Add `story.py` defaults, schema validator and relationship validation
+- [x] Add optional `plan.story` compatibility contract
+- [x] Validate Story in `dwb.check()` and Project Inspector asset accounting
+- [x] Include Story image references in reviewed ZIP without polluting the shot media graph
+- [x] Add regression tests for IDs, dangling references, images and legacy plans
+- [x] Verify history + backup/restore round-trip
+- [x] Run macOS local suite: 140/140 passed; compile + five JS checks passed
+- [ ] Run six cross-platform CI jobs for P2.1
