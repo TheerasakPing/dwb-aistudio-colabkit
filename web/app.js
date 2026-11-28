@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','bible','continuity','storyboard','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','continuity','storyboard','export','screenplay','review','newAsset','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -455,7 +455,17 @@ function storyboardWorkspace(){
     try{await mutate({op:'reorder_shot',id:button.dataset.frameMove,index:Number(button.dataset.target)},live);storyboardWorkspace();}catch(err){error(err);}
   };
 }
-$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
+function exportWorkspace(){
+  const revision=event.review.revision,number=event.number;
+  modal('ส่งออกโปรเจกต์','<p class="note">ไฟล์ทั้งหมดอ้างอิงจาก Revision '+esc(revision)+' · History #'+number+'</p>'+
+    '<div class="export-option"><strong>Screenplay PDF</strong><small>บทภาพยนตร์พร้อมรองรับภาษาไทยและรักษาบรรทัดต้นฉบับ</small><a href="'+url()+'/export/screenplay.pdf">ดาวน์โหลด PDF</a></div>'+
+    '<div class="export-option"><strong>Storyboard PDF</strong><small>ภาพเฟรม ฉาก ระยะเวลา กล้อง เสียง และบันทึกกำกับ</small><a href="'+url()+'/export/storyboard.pdf">ดาวน์โหลด PDF</a></div>'+
+    '<div class="export-option"><strong>Scene Breakdown CSV</strong><small>ฉาก สถานที่ นักแสดง พร็อพ และชุด</small><a href="'+url()+'/export/scenes.csv">ดาวน์โหลด CSV</a></div>'+
+    '<div class="export-option"><strong>Storyboard CSV</strong><small>ลำดับเฟรม ฉาก ระยะเวลา กล้อง เสียง และบันทึก</small><a href="'+url()+'/export/storyboard.csv">ดาวน์โหลด CSV</a></div>'+
+    '<div class="export-option"><strong>Portable Production Package</strong><small>บท Fountain, Story Bible, Storyboard PDF/CSV, BOARD, continuity report, JSON และภาพพร้อม manifest SHA-256</small><a href="'+url()+'/export/package.zip">ดาวน์โหลด ZIP Package</a></div>'+
+    '<p class="continuity-foot">การส่งออกเป็นแบบอ่านอย่างเดียว ไม่สร้าง Revision และไม่แก้ไฟล์ต้นฉบับ</p>','',null);
+}
+$('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('export').onclick=()=>exportWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+

@@ -1,5 +1,6 @@
 """Offline HTTP integration/security tests for the local board server."""
 import base64
+import hashlib
 from io import BytesIO
 import http.client
 import json
@@ -57,7 +58,7 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         connection.close()
         try:
             decoded = json.loads(raw) if raw else None
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, UnicodeDecodeError):
             decoded = raw
         return status, decoded
 
@@ -174,6 +175,74 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(result["plan"]["title"], "Integration Film")
         self.assertEqual(result["number"], 1)
+
+    def test_export_csv_zip_manifest_and_print_view_are_revision_pinned(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        image = Image.new("RGB", (4, 4), (40, 100, 160))
+        stream = BytesIO()
+        image.save(stream, format="PNG")
+        upload = base64.b64encode(stream.getvalue()).decode("ascii")
+        shot = {
+            "id": "S01", "title": "Opening frame", "action": "Mali enters.",
+            "camera": "Wide shot.", "sound": "Room tone.", "aspect": "16:9",
+            "role": "character_reference", "seconds": 5, "image": "",
+            "storyboard_note": "Keep the doorway visible.", "references": [],
+        }
+        status, event = self.request("POST", path, {
+            "version": 1, "op": "shot", "new": True, "shot": shot, "upload": upload,
+        })
+        self.assertEqual(status, 200, event)
+        source_revision = event["review"]["revision"]
+        asset = event["plan"]["shots"][0]["image"]
+
+        status, csv_data = self.request("GET", path + "/export/storyboard.csv")
+        self.assertEqual(status, 200)
+        csv_text = csv_data.decode("utf-8-sig")
+        self.assertIn("frame_order,scene_id,scene_heading,shot_id", csv_text)
+        self.assertIn("Keep the doorway visible.", csv_text)
+        status, scenes_csv = self.request("GET", path + "/export/scenes.csv")
+        self.assertEqual(status, 200)
+        self.assertIn("scene_id,order,act_id,beat_id,heading", scenes_csv.decode("utf-8-sig"))
+
+        status, screenplay_pdf = self.request("GET", path + "/export/screenplay.pdf")
+        self.assertEqual(status, 200)
+        self.assertTrue(screenplay_pdf.startswith(b"%PDF-"))
+        self.assertGreater(len(screenplay_pdf), 1500)
+        status, storyboard_pdf = self.request("GET", path + "/export/storyboard.pdf")
+        self.assertEqual(status, 200)
+        self.assertTrue(storyboard_pdf.startswith(b"%PDF-"))
+        self.assertGreater(len(storyboard_pdf), 1500)
+
+        status, package_data = self.request("GET", path + "/export/package.zip")
+        self.assertEqual(status, 200)
+        from zipfile import ZipFile
+        with ZipFile(BytesIO(package_data)) as archive:
+            names = set(archive.namelist())
+            self.assertTrue({"manifest.json", "shots.json", "SCRIPT.md", "BOARD.html", "BOARD.md",
+                             "STORYBOARD.csv", "SCENES.csv", "STORY_BIBLE.json", "SCREENPLAY.fountain",
+                             "SCREENPLAY.pdf", "STORYBOARD.pdf", "continuity.json", asset}.issubset(names))
+            self.assertTrue(archive.read("SCREENPLAY.pdf").startswith(b"%PDF-"))
+            self.assertTrue(archive.read("STORYBOARD.pdf").startswith(b"%PDF-"))
+            self.assertIn(b"Anuphan", archive.read("SCREENPLAY.pdf"))
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertEqual(manifest["source_revision"], source_revision)
+            self.assertEqual(manifest["source_revision_number"], 2)
+            self.assertEqual(manifest["file_count"], len(manifest["files"]))
+            for item in manifest["files"]:
+                payload = archive.read(item["path"])
+                self.assertEqual(len(payload), item["size"])
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), item["sha256"])
+            self.assertIn(b"@media print", archive.read("BOARD.html"))
+            self.assertEqual(archive.read(asset), (self.workspace / created["id"] / asset).read_bytes())
+
+        status, print_view = self.request("GET", path + "/export/print")
+        self.assertEqual(status, 200)
+        self.assertIn(b"@media print", print_view)
+        status, rows = self.request("GET", path + "/history")
+        self.assertEqual(status, 200)
+        self.assertEqual([row["number"] for row in rows], [2, 1])
 
     def test_storyboard_reorder_notes_and_generated_board_are_revisioned(self):
         status, created = self.create_project()

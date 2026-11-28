@@ -17,6 +17,7 @@ figure{margin:0;padding:18px;align-self:center}img{width:100%;height:auto;displa
 figcaption,dt{font-size:.85rem;color:#4a6263}figcaption{margin-top:8px}
 .detail{padding:22px;border-left:1px solid #d3dad5}dl{margin:13px 0 0}dd{margin:0 0 9px}footer{font-size:.85rem;border-top:1px solid #b6c0ba;padding-top:16px}
 @media(max-width:760px){body{padding:22px 14px}.card{grid-template-columns:1fr}.detail{border-left:0;border-top:1px solid #d3dad5}}
+@media print{body{max-width:none;padding:8mm;background:#fff}.scene-group{break-after:avoid;background:#fff}.card{break-inside:avoid;page-break-inside:avoid}.script{max-width:none}a{color:inherit;text-decoration:none}}
 """
 
 

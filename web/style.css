@@ -276,3 +276,9 @@ body:not(.at-home) dialog select[multiple] { min-height:104px; }
 .frame-order { display:grid; gap:4px; }
 .frame-order button { width:30px; height:27px; padding:0; }
 .frame-order button:disabled { opacity:.3; cursor:not-allowed; }
+
+/* Revision-pinned export options */
+.export-option { display:grid; gap:4px; padding:12px 0; border-top:1px solid var(--line); }
+.export-option strong { font-size:13px; }
+.export-option small { color:var(--quiet); font-size:11px; }
+.export-option a { color:var(--signal); font-size:12px; }

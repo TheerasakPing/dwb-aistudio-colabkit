@@ -27,6 +27,7 @@ import project_backup
 import story as story_model
 import screenplay
 import continuity
+import project_export
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -439,7 +440,38 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_data(200,f.read_bytes(),"image/png")
                 return
             with MUTATIONS, dwb.locked(root):
-                if not post and tail == ["continuity"]:
+                if not post and tail == ["export", "screenplay.pdf"]:
+                    event = history.current(root)
+                    self.send_data(200, project_export.screenplay_pdf(
+                        event["plan"], event["script"], event["review"]["revision"]),
+                        "application/pdf", download_name="screenplay.pdf")
+                    return
+                elif not post and tail == ["export", "storyboard.pdf"]:
+                    event = history.current(root)
+                    self.send_data(200, project_export.storyboard_pdf(
+                        root, event["plan"], event["review"]["revision"]),
+                        "application/pdf", download_name="storyboard.pdf")
+                    return
+                elif not post and tail == ["export", "scenes.csv"]:
+                    event = history.current(root)
+                    self.send_data(200, project_export.scene_breakdown_csv(event["plan"]),
+                                   "text/csv; charset=utf-8", download_name="scene-breakdown.csv")
+                    return
+                elif not post and tail == ["export", "storyboard.csv"]:
+                    event = history.current(root)
+                    self.send_data(200, project_export.storyboard_csv(event["plan"]),
+                                   "text/csv; charset=utf-8", download_name="storyboard.csv")
+                    return
+                elif not post and tail == ["export", "package.zip"]:
+                    event = history.current(root)
+                    package = project_export.package_bytes(root, event)
+                    self.send_data(200, package, "application/zip", download_name="film-studio-export.zip")
+                    return
+                elif not post and tail == ["export", "print"]:
+                    history.current(root)
+                    self.send_data(200, (root / "BOARD.html").read_bytes(), "text/html; charset=utf-8")
+                    return
+                elif not post and tail == ["continuity"]:
                     result = continuity.analyze(history.current(root)["plan"])
                 elif not post and tail == ["screenplay", "outline"]:
                     result = screenplay.parse_fountain(history.current(root)["script"])
