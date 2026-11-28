@@ -3,7 +3,7 @@
 วันที่เริ่มดำเนินงาน: 2026-11-28  
 Repository: `TheerasakPing/dwb-aistudio-colabkit`  
 Branch: `dev`  
-สถานะ: **กำลังดำเนินการ — Provider Contract / H3 Compatibility / Generation Manifest slice ผ่าน local tests**
+สถานะ: **กำลังดำเนินการ — Provider Contract / H3 Compatibility / Generation Manifest slice ผ่าน Local 204/204 และ CI 6/6 jobs (run `46154211098`)**
 
 ## 1. ขอบเขตและข้อห้าม
 
@@ -62,6 +62,15 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 5. ไม่มี secret ใน repository และไม่มี GPU execution ที่เริ่มโดยไม่ได้รับอนุญาต
 6. Local tests, CI matrix, browser E2E และ evidence report ผ่านก่อนเสนอผู้ใช้ตรวจรับ
 
-## 6. ข้อจำกัดของหลักฐานในปัจจุบัน
+## 6. หลักฐานตรวจสอบ
+
+- Local: `python -m unittest discover -s tests -q` — 204/204 PASS
+- Python: `python -m compileall -q .` — PASS
+- JavaScript: `node --check web/*.js` — PASS
+- `git diff --check` — PASS
+- GitHub Actions: run `46154211098` — 6/6 jobs PASS, 204 tests/job, Python 3.11/3.12 × Windows/macOS/Ubuntu
+- Phase 2 real-browser E2E: Chromium 148 / Playwright 1.60 — create/approve/reject PASS, zero browser errors
+
+## 7. ข้อจำกัดของหลักฐานในปัจจุบัน
 
 การทดสอบ H3 ในรอบนี้เป็น offline adapter/queue contract test และจำลอง worker receipt เพื่อยืนยันการ map ไฟล์กับ manifest เท่านั้น ยังไม่ได้เชื่อม Google Colab หรือ GPU จริง จึงยังไม่ถือว่า Phase 3 ผ่าน
