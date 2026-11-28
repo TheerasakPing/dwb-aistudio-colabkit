@@ -41,9 +41,13 @@ def movie_path(root, key):
     return root / "renders" / "cuts" / ("review-" + key + ".mp4")
 
 
-def run(command, folder):
-    result = subprocess.run(command, cwd=folder, capture_output=True, encoding="utf-8",
-                            errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+def run(command, folder, *, timeout_seconds=600):
+    try:
+        result = subprocess.run(command, cwd=folder, capture_output=True, encoding="utf-8",
+                                errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                                timeout=timeout_seconds)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError(f"คำสั่ง FFmpeg/ffprobe ใช้เวลาเกิน {timeout_seconds} วินาที") from exc
     if result.returncode:
         raise ValueError("รวมคลิปไม่ได้ · " + result.stderr.strip()[-750:])
     return result.stdout
