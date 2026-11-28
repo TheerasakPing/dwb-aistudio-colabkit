@@ -2,7 +2,7 @@
 วันที่: 2026-11-28
 Repository: TheerasakPing/dwb-aistudio-colabkit
 Branch: dev
-สถานะ: Local verification passed; cross-platform CI pending; browser visual E2E deferred
+สถานะ: Local + cross-platform CI passed; browser visual E2E deferred
 
 ## 1. ขอบเขตที่ส่งมอบ
 - Story Bible UI แบบแยกหมวด: Character, Location, Prop และ Wardrobe
@@ -33,7 +33,7 @@ Branch: dev
 - Python compile: PASS.
 - JavaScript syntax: 5/5 PASS.
 - `git diff --check`: PASS.
-- Cross-platform GitHub Actions: pending push of this change.
+- Cross-platform GitHub Actions run `46145038988`: 6/6 jobs passed; 151/151 tests per job; five JavaScript syntax checks passed per job.
 - [ ] Browser visual E2E for Story Bible and Scene relationship selectors.
 
 ## 5. Scope boundary
