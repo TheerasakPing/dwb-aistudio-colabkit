@@ -123,7 +123,7 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         new_worker = "d" * 32
         workers = self.drive.folder(SESSION) / "workers"
         dwb.save(workers / (new_worker + ".json"), dwb.encoded({
-            "worker": new_worker, "session": SESSION, "time": time.time(),
+            "worker": new_worker, "session": SESSION, "time": time.time() + 2.0,
             "phase": "ready", "gpu": "l4", "upscale": True,
         }))
         self.assertEqual(live_queue.worker_status(self.drive, {"id": SESSION, "worker": WORKER})["worker"], new_worker)
@@ -132,7 +132,7 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         new_worker = "d" * 32
         workers = self.drive.folder(SESSION) / "workers"
         dwb.save(workers / (new_worker + ".json"), dwb.encoded({
-            "worker": new_worker, "session": SESSION, "time": time.time(),
+            "worker": new_worker, "session": SESSION, "time": time.time() + 2.0,
             "phase": "ready", "gpu": "l4", "upscale": True,
         }))
         state = live_queue.load(self.root)
@@ -150,7 +150,7 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         new_worker = "d" * 32
         workers = self.drive.folder(SESSION) / "workers"
         dwb.save(workers / (new_worker + ".json"), dwb.encoded({
-            "worker": new_worker, "session": SESSION, "time": time.time(),
+            "worker": new_worker, "session": SESSION, "time": time.time() + 2.0,
             "phase": "ready", "gpu": "l4", "upscale": True,
         }))
         state = live_queue.load(self.root)
