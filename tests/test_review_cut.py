@@ -36,13 +36,13 @@ class ReviewExportManifestTests(unittest.TestCase):
         path = review_cut.manifest_path(self.root, self.spec["key"])
         saved = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(saved, manifest)
-        self.assertEqual(manifest["schema"], "dwb.review-export.v1")
+        self.assertEqual(manifest["schema"], "dwb.review-export.v2")
         self.assertEqual(manifest["sources"][0]["sha256"], hashlib.sha256(self.source.read_bytes()).hexdigest())
         self.assertEqual(manifest["output"]["sha256"], hashlib.sha256(self.output.read_bytes()).hexdigest())
         self.assertEqual(manifest["output"]["bytes"], self.output.stat().st_size)
         self.assertEqual(manifest["sources"][0]["generation_id"], self.source_id)
-        self.assertEqual(manifest["timeline"], [{"shot_id": "shot-01", "trim_start_seconds": 0.5,
-                                                  "trim_end_seconds": 3.5}])
+        self.assertEqual(manifest["timeline"], [{"segment_id": None, "shot_id": "shot-01",
+                                                  "trim_start_seconds": 0.5, "trim_end_seconds": 3.5}])
 
     def test_manifest_refuses_missing_source_instead_of_recording_incomplete_export(self):
         self.source.unlink()
@@ -115,3 +115,46 @@ class TimelineOrderTests(unittest.TestCase):
             review_cut.sequence(self.root, self.shots, order=["shot-01", "shot-01"])
         with self.assertRaisesRegex(ValueError, "ครบและไม่ซ้ำ"):
             review_cut.sequence(self.root, self.shots, order=["shot-01"])
+
+
+class TimelineSplitTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "renders" / "cuts").mkdir(parents=True)
+        self.token = "a" * 32
+        (self.root / "renders" / (self.token + ".mp4")).write_bytes(b"immutable-source")
+        live_queue.save(self.root, {"session": None, "selected": {}, "jobs": [
+            {"id": self.token, "shot": "shot-01", "take": 1, "status": "done"}]})
+        self.shots = [{"id": "shot-01", "title": "Opening"}]
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_split_segments_keep_same_generation_and_change_export_identity(self):
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "8.0"}, {})):
+            whole = review_cut.sequence(self.root, self.shots)
+            split = review_cut.sequence(self.root, self.shots, segments=[
+                {"segment_id":"segment-a", "shot":"shot-01", "start":0, "end":4},
+                {"segment_id":"segment-b", "shot":"shot-01", "start":4, "end":8},
+            ])
+        self.assertEqual(len(split["rows"]), 2)
+        self.assertEqual([row["id"] for row in split["rows"]], [self.token, self.token])
+        self.assertEqual([(row["trim_start"], row["trim_end"]) for row in split["rows"]], [(0.0,4.0),(4.0,8.0)])
+        self.assertNotEqual(whole["key"], split["key"])
+        self.assertEqual((self.root / "renders" / (self.token + ".mp4")).read_bytes(), b"immutable-source")
+
+    def test_split_rejects_duplicate_ids_unknown_shots_and_invalid_ranges(self):
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "8.0"}, {})):
+            duplicate = [{"segment_id":"segment-a", "shot":"shot-01", "start":0, "end":3},
+                         {"segment_id":"segment-a", "shot":"shot-01", "start":3, "end":8}]
+            with self.assertRaisesRegex(ValueError, "ไม่ซ้ำ"):
+                review_cut.sequence(self.root, self.shots, segments=duplicate)
+            with self.assertRaisesRegex(ValueError, "ไม่มีอยู่"):
+                review_cut.sequence(self.root, self.shots, segments=[{"segment_id":"segment-x", "shot":"missing", "start":0, "end":2}])
+            with self.assertRaisesRegex(ValueError, "ช่วง Split Clip"):
+                review_cut.sequence(self.root, self.shots, segments=[{"segment_id":"segment-x", "shot":"shot-01", "start":3, "end":2}])
+            with self.assertRaisesRegex(ValueError, "เกินความยาว"):
+                review_cut.sequence(self.root, self.shots, segments=[{"segment_id":"segment-x", "shot":"shot-01", "start":0, "end":9}])

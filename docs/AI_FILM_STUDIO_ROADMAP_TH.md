@@ -177,3 +177,10 @@
 - [ ] สร้าง baseline test plan และรัน static checks
 - [ ] สรุปความเสี่ยง/บั๊กที่พบ พร้อม severity และวิธีทำซ้ำ
 - [ ] เสนอ Phase 0 implementation เป็น PR แยกจาก roadmap
+
+
+## Phase 4.5 — Split Clip
+- [x] Non-destructive split เป็น Timeline segments ที่อ้างอิง Generation เดิม
+- [x] Segment-aware sequence identity และ Export Manifest v2
+- [ ] Browser E2E interaction และการจัดการ Segment แบบเต็มรูปแบบ
+- [ ] Transition / multi-track / undo-redo

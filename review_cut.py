@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import threading
+import re
 
 import live_queue
 import ffmpeg_setup
@@ -15,12 +16,12 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots, upscale=False, trims=None, order=None):
+def sequence(root, shots, upscale=False, trims=None, order=None, segments=None):
     state = live_queue.load(root)
+    by_id = {shot["id"]: shot for shot in shots}
     if order is not None:
         if not isinstance(order, list) or any(not isinstance(item, str) for item in order):
             raise ValueError("ลำดับ Timeline ไม่ถูกต้อง")
-        by_id = {shot["id"]: shot for shot in shots}
         if len(order) != len(shots) or len(set(order)) != len(order) or set(order) != set(by_id):
             raise ValueError("ลำดับ Timeline ต้องมี Shot ID ครบและไม่ซ้ำ")
         shots = [by_id[item] for item in order]
@@ -54,13 +55,35 @@ def sequence(root, shots, upscale=False, trims=None, order=None):
             raise ValueError("จุดจบต้องมากกว่าจุดเริ่มตัด")
         if duration is not None and end is not None and end > duration + 0.05:
             raise ValueError("จุดจบตัดเกินความยาวของเทค " + sid)
-        rows.append(dict(shot=sid, title=shot["title"], native=native,id=job and job["id"],
+        rows.append(dict(segment_id="segment-" + sid, shot=sid, title=shot["title"], native=native,id=job and job["id"],
                          take=job and job["take"], selected=bool(selected), duration=duration,
                          trim_start=float(start), trim_end=float(end) if end is not None else duration))
+    if segments is not None:
+        if not isinstance(segments, list) or not segments:
+            raise ValueError("รายการ Timeline segments ไม่ถูกต้อง")
+        source_rows = {row["shot"]: row for row in rows}
+        seen = set(); expanded = []
+        for segment in segments:
+            if not isinstance(segment, dict):
+                raise ValueError("ข้อมูล Split Clip ไม่ถูกต้อง")
+            segment_id, sid = segment.get("segment_id"), segment.get("shot")
+            if not isinstance(segment_id, str) or not re.fullmatch(r"segment-[A-Za-z0-9_-]{1,100}", segment_id) or segment_id in seen:
+                raise ValueError("Segment ID ต้องถูกต้องและไม่ซ้ำ")
+            if sid not in source_rows:
+                raise ValueError("Split Clip อ้างอิง Shot ที่ไม่มีอยู่")
+            source = source_rows[sid]
+            a, b = segment.get("start"), segment.get("end")
+            if type(a) not in (int, float) or type(b) not in (int, float) or a < 0 or b <= a:
+                raise ValueError("ช่วง Split Clip ไม่ถูกต้อง")
+            if source["duration"] is None or b > source["duration"] + 0.05:
+                raise ValueError("ช่วง Split Clip เกินความยาวเทคต้นฉบับ")
+            seen.add(segment_id)
+            expanded.append({**source, "segment_id": segment_id, "trim_start": float(a), "trim_end": float(b)})
+        rows = expanded
     key = None
     if rows and all(row["id"] and row["trim_end"] is not None for row in rows):
-        identity = [(row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows]
-        key = hashlib.sha256(("review-v2:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
+        identity = [(row["segment_id"], row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows]
+        key = hashlib.sha256(("review-v3:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
     return dict(rows=rows, key=key, ready=bool(key and movie_path(root, key).is_file()))
 
 
@@ -97,17 +120,18 @@ def write_manifest(root, spec, target, probe):
         if not source.is_file():
             raise ValueError("ไฟล์เทคต้นทางหายก่อนสร้าง Export Manifest: " + row["id"])
         video, audio = streams(probe, source)
-        sources.append({"shot_id": row["shot"], "title": row["title"], "take": row["take"],
+        sources.append({"shot_id": row["shot"], "segment_id": row.get("segment_id"), "title": row["title"], "take": row["take"],
                         "generation_id": row["id"], "path": source.relative_to(root).as_posix(),
                         "sha256": file_sha256(source), "media": media_summary(video, audio)})
     output_video, output_audio = streams(probe, target)
     output = {"path": target.relative_to(root).as_posix(), "sha256": file_sha256(target),
               "bytes": target.stat().st_size, "media": media_summary(output_video, output_audio)}
-    manifest = {"schema": "dwb.review-export.v1", "created_at": int(time.time()),
+    manifest = {"schema": "dwb.review-export.v2", "created_at": int(time.time()),
                 "sequence_key": spec["key"], "profile": "review-native-or-upscale",
                 "shot_count": len(sources), "sources": sources,
-                "timeline": [{"shot_id": row["shot"], "trim_start_seconds": row["trim_start"],
-                              "trim_end_seconds": row["trim_end"]} for row in spec["rows"]],
+                "timeline": [{"segment_id": row.get("segment_id"), "shot_id": row["shot"],
+                              "trim_start_seconds": row["trim_start"], "trim_end_seconds": row["trim_end"]}
+                             for row in spec["rows"]],
                 "output": output}
     destination = manifest_path(root, spec["key"])
     temporary = destination.with_suffix(destination.suffix + ".tmp")

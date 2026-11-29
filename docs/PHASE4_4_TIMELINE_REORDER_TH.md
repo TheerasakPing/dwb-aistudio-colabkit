@@ -22,3 +22,10 @@
 - [x] ลำดับใหม่เปลี่ยน sequence identity
 - [ ] Browser E2E interaction
 - [ ] CI matrix ผ่าน
+
+## Phase 4.5 — Split Clip (Increment 1)
+- Review Cut รองรับการแยกช่วงของเทคเดียวเป็นสอง Timeline segments โดยเริ่มจากจุดกึ่งกลางช่วงที่เลือก
+- Segment แต่ละส่วนอ้างอิง Shot และ Generation ID ต้นฉบับเดิม ไม่มีการคัดลอกหรือแก้ไขไฟล์ต้นฉบับ และไม่สร้าง Generation ใหม่
+- Backend ตรวจ Segment ID ไม่ซ้ำ, Shot ต้นทางมีอยู่, ช่วงเวลาเป็นตัวเลขและไม่เกินความยาวเทค
+- ลำดับและขอบเขตของแต่ละ Segment รวมอยู่ใน Sequence Key; Export Manifest v2 ระบุ Segment ID และ Source Shot
+- Transition, การลากเรียง Segment หลัง Split, การกำหนดตำแหน่ง Blade เอง และ Undo/redo ยังเป็นงานถัดไป
