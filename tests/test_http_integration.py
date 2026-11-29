@@ -68,6 +68,24 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
                             {"title": "Integration Film", "script": "Scene one"},
                             origin=origin)
 
+    def test_diagnostics_reports_safe_runtime_and_workspace_health(self):
+        status, result = self.request("GET", "/api/diagnostics")
+        self.assertEqual(status, 200)
+        self.assertEqual(result["status"], "healthy")
+        self.assertTrue(result["workspace"]["readable_writable"])
+        self.assertTrue(result["workspace"]["projects_directory"])
+        self.assertTrue(result["workspace"]["examples_directory"])
+        self.assertTrue(result["checks"]["loopback_only"])
+        self.assertIn("python", result)
+        self.assertNotIn("workspace_path", result)
+
+    def test_unexpected_server_error_returns_safe_actionable_500(self):
+        with patch.object(app.Handler, "dispatch", side_effect=RuntimeError("secret internal detail")):
+            status, result = self.request("GET", "/api/diagnostics")
+        self.assertEqual(status, 500)
+        self.assertIn("Diagnostics", result["error"])
+        self.assertNotIn("secret internal detail", result["error"])
+
     def test_server_factory_binds_only_to_ipv4_loopback(self):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
         self.assertEqual(self.server.workspace, self.workspace.resolve())

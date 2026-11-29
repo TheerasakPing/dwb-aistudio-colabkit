@@ -5,6 +5,9 @@ import binascii
 from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
+import logging
+import platform
+import sys
 from functools import lru_cache
 import json
 import math
@@ -38,6 +41,7 @@ import agent_orchestrator
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
 MUTATIONS = threading.RLock()
+LOGGER = logging.getLogger("dwb.ai_film_studio")
 BACKUP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,180}\.zip")
 STORY_BIBLE_COLLECTIONS = {"characters", "locations", "props", "wardrobe"}
 
@@ -342,6 +346,7 @@ def change(root, old, body):
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
+        # Request bodies, query strings and project paths are intentionally not logged.
         pass
 
     def send_data(self, code, data, mime, download_name=None):
@@ -377,6 +382,26 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 32*1024*1024:
                 raise ValueError("ขนาดคำขอเกินกำหนด")
             body = json.loads(self.rfile.read(size))
+        if path == "/api/diagnostics" and not post:
+            workspace_ok = workspace.is_dir() and os.access(workspace, os.R_OK | os.W_OK)
+            projects = workspace / "projects"
+            examples = workspace / "examples"
+            result = {
+                "status": "healthy" if workspace_ok and projects.is_dir() and examples.is_dir() else "degraded",
+                "app": "DWB AI Studio Colab Kit",
+                "python": platform.python_version(),
+                "python_implementation": platform.python_implementation(),
+                "platform": sys.platform,
+                "architecture": platform.machine(),
+                "workspace": {"readable_writable": workspace_ok,
+                              "projects_directory": projects.is_dir(),
+                              "examples_directory": examples.is_dir()},
+                "ffmpeg": ffmpeg_setup.status().get("state", "unknown"),
+                "checks": {"loopback_only": self.server.server_address[0] == "127.0.0.1",
+                           "backup_directory": (workspace / "backups").is_dir()},
+            }
+            self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+            return
         if path == "/fonts/Anuphan.ttf" and not post:
             self.send_data(200, (HERE / "web/fonts/Anuphan.ttf").read_bytes(), "font/ttf")
             return
@@ -750,8 +775,18 @@ class Handler(BaseHTTPRequestHandler):
             return  # The browser closed a request during navigation.
         except (OSError, ValueError, KeyError, TypeError, ImportError, binascii.Error) as exc:
             code = 409 if isinstance(exc,FileExistsError) else 404 if isinstance(exc,FileNotFoundError) else 403 if isinstance(exc,PermissionError) else 400
+            LOGGER.warning("request_rejected method=%s path=%s error_type=%s status=%s",
+                           self.command, urlsplit(self.path).path[:240], type(exc).__name__, code)
             try:
                 self.send_data(code,dwb.encoded({"error":str(exc) or "ไม่พบข้อมูล"}),"application/json")
+            except ConnectionError:
+                return
+        except Exception as exc:
+            LOGGER.exception("request_failed method=%s path=%s error_type=%s",
+                             self.command, urlsplit(self.path).path[:240], type(exc).__name__)
+            try:
+                self.send_data(500, dwb.encoded({"error": "เกิดข้อผิดพลาดภายในระบบ กรุณาลองใหม่ หากเกิดซ้ำให้ตรวจ Diagnostics"}),
+                               "application/json; charset=utf-8")
             except ConnectionError:
                 return
     def do_GET(self):
@@ -778,6 +813,7 @@ def create_server(workspace, port=4197, drive_config=None):
     """Create the production localhost-only HTTP server."""
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.workspace = Path(workspace).resolve()
+    server.started_at = time.time()
     server.drive_config = drive_config
     return server
 
