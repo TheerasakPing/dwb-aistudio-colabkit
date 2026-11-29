@@ -121,10 +121,11 @@
 - [x] Timeline Editor: Split Clip และ Cut/Crossfade transition; รักษาคู่ Transition เดิมเมื่อ reorder
 - [ ] Multi-track editing สำหรับภาพ/เสียงหลายเลเยอร์
 - [ ] Audio track, dialogue, ambience, music และระดับเสียง
-- [ ] FFmpeg export presets: preview, social vertical, landscape master
+- [x] FFmpeg export presets: preview, social vertical, landscape master
 - [ ] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export
 - [x] Export manifest สำหรับ Review Cut พร้อมรายการ source take/generation, SHA-256, ขนาดไฟล์ และ media metadata
-- [ ] Export manifest สำหรับทุก profile และ asset ประเภทเสียง/ภาพเพิ่มเติม
+- [x] Export manifest ระบุ profile และ encoding settings สำหรับ Preview/Social Vertical/Landscape Master
+- [ ] Export manifest สำหรับ asset เสียง/ภาพเพิ่มเติมและ multi-track
 
 **ผ่านเมื่อ:** รวมคลิปจริงได้ตรงลำดับ เสียง sync และ manifest สอดคล้องกับไฟล์ส่งออก
 
@@ -209,3 +210,9 @@
 - [x] Reorder รักษา Transition เฉพาะคู่ Segment เดิมที่ยังติดกัน
 - [x] Unit + Chromium E2E สำหรับ Approval/Timeline behavior
 - [ ] Audio/Multitrack, Export profiles, Media validation และ Manifest ครบทุก profile (ยังเป็น Exit Criteria)
+
+## Phase 4.9 — Export Profiles
+- [x] Preview 720p/24, Social Vertical 1080×1920/30, Landscape Master 1080p/24
+- [x] Profile-specific Sequence Key และ Export Manifest
+- [x] FFmpeg + ffprobe integration test ครบทั้ง 3 profiles
+- [ ] Multi-track audio และ media validation เป็นงานปิด Phase 4

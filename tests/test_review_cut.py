@@ -212,3 +212,49 @@ class ExportApprovalGateTests(unittest.TestCase):
                 review_cut.validate_export_approval({"rows": [
                     {"shot": "S01", "take": 2, "review_status": status}
                 ]})
+
+class ExportProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "renders" / "cuts").mkdir(parents=True)
+        self.token = "d" * 32
+        (self.root / "renders" / (self.token + ".mp4")).write_bytes(b"profile-source")
+        live_queue.save(self.root, {"session": None, "selected": {}, "jobs": [
+            {"id": self.token, "shot": "S01", "take": 1, "status": "done", "review_status": "approved"}]})
+        self.shots = [{"id": "S01", "title": "Opening"}]
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_profiles_have_distinct_export_identity_and_settings(self):
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "4.0"}, {})):
+            preview = review_cut.sequence(self.root, self.shots, profile="preview")
+            vertical = review_cut.sequence(self.root, self.shots, profile="social_vertical")
+            master = review_cut.sequence(self.root, self.shots, profile="landscape_master")
+        self.assertEqual(preview["profile_settings"], {"width":1280,"height":720,"fps":24,"crf":26})
+        self.assertEqual(vertical["profile_settings"], {"width":1080,"height":1920,"fps":30,"crf":20})
+        self.assertEqual(master["profile_settings"], {"width":1920,"height":1080,"fps":24,"crf":18})
+        self.assertEqual(len({preview["key"], vertical["key"], master["key"]}), 3)
+
+    def test_unknown_profile_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Export Profile"):
+            review_cut.sequence(self.root, self.shots, profile="cinema-ultra")
+
+
+class MediaValidationTests(unittest.TestCase):
+    def test_rejects_invalid_video_metadata(self):
+        with self.assertRaisesRegex(ValueError, "FPS"):
+            review_cut.validate_media_tracks([({"width":1280,"height":720,"duration":"2","avg_frame_rate":"0/0"}, {})])
+
+    def test_rejects_audio_video_duration_drift(self):
+        video = {"width":1280,"height":720,"duration":"2.0","avg_frame_rate":"24/1"}
+        audio = {"duration":"3.0"}
+        with self.assertRaisesRegex(ValueError, "Audio/Video"):
+            review_cut.validate_media_tracks([(video,audio)], require_audio_sync=True)
+
+    def test_accepts_valid_silent_or_synchronized_source(self):
+        video = {"width":1280,"height":720,"duration":"2.0","avg_frame_rate":"24/1"}
+        review_cut.validate_media_tracks([(video,{})], require_audio_sync=True)
+        review_cut.validate_media_tracks([(video,{"duration":"2.05"})], require_audio_sync=True)

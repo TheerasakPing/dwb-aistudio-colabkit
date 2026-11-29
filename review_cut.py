@@ -16,7 +16,12 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, transitions=None):
+def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, transitions=None, profile="landscape_master"):
+    profiles = {"preview": {"width": 1280, "height": 720, "fps": 24, "crf": 26},
+                "social_vertical": {"width": 1080, "height": 1920, "fps": 30, "crf": 20},
+                "landscape_master": {"width": 1920, "height": 1080, "fps": 24, "crf": 18}}
+    if profile not in profiles:
+        raise ValueError("Export Profile ไม่รองรับ")
     state = live_queue.load(root)
     by_id = {shot["id"]: shot for shot in shots}
     if order is not None:
@@ -103,9 +108,9 @@ def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, 
     key = None
     if rows and all(row["id"] and row["trim_end"] is not None for row in rows):
         identity = {"segments": [(row["segment_id"], row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows],
-                    "transitions": normalized_transitions}
-        key = hashlib.sha256(("review-v4:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
-    return dict(rows=rows, transitions=normalized_transitions, key=key, ready=bool(key and movie_path(root, key).is_file()))
+                    "transitions": normalized_transitions, "profile": profile}
+        key = hashlib.sha256(("review-v5:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
+    return dict(rows=rows, transitions=normalized_transitions, profile=profile, profile_settings=profiles[profile], key=key, ready=bool(key and movie_path(root, key).is_file()))
 
 
 def validate_export_approval(spec):
@@ -158,7 +163,8 @@ def write_manifest(root, spec, target, probe):
     output = {"path": target.relative_to(root).as_posix(), "sha256": file_sha256(target),
               "bytes": target.stat().st_size, "media": media_summary(output_video, output_audio)}
     manifest = {"schema": "dwb.review-export.v2", "created_at": int(time.time()),
-                "sequence_key": spec["key"], "profile": "review-native-or-upscale",
+                "sequence_key": spec["key"], "profile": spec.get("profile", "landscape_master"),
+                "profile_settings": spec.get("profile_settings", {}),
                 "shot_count": len({row["shot"] for row in spec["rows"]}),
                 "segment_count": len(sources), "sources": sources,
                 "timeline": [{"segment_id": row.get("segment_id"), "shot_id": row["shot"],
@@ -195,6 +201,30 @@ def streams(probe, path):
     return video, next((s for s in tracks if s["codec_type"] == "audio"), {})
 
 
+def validate_media_tracks(tracks, *, require_audio_sync=False):
+    """Reject missing/invalid video metadata and material audio/video duration drift."""
+    for index, (video, audio) in enumerate(tracks, 1):
+        try:
+            width, height = int(video.get("width", 0)), int(video.get("height", 0))
+            duration = float(video.get("duration", 0))
+            rate = video.get("avg_frame_rate") or video.get("r_frame_rate")
+            numerator, denominator = (float(part) for part in rate.split("/", 1))
+            fps = numerator / denominator if denominator else 0
+        except (AttributeError, TypeError, ValueError, ZeroDivisionError):
+            raise ValueError(f"ตรวจข้อมูลภาพ/ระยะเวลา/FPS ของ Source #{index} ไม่ได้") from None
+        if width <= 0 or height <= 0 or duration <= 0 or fps <= 0:
+            raise ValueError(f"Source #{index} มีความละเอียด ระยะเวลา หรือ FPS ไม่ถูกต้อง")
+        if audio:
+            try:
+                audio_duration = float(audio.get("duration", 0))
+            except (TypeError, ValueError):
+                raise ValueError(f"อ่านระยะเวลาเสียงของ Source #{index} ไม่ได้") from None
+            if audio_duration <= 0:
+                raise ValueError(f"Source #{index} มี Audio track แต่ระยะเวลาไม่ถูกต้อง")
+            if require_audio_sync and abs(audio_duration - duration) > max(0.25, duration * 0.01):
+                raise ValueError(f"Audio/Video ของ Source #{index} คลาดกันเกินเกณฑ์ 250 ms หรือ 1%")
+
+
 def signature(tracks):
     video, audio = tracks
     return ([video.get(k) for k in ("codec_name", "extradata_hash", "width", "height", "pix_fmt",
@@ -217,6 +247,7 @@ def export(root, spec):
         ffmpeg, probe = tools
         inputs = [renders / (row["id"] + ".mp4") for row in spec["rows"]]
         tracks = [streams(probe, path) for path in inputs]
+        validate_media_tracks(tracks, require_audio_sync=True)
         target.parent.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=target.parent) as temp:
             work = Path(temp)
@@ -225,14 +256,16 @@ def export(root, spec):
             has_trim = any(row["trim_start"] > 0 or row["trim_end"] < float(v["duration"]) - 0.05
                            for row, (v, _) in zip(spec["rows"], tracks))
             has_transition = any(item["type"] == "crossfade" for item in spec.get("transitions", []))
-            compatible = (not has_trim and not has_transition and video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
+            compatible = (spec.get("profile") == "source" and not has_trim and not has_transition
+                          and video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
                           and all(signature(pair) == signature(tracks[0]) for pair in tracks))
             # Generated IDs and temporary filenames contain only ASCII hex or digits.
             names = [os.path.relpath(p, work).replace(os.sep, "/") for p in inputs]
             if not compatible:
-                width, height = ((video[k] + 1) // 2 * 2 for k in ("width", "height"))
+                settings = spec.get("profile_settings") or {"width": 1920, "height": 1080, "fps": 24, "crf": 18}
+                width, height, fps = settings["width"], settings["height"], settings["fps"]
                 vf = (f"scale={width}:{height}:force_original_aspect_ratio=decrease:"
-                      f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24")
+                      f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps}")
                 names = []
                 for index, (path, (v, a), row) in enumerate(zip(inputs, tracks, spec["rows"])):
                     name = f"{index}.mp4"
@@ -245,7 +278,7 @@ def export(root, spec):
                     run(cmd + ["-map", "0:v:0", "-map", "0:a:0" if a else "1:a:0",
                                "-vf", vf + ",tpad=stop_mode=clone:stop_duration=" + str(length),
                                "-af", "apad", "-t", str(length), "-c:v", "libx264", "-preset", "veryfast",
-                               "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000",
+                               "-crf", str(settings["crf"]), "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000",
                                "-ac", "2", "-b:a", "192k", name], work)
                     names.append(name)
             if has_transition:
@@ -269,7 +302,7 @@ def export(root, spec):
                     current_v, current_a = next_v, next_a
                 command = ff + sum((["-i", name] for name in names), []) + ["-filter_complex", ";".join(graph),
                     "-map", f"[{current_v}]", "-map", f"[{current_a}]", "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", "review.mp4"]
+                    "-crf", str((spec.get("profile_settings") or {}).get("crf", 18)), "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", "review.mp4"]
                 run(command, work)
             else:
                 (work / "clips.txt").write_text("".join(f"file '{name}'\n" for name in names), encoding="ascii")
@@ -277,7 +310,10 @@ def export(root, spec):
                           "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", "review.mp4"], work)
             result = work / "review.mp4"
             out_video, out_audio = streams(probe, result)
-            if not out_audio or float(out_video["duration"]) <= 0:
-                raise ValueError("ตรวจภาพและเสียงของคลิปรวมไม่ผ่าน")
+            validate_media_tracks([(out_video, out_audio)], require_audio_sync=True)
+            expected = spec.get("profile_settings", {})
+            if expected and (int(out_video.get("width", 0)) != expected["width"] or
+                             int(out_video.get("height", 0)) != expected["height"]):
+                raise ValueError("ความละเอียดไฟล์ส่งออกไม่ตรงกับ Export Profile")
             os.replace(result, target)
         return write_manifest(root, spec, target, probe)

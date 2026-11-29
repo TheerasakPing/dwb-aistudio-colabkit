@@ -460,7 +460,8 @@ class Handler(BaseHTTPRequestHandler):
                                                   len(tail)==2, body.get("trims") if post else None,
                                                   body.get("order") if post else None,
                                                   body.get("segments") if post else None,
-                                                  body.get("transitions") if post else None)
+                                                  body.get("transitions") if post else None,
+                                                  body.get("profile", "landscape_master") if post else "landscape_master")
                 if post and body.get("key"):
                     if not result["key"] or result["key"] != body.get("key"):
                         raise FileExistsError("รายการเทคหรือจุดตัดต่อเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")

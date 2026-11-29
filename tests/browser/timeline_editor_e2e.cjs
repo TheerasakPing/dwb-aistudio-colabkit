@@ -13,11 +13,11 @@ const workspace = path.resolve(__dirname, '../..');
     await page.setContent(`<!doctype html><html><body>
       <button id="openCut">Open</button><dialog id="cutDialog"><button id="closeCut">Close</button>
       <video id="cutVideo"></video><button id="buildCut"></button><a id="saveCut"></a><a id="cutManifest"></a>
-      <p id="cutStatus"></p><select id="cutQuality"><option value="native">Native</option><option value="2x">2x</option></select>
+      <p id="cutStatus"></p><select id="cutQuality"><option value="native">Native</option><option value="2x">2x</option></select><select id="cutProfile"><option value="preview">Preview</option><option value="social_vertical">Vertical</option><option value="landscape_master">Master</option></select>
       <button id="installFFmpeg"></button><p id="ffmpegStatus"></p><div id="ffmpegTools"></div><ol id="cutList"></ol></dialog>
       <script>
         window.id='projects/timeline-fixture'; window.url=()=> '${baseURL}'; window.$=id=>document.getElementById(id); window.showLive=()=>{};
-        window.api=async (path,payload)=>{
+        window.api=async (path,payload)=>{ window.lastPayload=payload;
           if(path==='/api/tools/ffmpeg') return {state:'ready',version:'fixture'};
           const parts=payload?.segments || [{segment_id:'segment-S01',shot:'S01',start:0,end:10},{segment_id:'segment-S02',shot:'S02',start:0,end:10}];
           const rows=parts.map((p,i)=>({id:'generation-'+p.shot,title:p.shot,shot:p.shot,segment_id:p.segment_id,trim_start:p.start,trim_end:p.end,duration:10,take:1,selected:true,native:false,review_status:'approved'}));
@@ -27,6 +27,10 @@ const workspace = path.resolve(__dirname, '../..');
     await page.addScriptTag({path:path.join(workspace,'web/review-cut.js')});
     await page.locator('#openCut').click();
     await page.locator('#cutList li[data-segment="segment-S01"]').waitFor();
+    await page.locator('#cutProfile').selectOption('social_vertical');
+    await page.waitForFunction(()=>window.lastPayload?.profile==='social_vertical');
+    await page.locator('#cutProfile').selectOption('landscape_master');
+    await page.waitForFunction(()=>window.lastPayload?.profile==='landscape_master');
     page.once('dialog', d=>d.accept('4'));
     await page.getByRole('button',{name:/แยกคลิป S01/}).click();
     await page.locator('#cutList li[data-segment="segment-S01-split-a"]').waitFor();
@@ -72,6 +76,6 @@ const workspace = path.resolve(__dirname, '../..');
     order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01-split-a,segment-S02,segment-S01-split-b') throw new Error('Redo history failed: '+order.join(','));
     if(errors.length) throw new Error(errors.join('\n'));
-    console.log(JSON.stringify({result:'PASS',checks:['split at arbitrary time','per-segment trim control','segment reorder','undo reorder','redo reorder','undo split','redo split','transition pair safety on reorder'],browserErrors:errors},null,2));
+    console.log(JSON.stringify({result:'PASS',checks:['split at arbitrary time','per-segment trim control','segment reorder','undo reorder','redo reorder','undo split','redo split','transition pair safety on reorder','export profile selection propagation'],browserErrors:errors},null,2));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e.stack||e);process.exit(1)});

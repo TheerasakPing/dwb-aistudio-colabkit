@@ -3,6 +3,7 @@
   const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut'), manifestLink = $('cutManifest');
   const status = $('cutStatus');
   const quality = $('cutQuality');
+  const profile = $('cutProfile');
   let request = 0, spec = null, trims = {}, shotOrder = [], timelineSegments = null, transitions = null;
   let undoStack = [], redoStack = [], restoringHistory = false;
   function snapshot() { return {segments: JSON.parse(JSON.stringify(timelineSegments || [])), transitions: JSON.parse(JSON.stringify(transitions || []))}; }
@@ -183,7 +184,7 @@
     actions();
     status.textContent = create ? 'กำลังรวมภาพและเสียงบนเครื่อง…' : 'กำลังตรวจเทค…';
     try {
-      const payload = {trims, order:shotOrder};
+      const payload = {trims, order:shotOrder, profile:profile.value};
       if (timelineSegments) payload.segments = timelineSegments;
       if (transitions) payload.transitions = transitions;
       if (create) payload.key = spec.key;
@@ -216,6 +217,7 @@
     fetchCut(false);
     checkTools();
   };
+  profile.onchange=()=>{spec=null;player.pause();player.removeAttribute('src');player.load();build.hidden=player.hidden=save.hidden=manifestLink.hidden=true;fetchCut(false);};
   quality.onchange=()=>{
     mergeAfterInstall=false;spec=null;
     player.pause();player.removeAttribute('src');player.load();
