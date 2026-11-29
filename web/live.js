@@ -257,7 +257,9 @@ function livePanel(state) {
     const name=(shot?'':j.shot+' · ')+'เทค '+j.take;
     return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':j.gpu==='t4'?'พรีวิว T4':'ต้นฉบับ')+'</em></div>'+
       '<small class="take-meta">'+esc('ฉบับ '+j.version+' · '+label+(j.attempt>1?' · ครั้งที่ '+j.attempt:'')+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
-      '<div class="take-actions">'+actions+'</div>'+timing(j)+(j.error?'<p class="take-error">'+esc(j.error)+'</p>':'')+'</article>';
+      '<div class="take-actions">'+actions+'</div>'+timing(j)+
+      (j.status==='done'&&!j.source?'<div class="take-review"><label>Review Note<textarea data-review-note maxlength="4000" placeholder="ข้อสังเกตเรื่องภาพ การแสดง ความต่อเนื่อง หรือเสียง">'+esc(j.review_note||'')+'</textarea></label><div><label>ผลการตรวจ<select data-review-status><option value="pending" '+((j.review_status||'pending')==='pending'?'selected':'')+'>รอตรวจ</option><option value="approved" '+(j.review_status==='approved'?'selected':'')+'>ผ่าน</option><option value="rejected" '+(j.review_status==='rejected'?'selected':'')+'>ไม่ผ่าน</option></select></label><button type="button" data-op="review" data-job="'+esc(j.id)+'">บันทึก Review</button></div></div>':'')+
+      (j.error?'<p class="take-error">'+esc(j.error)+'</p>':'')+'</article>';
   }
   const takes=state.jobs.filter(j=>(!shot||j.shot===shot.id)&&!pending.includes(j)).reverse();
   if(takes.length)html+='<h3>ประวัติเทค <small>'+takes.length+'</small></h3>'+takes.map(row).join('');
@@ -339,6 +341,13 @@ $('liveBody').addEventListener('click',async e=>{
   const b=e.target.closest('[data-op]');if(!b||liveBusy||id!==liveBoard)return;
   const op=b.dataset.op, job=b.dataset.job;
   if(op==='settings'){openDriveSettings();return;}
+  if(op==='review') {
+    const row=b.closest('.take-row'), note=row?.querySelector('[data-review-note]')?.value||'', review_status=row?.querySelector('[data-review-status]')?.value||'pending';
+    const board=id; b.disabled=true;
+    try { const data=await api(url()+'/live',{op,id:job,note,review_status}); if(board===id){liveSignature='';updateConnection(data);livePanel(data);} }
+    catch(err){$('liveError').textContent=err.message;b.disabled=false;}
+    return;
+  }
   if(op==='compare'){compareTake(liveState.jobs.find(j=>j.id===job));return;}
   if(op==='play'){
     playTake(job);return;

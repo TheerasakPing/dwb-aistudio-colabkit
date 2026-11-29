@@ -115,7 +115,7 @@
 ### Phase 4 — Review, Edit & Delivery
 
 - [ ] Take comparison และเลือก take ต่อ shot
-- [ ] Review notes และ approval gate
+- [x] Review notes และสถานะตรวจต่อเทค (pending/approved/rejected); approval gate ที่บล็อก Export ยังเป็นงานถัดไป
 - [x] Timeline trim รายช็อต: กำหนด In/Out point, ตรวจช่วงเวลา, ปรับ sequence identity และบันทึกใน Export Manifest
 - [ ] Timeline Editor เต็มรูปแบบ: drag reorder, split, transition และ multi-track editing
 - [ ] Audio track, dialogue, ambience, music และระดับเสียง

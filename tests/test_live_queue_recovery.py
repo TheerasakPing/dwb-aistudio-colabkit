@@ -409,3 +409,50 @@ class LiveQueueRecoveryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TakeReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "renders").mkdir()
+        self.job = "e" * 32
+        class EmptyDrive:
+            data = {}
+            def settings(self): return {"local": "", "relative": ""}
+        self.drive = EmptyDrive()
+        live_queue.save(self.root, {"session": None, "selected": {}, "jobs": [
+            {"id": self.job, "shot": "S01", "take": 1, "status": "done", "source": None}
+        ]})
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_review_note_and_decision_are_persisted_per_take(self):
+        result = live_queue.action(self.root, self.drive, {
+            "op": "review", "id": self.job,
+            "note": "จังหวะกล้องดี แต่เสียง ambience ดังไป",
+            "review_status": "rejected",
+        })
+        row = next(job for job in result["jobs"] if job["id"] == self.job)
+        self.assertEqual(row["review_note"], "จังหวะกล้องดี แต่เสียง ambience ดังไป")
+        self.assertEqual(row["review_status"], "rejected")
+        saved = live_queue.load(self.root)["jobs"][0]
+        self.assertEqual(saved["review_status"], "rejected")
+        self.assertIn("review_updated_at", saved)
+
+    def test_review_rejects_invalid_status_and_oversized_note(self):
+        with self.assertRaisesRegex(ValueError, "สถานะ Review"):
+            live_queue.action(self.root, self.drive, {"op": "review", "id": self.job,
+                                                "note": "ok", "review_status": "ship_it"})
+        with self.assertRaisesRegex(ValueError, "4,000"):
+            live_queue.action(self.root, self.drive, {"op": "review", "id": self.job,
+                                                "note": "x" * 4001, "review_status": "pending"})
+
+    def test_review_is_only_available_for_completed_native_takes(self):
+        state = live_queue.load(self.root)
+        state["jobs"][0]["status"] = "running"
+        live_queue.save(self.root, state)
+        with self.assertRaisesRegex(FileExistsError, "สถานะเทคเปลี่ยนแล้ว"):
+            live_queue.action(self.root, self.drive, {"op": "review", "id": self.job,
+                                                "note": "not ready", "review_status": "approved"})

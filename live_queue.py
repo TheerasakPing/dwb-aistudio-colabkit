@@ -251,11 +251,21 @@ def action(root, drive, body):
             input_assets=prepared["input_assets"], recipe=prepared["recipe"], gpu=prepared["gpu"],
             raw=prepared["raw"], status="queued", attempt=1, created=int(time.time()),
             then_upscale=body.get("then_upscale") is True))
-    elif op in ("cancel", "select", "retry"):
+    elif op in ("cancel", "select", "retry", "review"):
         job = next((j for j in state["jobs"] if j["id"] == body["id"]), None)
         if not job:
             raise ValueError("ไม่พบเทค")
-        if op == "cancel" and job["status"] == "queued":
+        if op == "review" and job["status"] == "done":
+            note = body.get("note", "")
+            status = body.get("review_status", "pending")
+            if not isinstance(note, str) or len(note) > 4000:
+                raise ValueError("Review Note ต้องเป็นข้อความไม่เกิน 4,000 ตัวอักษร")
+            if status not in ("pending", "approved", "rejected"):
+                raise ValueError("สถานะ Review ไม่ถูกต้อง")
+            job["review_note"] = note.strip()
+            job["review_status"] = status
+            job["review_updated_at"] = time.time()
+        elif op == "cancel" and job["status"] == "queued":
             job.update(status="cancelled",ended_at=time.time())
         elif op == "cancel" and job["status"] in IN_FLIGHT:
             if job.get("status") == "cancel_requested":
