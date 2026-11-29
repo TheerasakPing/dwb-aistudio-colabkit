@@ -16,7 +16,107 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, transitions=None, profile="landscape_master"):
+def normalize_audio_tracks(root, tracks):
+    """Validate selected project audio tracks against the local content-addressed registry."""
+    if tracks is None:
+        return []
+    if not isinstance(tracks, list) or len(tracks) > 24:
+        raise ValueError("Audio Track ต้องเป็นรายการไม่เกิน 24 แทร็ก")
+    registry = audio_registry(root)
+    normalized = []
+    seen = set()
+    for item in tracks:
+        if not isinstance(item, dict):
+            raise ValueError("ข้อมูล Audio Track ไม่ถูกต้อง")
+        track_id = item.get("track_id")
+        if not isinstance(track_id, str) or not re.fullmatch(r"[a-f0-9]{64}", track_id) or track_id in seen:
+            raise ValueError("Audio Track ID ไม่ถูกต้องหรือซ้ำ")
+        asset = registry.get(track_id)
+        if not asset:
+            raise ValueError("ไม่พบไฟล์ Audio Track ที่เลือก")
+        path = root / asset["path"]
+        if path.is_symlink() or not path.is_file() or path.resolve().parent != (root / "renders" / "audio").resolve():
+            raise ValueError("ไฟล์ Audio Track ไม่ปลอดภัยหรือสูญหาย")
+        if file_sha256(path) != track_id:
+            raise ValueError("ไฟล์ Audio Track เปลี่ยนแปลงจาก SHA-256 ที่บันทึกไว้")
+        role = item.get("role", asset["role"])
+        if role not in ("dialogue", "ambience", "music"):
+            raise ValueError("ประเภทเสียงต้องเป็น Dialogue, Ambience หรือ Music")
+        gain, offset = item.get("gain", 1.0), item.get("offset", 0.0)
+        start, end = item.get("start", 0.0), item.get("end", asset["duration"])
+        if any(type(v) not in (int, float) for v in (gain, offset, start, end)):
+            raise ValueError("Gain, Offset และช่วงตัดเสียงต้องเป็นตัวเลข")
+        if not 0 <= gain <= 2 or not 0 <= offset <= 86400 or start < 0 or end <= start or end > asset["duration"] + 0.05:
+            raise ValueError("ค่า Gain, Offset หรือช่วงตัดเสียงอยู่นอกขอบเขต")
+        seen.add(track_id)
+        normalized.append({**asset, "track_id": track_id, "role": role, "gain": float(gain),
+                           "offset": float(offset), "start": float(start), "end": float(end)})
+    return normalized
+
+
+def audio_registry(root):
+    folder = root / "renders" / "audio"
+    if folder.is_symlink():
+        raise ValueError("โฟลเดอร์ Audio ไม่ปลอดภัย")
+    manifest = folder / "tracks.json"
+    if not manifest.exists():
+        return {}
+    if manifest.is_symlink():
+        raise ValueError("Audio Manifest ไม่ปลอดภัย")
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise ValueError("Audio Manifest เสียหาย")
+    return {item["track_id"]: item for item in data if isinstance(item, dict) and re.fullmatch(r"[a-f0-9]{64}", item.get("track_id", ""))}
+
+
+def register_audio_asset(root, filename, raw, role="music", probe=None):
+    """Store a validated audio asset by SHA-256; never trust the supplied filename or path."""
+    allowed = {".wav", ".mp3", ".m4a", ".aac", ".ogg", ".flac", ".opus"}
+    if not isinstance(filename, str) or Path(filename).suffix.lower() not in allowed:
+        raise ValueError("รองรับไฟล์เสียง WAV, MP3, M4A, AAC, OGG, FLAC และ OPUS")
+    if not isinstance(raw, bytes) or not raw or len(raw) > 20 * 1024 * 1024:
+        raise ValueError("ไฟล์เสียงต้องมีขนาด 1 ไบต์ถึง 20 MiB")
+    if role not in ("dialogue", "ambience", "music"):
+        raise ValueError("ประเภทเสียงไม่ถูกต้อง")
+    tools, _ = ffmpeg_setup.find()
+    if not probe:
+        if not tools:
+            raise ValueError("ต้องติดตั้ง FFmpeg/ffprobe ก่อนเพิ่มไฟล์เสียง")
+        probe = tools[1]
+    folder = root / "renders" / "audio"
+    if folder.is_symlink():
+        raise ValueError("โฟลเดอร์ Audio ไม่ปลอดภัย")
+    folder.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(raw).hexdigest()
+    target = folder / (digest + Path(filename).suffix.lower())
+    if target.is_symlink():
+        raise ValueError("ไฟล์เสียงปลายทางไม่ปลอดภัย")
+    if not target.exists():
+        target.write_bytes(raw)
+    try:
+        output = run([probe, "-v", "error", "-show_streams", "-show_format", "-of", "json", str(target)], folder)
+        metadata = json.loads(output)
+        audio = next((stream for stream in metadata.get("streams", []) if stream.get("codec_type") == "audio"), None)
+        duration = float((audio or {}).get("duration") or metadata.get("format", {}).get("duration") or 0)
+        if not audio or duration <= 0:
+            raise ValueError("ไฟล์ที่เลือกไม่มี Audio Stream หรือระยะเวลาไม่ถูกต้อง")
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    entry = {"track_id": digest, "name": Path(filename).name[:120], "role": role,
+             "path": target.relative_to(root).as_posix(), "sha256": digest, "bytes": len(raw),
+             "duration": duration, "codec": audio.get("codec_name"),
+             "sample_rate": audio.get("sample_rate"), "channels": audio.get("channels")}
+    registry = audio_registry(root)
+    registry[digest] = entry
+    destination = folder / "tracks.json"
+    temporary = destination.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(list(registry.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, destination)
+    return entry
+
+
+def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, transitions=None, profile="landscape_master", audio_tracks=None):
     profiles = {"preview": {"width": 1280, "height": 720, "fps": 24, "crf": 26},
                 "social_vertical": {"width": 1080, "height": 1920, "fps": 30, "crf": 20},
                 "landscape_master": {"width": 1920, "height": 1080, "fps": 24, "crf": 18}}
@@ -105,12 +205,13 @@ def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, 
             if duration <= 0 or duration >= min(left_len, right_len):
                 raise ValueError("Crossfade ต้องสั้นกว่าคลิปทั้งสองด้าน")
         normalized_transitions.append({"type": transition["type"], "duration": float(duration)})
+    normalized_audio = normalize_audio_tracks(root, audio_tracks)
     key = None
     if rows and all(row["id"] and row["trim_end"] is not None for row in rows):
         identity = {"segments": [(row["segment_id"], row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows],
-                    "transitions": normalized_transitions, "profile": profile}
+                    "transitions": normalized_transitions, "profile": profile, "audio_tracks": [(t["track_id"], t["role"], round(t["gain"], 4), round(t["offset"], 3), round(t["start"], 3), round(t["end"], 3)) for t in normalized_audio]}
         key = hashlib.sha256(("review-v5:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
-    return dict(rows=rows, transitions=normalized_transitions, profile=profile, profile_settings=profiles[profile], key=key, ready=bool(key and movie_path(root, key).is_file()))
+    return dict(rows=rows, transitions=normalized_transitions, profile=profile, profile_settings=profiles[profile], audio_tracks=normalized_audio, key=key, ready=bool(key and movie_path(root, key).is_file()))
 
 
 def validate_export_approval(spec):
@@ -171,6 +272,7 @@ def write_manifest(root, spec, target, probe):
                               "trim_start_seconds": row["trim_start"], "trim_end_seconds": row["trim_end"]}
                              for row in spec["rows"]],
                 "transitions": spec.get("transitions", []),
+                "audio_tracks": [{key: track.get(key) for key in ("track_id", "name", "role", "path", "sha256", "bytes", "duration", "codec", "sample_rate", "channels", "gain", "offset", "start", "end")} for track in spec.get("audio_tracks", [])],
                 "output": output}
     destination = manifest_path(root, spec["key"])
     temporary = destination.with_suffix(destination.suffix + ".tmp")
@@ -309,6 +411,23 @@ def export(root, spec):
                 run(ff + ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-map", "0:v:0",
                           "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", "review.mp4"], work)
             result = work / "review.mp4"
+            audio_tracks = spec.get("audio_tracks", [])
+            if audio_tracks:
+                mixed = work / "review-mixed.mp4"
+                command = ff + ["-i", str(result)]
+                graph = ["[0:a]volume=1[base]"]
+                labels = ["[base]"]
+                for index, track in enumerate(audio_tracks, 1):
+                    asset = root / track["path"]
+                    command += ["-i", str(asset)]
+                    delay = int(round(track["offset"] * 1000))
+                    graph.append(f"[{index}:a]atrim=start={track['start']}:end={track['end']},asetpts=PTS-STARTPTS,volume={track['gain']},adelay={delay}|{delay}[mix{index}]")
+                    labels.append(f"[mix{index}]")
+                graph.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+                command += ["-filter_complex", ";".join(graph), "-map", "0:v:0", "-map", "[aout]",
+                            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(mixed)]
+                run(command, work)
+                os.replace(mixed, result)
             out_video, out_audio = streams(probe, result)
             validate_media_tracks([(out_video, out_audio)], require_audio_sync=True)
             expected = spec.get("profile_settings", {})

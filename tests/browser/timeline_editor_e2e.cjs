@@ -13,12 +13,13 @@ const workspace = path.resolve(__dirname, '../..');
     await page.setContent(`<!doctype html><html><body>
       <button id="openCut">Open</button><dialog id="cutDialog"><button id="closeCut">Close</button>
       <video id="cutVideo"></video><button id="buildCut"></button><a id="saveCut"></a><a id="cutManifest"></a>
-      <p id="cutStatus"></p><select id="cutQuality"><option value="native">Native</option><option value="2x">2x</option></select><select id="cutProfile"><option value="preview">Preview</option><option value="social_vertical">Vertical</option><option value="landscape_master">Master</option></select>
+      <p id="cutStatus"></p><section><input id="cutAudioFile" type="file"><select id="cutAudioRole"><option value="dialogue">Dialogue</option><option value="ambience">Ambience</option><option value="music">Music</option></select><button id="uploadCutAudio">Upload</button><ol id="cutAudioList"></ol><ol id="cutAudioLibrary"></ol><p id="cutAudioStatus"></p></section><select id="cutQuality"><option value="native">Native</option><option value="2x">2x</option></select><select id="cutProfile"><option value="preview">Preview</option><option value="social_vertical">Vertical</option><option value="landscape_master">Master</option></select>
       <button id="installFFmpeg"></button><p id="ffmpegStatus"></p><div id="ffmpegTools"></div><ol id="cutList"></ol></dialog>
       <script>
         window.id='projects/timeline-fixture'; window.url=()=> '${baseURL}'; window.$=id=>document.getElementById(id); window.showLive=()=>{};
         window.api=async (path,payload)=>{ window.lastPayload=payload;
           if(path==='/api/tools/ffmpeg') return {state:'ready',version:'fixture'};
+          if(path.endsWith('/audio-tracks')) return payload ? {track_id:'c'.repeat(64),name:'fixture.wav',role:payload.role,duration:3,sha256:'c'.repeat(64)} : [];
           const parts=payload?.segments || [{segment_id:'segment-S01',shot:'S01',start:0,end:10},{segment_id:'segment-S02',shot:'S02',start:0,end:10}];
           const rows=parts.map((p,i)=>({id:'generation-'+p.shot,title:p.shot,shot:p.shot,segment_id:p.segment_id,trim_start:p.start,trim_end:p.end,duration:10,take:1,selected:true,native:false,review_status:'approved'}));
           return {rows,key:'fixture-key',ready:false,transitions:payload?.transitions || []};
@@ -27,6 +28,13 @@ const workspace = path.resolve(__dirname, '../..');
     await page.addScriptTag({path:path.join(workspace,'web/review-cut.js')});
     await page.locator('#openCut').click();
     await page.locator('#cutList li[data-segment="segment-S01"]').waitFor();
+    await page.locator('#cutAudioFile').setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:Buffer.from('fixture-audio')});
+    await page.locator('#cutAudioRole').selectOption('dialogue');
+    await page.locator('#uploadCutAudio').click();
+    await page.waitForFunction(()=>window.lastPayload?.audio_tracks?.[0]?.role==='dialogue');
+    await page.locator('#cutAudioList input[type=number]').first().fill('0.5');
+    await page.locator('#cutAudioList input[type=number]').first().dispatchEvent('change');
+    await page.waitForFunction(()=>window.lastPayload?.audio_tracks?.[0]?.gain===0.5);
     await page.locator('#cutProfile').selectOption('social_vertical');
     await page.waitForFunction(()=>window.lastPayload?.profile==='social_vertical');
     await page.locator('#cutProfile').selectOption('landscape_master');
@@ -76,6 +84,6 @@ const workspace = path.resolve(__dirname, '../..');
     order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01-split-a,segment-S02,segment-S01-split-b') throw new Error('Redo history failed: '+order.join(','));
     if(errors.length) throw new Error(errors.join('\n'));
-    console.log(JSON.stringify({result:'PASS',checks:['split at arbitrary time','per-segment trim control','segment reorder','undo reorder','redo reorder','undo split','redo split','transition pair safety on reorder','export profile selection propagation'],browserErrors:errors},null,2));
+    console.log(JSON.stringify({result:'PASS',checks:['split at arbitrary time','per-segment trim control','segment reorder','undo reorder','redo reorder','undo split','redo split','transition pair safety on reorder','export profile selection propagation','audio track upload and dialogue role','audio gain propagation'],browserErrors:errors},null,2));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e.stack||e);process.exit(1)});

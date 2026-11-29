@@ -300,3 +300,7 @@ A feature marked Verified must include the exact test command/run and observed r
 - [x] Transition-aware Sequence Key และ Export Manifest
 - [ ] Browser E2E และ real-time transition preview
 - [ ] Transition presets เพิ่มเติม
+
+### Phase 4.10 — Audio Multi-track
+- เพิ่ม Audio Asset Registry แบบ SHA-256, Dialogue/Ambience/Music, Gain/Offset/Trim, FFmpeg mix และ Manifest
+- สถานะ: Implementation Increment 1; รอ Browser E2E และ CI ก่อนตรวจรับ

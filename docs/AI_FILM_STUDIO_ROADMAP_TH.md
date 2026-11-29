@@ -209,10 +209,17 @@
 - [x] Preview ยังทำได้ก่อนอนุมัติ เพื่อรองรับการตรวจแก้
 - [x] Reorder รักษา Transition เฉพาะคู่ Segment เดิมที่ยังติดกัน
 - [x] Unit + Chromium E2E สำหรับ Approval/Timeline behavior
-- [ ] Audio/Multitrack, Export profiles, Media validation และ Manifest ครบทุก profile (ยังเป็น Exit Criteria)
+- [ ] Audio Multi-track และ Final Audio/Video Export E2E (Phase 4.10)
 
 ## Phase 4.9 — Export Profiles
 - [x] Preview 720p/24, Social Vertical 1080×1920/30, Landscape Master 1080p/24
 - [x] Profile-specific Sequence Key และ Export Manifest
 - [x] FFmpeg + ffprobe integration test ครบทั้ง 3 profiles
-- [ ] Multi-track audio และ media validation เป็นงานปิด Phase 4
+- [x] Export Profiles และ Media Validation
+
+## Phase 4.10 — Audio Multi-track
+- [x] Audio Asset Registry, ตรวจไฟล์ด้วย ffprobe และ SHA-256 content-addressed
+- [x] Dialogue / Ambience / Music พร้อม Gain, Offset และ Trim
+- [x] FFmpeg Audio Mix และ Export Manifest สำหรับทุก Audio Track
+- [x] Local FFmpeg integration + Python regression tests
+- [ ] Chromium Browser E2E และ GitHub Actions CI (รอตรวจรับก่อนปิด Phase 4)

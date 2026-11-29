@@ -52,6 +52,10 @@
 <select id="cutQuality"><option value="native">เทคต้นฉบับ</option><option value="2x">เทคอัปสเกล 2×</option></select>
 <label for="cutProfile">โปรไฟล์ส่งออก</label>
 <select id="cutProfile"><option value="preview">Preview · 720p / 24 fps</option><option value="social_vertical">Social Vertical · 1080×1920 / 30 fps</option><option value="landscape_master" selected>Landscape Master · 1920×1080 / 24 fps</option></select>
+<section class="cut-audio" aria-labelledby="cutAudioTitle"><h3 id="cutAudioTitle">มิกเซอร์เสียงหลายแทร็ก</h3>
+<label for="cutAudioFile">เพิ่มไฟล์เสียง (สูงสุด 20 MiB)</label><input id="cutAudioFile" type="file" accept=".wav,.mp3,.m4a,.aac,.ogg,.flac,.opus,audio/*">
+<label for="cutAudioRole">ประเภทแทร็ก</label><select id="cutAudioRole"><option value="dialogue">Dialogue · บทสนทนา</option><option value="ambience">Ambience · บรรยากาศ</option><option value="music" selected>Music · ดนตรี</option></select>
+<button type="button" id="uploadCutAudio">เพิ่มแทร็กเสียง</button><h4>คลังไฟล์เสียงในโปรเจกต์</h4><ol id="cutAudioLibrary" aria-label="คลังไฟล์เสียงที่บันทึก"></ol><ol id="cutAudioList" aria-label="รายการแทร็กเสียง"></ol><p id="cutAudioStatus" role="status"></p></section>
 <p id="cutStatus" role="status"></p><ol id="cutList" aria-label="ลำดับเทคในคลิป"></ol>
 <button class="primary" id="buildCut" hidden>สร้างคลิปรวม</button>
 <a id="saveCut" hidden>ดาวน์โหลด MP4</a>

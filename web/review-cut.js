@@ -4,7 +4,7 @@
   const status = $('cutStatus');
   const quality = $('cutQuality');
   const profile = $('cutProfile');
-  let request = 0, spec = null, trims = {}, shotOrder = [], timelineSegments = null, transitions = null;
+  let request = 0, spec = null, trims = {}, shotOrder = [], timelineSegments = null, transitions = null, audioTracks = [];
   let undoStack = [], redoStack = [], restoringHistory = false;
   function snapshot() { return {segments: JSON.parse(JSON.stringify(timelineSegments || [])), transitions: JSON.parse(JSON.stringify(transitions || []))}; }
   function remember() { if (restoringHistory) return; undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
@@ -54,6 +54,58 @@
       actions();
     }
   }
+  function renderAudioTracks() {
+    const list = $('cutAudioList');
+    if (!list) return;
+    list.replaceChildren(...audioTracks.map(track => {
+      const item = document.createElement('li');
+      const title = document.createElement('strong'); title.textContent = track.name + ' · ' + ({dialogue:'Dialogue',ambience:'Ambience',music:'Music'}[track.role] || track.role);
+      const role = document.createElement('select');
+      for(const [value,label] of [['dialogue','Dialogue'],['ambience','Ambience'],['music','Music']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; role.append(option); }
+      role.value=track.role;
+      const gainLabel = document.createElement('label'); gainLabel.textContent = 'Gain (0–2) ';
+      const gain = document.createElement('input'); gain.type='number'; gain.min='0'; gain.max='2'; gain.step='0.05'; gain.value=String(track.gain ?? 1);
+      const offsetLabel = document.createElement('label'); offsetLabel.textContent = 'Offset (วินาที) ';
+      const offset = document.createElement('input'); offset.type='number'; offset.min='0'; offset.max='86400'; offset.step='0.05'; offset.value=String(track.offset ?? 0);
+      const startLabel = document.createElement('label'); startLabel.textContent = 'เริ่มเสียง (วินาที) ';
+      const start = document.createElement('input'); start.type='number'; start.min='0'; start.max=String(track.duration); start.step='0.05'; start.value=String(track.start ?? 0);
+      const endLabel = document.createElement('label'); endLabel.textContent = 'จบเสียง (วินาที) ';
+      const end = document.createElement('input'); end.type='number'; end.min='0.05'; end.max=String(track.duration); end.step='0.05'; end.value=String(track.end ?? track.duration);
+      const remove = document.createElement('button'); remove.type='button'; remove.textContent='นำออกจาก Timeline';
+      const update = () => { track.role=role.value; track.gain=Number(gain.value); track.offset=Number(offset.value); track.start=Number(start.value); track.end=Number(end.value); fetchCut(false); };
+      role.onchange=gain.onchange=offset.onchange=start.onchange=end.onchange=update;
+      remove.onclick=()=>{ audioTracks=audioTracks.filter(item=>item.track_id!==track.track_id); renderAudioTracks(); fetchCut(false); };
+      item.append(title,role,gainLabel,gain,offsetLabel,offset,startLabel,start,endLabel,end,remove); return item;
+    }));
+  }
+  async function loadAudioLibrary() {
+    const list=$('cutAudioLibrary');
+    if(!list) return;
+    try {
+      const assets=await api(url()+'/audio-tracks');
+      list.replaceChildren(...assets.map(asset=>{
+        const item=document.createElement('li');
+        const label=document.createElement('span'); label.textContent=asset.name+' · '+asset.role+' · '+Number(asset.duration).toFixed(1)+'s';
+        const add=document.createElement('button'); add.type='button'; add.textContent=audioTracks.some(t=>t.track_id===asset.track_id)?'เพิ่มแล้ว':'ใช้ใน Timeline';
+        add.disabled=audioTracks.some(t=>t.track_id===asset.track_id);
+        add.onclick=()=>{audioTracks.push({...asset,gain:1,offset:0,start:0,end:asset.duration});renderAudioTracks();fetchCut(false);add.disabled=true;add.textContent='เพิ่มแล้ว';};
+        item.append(label,add); return item;
+      }));
+    } catch(err) { $('cutAudioStatus').textContent='โหลดคลังเสียงไม่ได้ · '+err.message; }
+  }
+  $('uploadCutAudio').onclick = async () => {
+    const file=$('cutAudioFile').files?.[0];
+    if(!file){ $('cutAudioStatus').textContent='เลือกไฟล์เสียงก่อน'; return; }
+    if(file.size>50*1024*1024){ $('cutAudioStatus').textContent='ไฟล์เสียงเกิน 50 MiB'; return; }
+    try {
+      $('cutAudioStatus').textContent='กำลังตรวจและเพิ่มไฟล์เสียง…';
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      let binary=''; for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      const data=await api(url()+'/audio-tracks',{filename:file.name,role:$('cutAudioRole').value,data:btoa(binary)});
+      if(!audioTracks.some(track=>track.track_id===data.track_id)) audioTracks.push({...data,gain:1,offset:0});
+      renderAudioTracks(); await fetchCut(false); $('cutAudioStatus').textContent='เพิ่มแทร็กเสียงแล้ว · '+data.name;
+    } catch(err){ $('cutAudioStatus').textContent=err.message; }
+  };
   function show(data) {
     spec = data;
     let historyBar=$('cutHistory');
@@ -184,7 +236,7 @@
     actions();
     status.textContent = create ? 'กำลังรวมภาพและเสียงบนเครื่อง…' : 'กำลังตรวจเทค…';
     try {
-      const payload = {trims, order:shotOrder, profile:profile.value};
+      const payload = {trims, order:shotOrder, profile:profile.value, audio_tracks:audioTracks.map(({track_id,role,gain,offset,start,end})=>({track_id,role,gain,offset,...(start===undefined?{}:{start}),...(end===undefined?{}:{end})}))};
       if (timelineSegments) payload.segments = timelineSegments;
       if (transitions) payload.transitions = transitions;
       if (create) payload.key = spec.key;
@@ -205,6 +257,7 @@
     shotOrder = [];
     timelineSegments = null;
     transitions = null;
+    audioTracks = []; renderAudioTracks();
     undoStack = []; redoStack = [];
     tools = {};
     building = mergeAfterInstall = false;
@@ -215,6 +268,7 @@
     build.hidden = player.hidden = save.hidden = manifestLink.hidden = true;
     dialog.showModal();
     fetchCut(false);
+    loadAudioLibrary();
     checkTools();
   };
   profile.onchange=()=>{spec=null;player.pause();player.removeAttribute('src');player.load();build.hidden=player.hidden=save.hidden=manifestLink.hidden=true;fetchCut(false);};

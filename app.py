@@ -454,6 +454,18 @@ class Handler(BaseHTTPRequestHandler):
                           "download_url": "/api/backups/" + filename + "/download"}
                 self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
                 return
+            elif tail == ["audio-tracks"] and not post:
+                result = list(review_cut.audio_registry(root).values())
+            elif tail == ["audio-tracks"] and post:
+                filename, encoded = body.get("filename"), body.get("data")
+                if not isinstance(encoded, str) or len(encoded) > 28 * 1024 * 1024:
+                    raise ValueError("ข้อมูลไฟล์เสียงไม่ถูกต้องหรือมีขนาดใหญ่เกินไป")
+                try:
+                    raw = base64.b64decode(encoded, validate=True)
+                except (ValueError, binascii.Error):
+                    raise ValueError("ข้อมูล Base64 ของไฟล์เสียงไม่ถูกต้อง") from None
+                with MUTATIONS, dwb.locked(root):
+                    result = review_cut.register_audio_asset(root, filename, raw, body.get("role", "music"))
             elif tail in (["cut"], ["cut","2x"]):
                 with MUTATIONS, dwb.locked(root):
                     result = review_cut.sequence(root, history.current(root)["plan"]["shots"],
@@ -461,7 +473,8 @@ class Handler(BaseHTTPRequestHandler):
                                                   body.get("order") if post else None,
                                                   body.get("segments") if post else None,
                                                   body.get("transitions") if post else None,
-                                                  body.get("profile", "landscape_master") if post else "landscape_master")
+                                                  body.get("profile", "landscape_master") if post else "landscape_master",
+                                                  body.get("audio_tracks") if post else None)
                 if post and body.get("key"):
                     if not result["key"] or result["key"] != body.get("key"):
                         raise FileExistsError("รายการเทคหรือจุดตัดต่อเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")

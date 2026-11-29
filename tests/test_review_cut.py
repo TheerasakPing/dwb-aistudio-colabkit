@@ -258,3 +258,61 @@ class MediaValidationTests(unittest.TestCase):
         video = {"width":1280,"height":720,"duration":"2.0","avg_frame_rate":"24/1"}
         review_cut.validate_media_tracks([(video,{})], require_audio_sync=True)
         review_cut.validate_media_tracks([(video,{"duration":"2.05"})], require_audio_sync=True)
+
+class AudioMultiTrackTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "renders" / "audio").mkdir(parents=True)
+        self.audio_id = hashlib.sha256(b"audio").hexdigest()
+        self.asset = {"track_id": self.audio_id, "name": "music.wav", "role": "music",
+                      "path": "renders/audio/" + self.audio_id + ".wav", "sha256": self.audio_id,
+                      "bytes": 5, "duration": 10.0, "codec": "pcm_s16le", "sample_rate": "48000", "channels": 2}
+        (self.root / self.asset["path"]).write_bytes(b"audio")
+        (self.root / "renders" / "audio" / "tracks.json").write_text(json.dumps([self.asset]))
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_audio_selection_validates_role_gain_offset_and_trim(self):
+        selected = review_cut.normalize_audio_tracks(self.root, [{"track_id": self.audio_id, "role": "dialogue",
+                                                                  "gain": 0.6, "offset": 1.25, "start": 0.5, "end": 8}])
+        self.assertEqual(selected[0]["role"], "dialogue")
+        self.assertEqual(selected[0]["gain"], 0.6)
+        self.assertEqual(selected[0]["offset"], 1.25)
+        for values in ({"gain": 3}, {"offset": -1}, {"start": 9, "end": 8}, {"role": "fx"}):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                review_cut.normalize_audio_tracks(self.root, [{"track_id": self.audio_id, **values}])
+
+    def test_audio_selection_rejects_unknown_duplicate_and_symlink_asset(self):
+        with self.assertRaises(ValueError):
+            review_cut.normalize_audio_tracks(self.root, [{"track_id": "d" * 64}])
+        with self.assertRaises(ValueError):
+            review_cut.normalize_audio_tracks(self.root, [{"track_id": self.audio_id}, {"track_id": self.audio_id}])
+        path = self.root / self.asset["path"]
+        path.unlink(); path.symlink_to(self.root / "missing.wav")
+        with self.assertRaises(ValueError):
+            review_cut.normalize_audio_tracks(self.root, [{"track_id": self.audio_id}])
+
+    def test_audio_manifest_pins_original_asset_sha256_and_mix_settings(self):
+        source_id = "a" * 32
+        source = self.root / "renders" / (source_id + ".mp4")
+        output = self.root / "renders" / "cuts" / ("b" * 64 + ".mp4")
+        output.parent.mkdir(parents=True)
+        source.write_bytes(b"video-source"); output.write_bytes(b"video-output")
+        spec = {"key": "b" * 64, "rows": [{"shot": "s1", "title": "Scene", "id": source_id,
+                "take": 1, "trim_start": 0, "trim_end": 2}],
+                "audio_tracks": [{**self.asset, "gain": 0.5, "offset": 0.25, "start": 1.0, "end": 5.0}]}
+        probe_tracks = ({"codec_name": "h264", "width": 1280, "height": 720, "r_frame_rate": "24/1", "duration": "2"},
+                        {"codec_name": "aac", "sample_rate": "48000", "channels": 2, "duration": "2"})
+        with patch("review_cut.streams", return_value=probe_tracks):
+            manifest = review_cut.write_manifest(self.root, spec, output, "ffprobe")
+        audio = manifest["audio_tracks"][0]
+        self.assertEqual(audio["sha256"], self.audio_id)
+        self.assertEqual(audio["gain"], 0.5)
+        self.assertEqual(audio["offset"], 0.25)
+
+    def test_audio_asset_hash_mismatch_is_rejected(self):
+        (self.root / self.asset["path"]).write_bytes(b"tampered-audio")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            review_cut.normalize_audio_tracks(self.root, [{"track_id": self.audio_id}])
