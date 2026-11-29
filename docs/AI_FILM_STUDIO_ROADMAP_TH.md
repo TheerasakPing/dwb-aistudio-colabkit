@@ -134,7 +134,7 @@
 **Phase 6.1 — Runtime Diagnostics & Actionable Errors**
 - [x] Read-only `/api/diagnostics` ตรวจ runtime/workspace/FFmpeg/loopback โดยไม่เปิดเผย path หรือ secrets
 - [x] Server-side request/error logging แบบไม่บันทึก payload และ generic HTTP 500 ที่ไม่เผย internal details
-- [x] HTTP integration 35/35 PASS; Python compile, JS syntax และ diff check PASS
+- [x] Dashboard มีลิงก์ Diagnostics; HTTP integration 36/36 PASS; full regression 268/268 PASS
 - รายละเอียด: [Phase 6.1 Diagnostics](PHASE6_1_DIAGNOSTICS_TH.md)
 
 **งาน Phase 6 ที่เหลือ**

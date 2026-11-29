@@ -68,6 +68,13 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
                             {"title": "Integration Film", "script": "Scene one"},
                             origin=origin)
 
+    def test_dashboard_exposes_accessible_diagnostics_link(self):
+        status, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'href="/api/diagnostics"', page)
+        self.assertIn(b'rel="noopener"', page)
+        self.assertIn('ตรวจสุขภาพระบบ'.encode('utf-8'), page)
+
     def test_diagnostics_reports_safe_runtime_and_workspace_health(self):
         status, result = self.request("GET", "/api/diagnostics")
         self.assertEqual(status, 200)

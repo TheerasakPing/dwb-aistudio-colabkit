@@ -120,3 +120,8 @@
   .backup-item { align-items:stretch; flex-direction:column; }
   .backup-actions { justify-content:flex-start; }
 }
+
+.mast-status { display:flex; align-items:center; gap:16px; }
+.diagnostics-link { color:var(--soft); font-size:12px; text-decoration:none; border:1px solid var(--rule); border-radius:18px; padding:5px 10px; white-space:nowrap; }
+.diagnostics-link:hover,.diagnostics-link:focus-visible { color:var(--ice); border-color:var(--signal); }
+@media(max-width:620px) { .mast-status { gap:7px; }.diagnostics-link { font-size:10px; padding:4px 7px; } }
