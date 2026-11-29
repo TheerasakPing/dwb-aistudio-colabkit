@@ -1,0 +1,88 @@
+'use strict';
+(() => {
+  const dictionaries = {
+    th: {
+      language:'ภาษา', home:'คลังโปรเจกต์', local:'พื้นที่ทำงานในเครื่อง', diagnostics:'ตรวจสุขภาพระบบ', backups:'สำรอง / กู้คืน', create:'สร้างโปรเจกต์', active:'กำลังใช้งาน', archive:'เก็บถาวร', noMatch:'ไม่พบโปรเจกต์ที่ตรงกับคำค้น', noArchived:'ยังไม่มีโปรเจกต์ที่เก็บถาวร', noActive:'ยังไม่มีโปรเจกต์ที่กำลังใช้งาน', search:'ค้นหาชื่อโปรเจกต์', recent:'แก้ไขล่าสุด', byName:'ตามชื่อ', shotOrder:'ลำดับช็อต', chooseProject:'เลือกโปรเจกต์', connection:'ตรวจสถานะ…',
+      script:'แก้บท', scenes:'ฉาก', continuity:'ตรวจบท', assetLibrary:'คลังภาพ', shot:'ช็อต', review:'ตรวจแผน', back:'กลับปัจจุบัน', restore:'นำฉบับนี้กลับมา', queue:'คิวเรนเดอร์', fit:'เห็นทั้งกระดาน', backupTitle:'สำรอง / กู้คืนโปรเจกต์', project:'โปรเจกต์', includeRenders:'รวมไฟล์ renders และวิดีโอ', createBackup:'สร้างไฟล์สำรอง', backupFiles:'ไฟล์สำรองในเครื่อง', close:'ปิด', cutTitle:'รวมคลิป', quality:'คุณภาพคลิปรวม', native:'เทคต้นฉบับ', upscale:'เทคอัปสเกล 2×', exportProfile:'โปรไฟล์ส่งออก', audioMixer:'มิกเซอร์เสียงหลายแทร็ก', addAudio:'เพิ่มไฟล์เสียง (สูงสุด 20 MiB)', trackType:'ประเภทแทร็ก', addTrack:'เพิ่มแทร็กเสียง', audioLibrary:'คลังไฟล์เสียงในโปรเจกต์', buildCut:'สร้างคลิปรวม', downloadMp4:'ดาวน์โหลด MP4', liveTitle:'Live Colab', driveTitle:'ตั้งค่า Drive ของโปรเจกต์', saveDrive:'บันทึกการตั้งค่า Drive', folderTitle:'เลือกโฟลเดอร์', folderLocation:'ตำแหน่งบนเครื่อง', goFolder:'ไปที่โฟลเดอร์', folderHome:'ตำแหน่งเริ่มต้น', folderUp:'ขึ้นหนึ่งระดับ', useFolder:'ใช้โฟลเดอร์นี้', draft:'ร่าง', openBoard:'เปิดกระดาน', modified:'แก้ไข', manage:'จัดการ', skipDashboard:'ข้ามไปยังรายการโปรเจกต์', skipBoard:'ข้ามไปยังพื้นที่กระดาน'
+    },
+    en: {
+      language:'Language', home:'Project Library', local:'Local workspace', diagnostics:'System diagnostics', backups:'Backup / Restore', create:'New project', active:'Active', archive:'Archived', noMatch:'No projects match your search', noArchived:'No archived projects yet', noActive:'No active projects yet', search:'Search projects', recent:'Recently modified', byName:'Name', shotOrder:'Shot sequence', chooseProject:'Select a project', connection:'Checking status…',
+      script:'Edit script', scenes:'Scenes', continuity:'Script review', assetLibrary:'Asset library', shot:'Shot', review:'Review plan', back:'Back to latest', restore:'Restore this version', queue:'Render queue', fit:'Fit board to view', backupTitle:'Project Backup / Restore', project:'Project', includeRenders:'Include renders and video files', createBackup:'Create backup', backupFiles:'Local backup files', close:'Close', cutTitle:'Assemble clips', quality:'Output quality', native:'Original takes', upscale:'Upscaled takes 2×', exportProfile:'Export profile', audioMixer:'Multi-track audio mixer', addAudio:'Add audio file (up to 20 MiB)', trackType:'Track type', addTrack:'Add audio track', audioLibrary:'Project audio library', buildCut:'Build final video', downloadMp4:'Download MP4', liveTitle:'Live Colab', driveTitle:'Project Drive settings', saveDrive:'Save Drive settings', folderTitle:'Choose folder', folderLocation:'Local path', goFolder:'Open folder', folderHome:'Home location', folderUp:'Up one level', useFolder:'Use this folder', draft:'Draft', openBoard:'Open board', modified:'Modified', manage:'Manage', skipDashboard:'Skip to project list', skipBoard:'Skip to board workspace'
+    }
+  };
+  const ids = {
+    catalogTitle:'home', manageBackups:'backups', createProject:'create', activeTab:'active', archiveTab:'archive', projectOrder:'',
+    shotCount:'', title:'chooseProject', script:'script', story:'scenes', continuity:'continuity', assetBrowser:'assetLibrary', add:'shot', review:'review',
+    back:'back', restore:'restore', queueHeading:'queue', fitBoard:'fit', backupTitle:'backupTitle', backupProject:'', backupRenders:'', createBackup:'createBackup', closeBackup:'close',
+    cutTitle:'cutTitle', cutQuality:'', cutProfile:'', cutAudioTitle:'audioMixer', cutAudioFile:'', cutAudioRole:'', uploadCutAudio:'addTrack', cutAudioLibrary:'audioLibrary', buildCut:'buildCut', saveCut:'downloadMp4',
+    liveTitle:'liveTitle', driveTitle:'driveTitle', closeDrive:'close', folderTitle:'folderTitle', folderPath:'', folderPathForm:'', folderHome:'folderHome', folderUp:'folderUp', useFolder:'useFolder'
+  };
+  const textSelectors = {
+    '.local-status':'local', '.diagnostics-link':'diagnostics', '.home-link':'home', '.library-head h2':'shotOrder',
+    '#openLive > span:first-child':'liveTitle', '#cutAudioTitle':'audioMixer', '#backupForm > label[for="backupProject"]':'project',
+    '.backup-library h3':'backupFiles', '#cutDialog > label[for="cutQuality"]':'quality', '#cutDialog > label[for="cutProfile"]':'exportProfile',
+    '.cut-audio > label[for="cutAudioFile"]':'addAudio', '.cut-audio > label[for="cutAudioRole"]':'trackType',
+    '#backupRenders + *':'includeRenders'
+  };
+  const attrs = {
+    searchProject:{placeholder:'search', 'aria-label':'search'},
+    projectOrder:{'aria-label':'recent'},
+    skipDashboard:{text:'skipDashboard'}, skipBoard:{text:'skipBoard'}
+  };
+  let current = 'th';
+  const get = key => dictionaries[current][key] || dictionaries.th[key] || key;
+  function apply() {
+    const d = dictionaries[current];
+    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (d[key] || dictionaries.th[key]) el.textContent = get(key); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = get(el.dataset.i18nPlaceholder); });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', get(el.dataset.i18nAriaLabel)); });
+    document.documentElement.lang = current;
+    document.title = current === 'en' ? 'Project Library · DWB Colab Kit' : 'คลังโปรเจกต์ · DWB Colab Kit';
+    for (const [id,key] of Object.entries(ids)) {
+      if (!key) continue;
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (el.tagName === 'INPUT' && el.type === 'checkbox') continue;
+      if (el.tagName === 'SELECT') continue;
+      if (id === 'activeTab' || id === 'archiveTab') { const label = el.querySelector('[data-i18n]'); if (label) label.textContent = get(key); continue; }
+      if (el.tagName === 'BUTTON' && el.querySelector('svg')) {
+        const span = el.querySelector('span'); if (span) span.textContent = get(key);
+      } else if (el.children.length === 0) el.textContent = get(key);
+    }
+    for (const [selector,key] of Object.entries(textSelectors)) {
+      const el = document.querySelector(selector); if (!el) continue;
+      if (selector === '.diagnostics-link' || selector === '.local-status') {
+        const icon = el.querySelector('i,span[aria-hidden="true"]');
+        for (const node of [...el.childNodes]) if (node.nodeType === Node.TEXT_NODE) node.textContent = ' ' + get(key) + ' ';
+        if (!icon && !el.textContent.trim()) el.textContent = get(key);
+      } else el.textContent = get(key);
+    }
+    for (const [id, config] of Object.entries(attrs)) {
+      const el = document.getElementById(id); if (!el) continue;
+      if (config.placeholder) el.placeholder = get(config.placeholder);
+      if (config['aria-label']) el.setAttribute('aria-label', get(config['aria-label']));
+      if (config.text) el.textContent = get(config.text);
+    }
+    const order = document.getElementById('projectOrder');
+    if (order) { order.options[0].textContent = get('recent'); order.options[1].textContent = get('byName'); }
+    const renders = document.getElementById('backupRenders');
+    if (renders?.parentElement) { for (const node of [...renders.parentElement.childNodes]) if (node.nodeType === Node.TEXT_NODE) node.textContent = get('includeRenders'); }
+    const lang = document.getElementById('uiLanguage'); if (lang) lang.value = current;
+    window.dispatchEvent(new CustomEvent('localechange', {detail:{locale:current}}));
+  }
+  function setLocale(locale) {
+    if (!dictionaries[locale]) return;
+    current = locale;
+    try { localStorage.setItem('dwb-ui-language', locale); } catch (_) {}
+    apply();
+  }
+  try { const saved = localStorage.getItem('dwb-ui-language'); if (dictionaries[saved]) current = saved; } catch (_) {}
+  window.t = get;
+  window.getLocale = () => current;
+  window.setLocale = setLocale;
+  document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('uiLanguage');
+    if (select) select.addEventListener('change', () => setLocale(select.value));
+    apply();
+  });
+})();

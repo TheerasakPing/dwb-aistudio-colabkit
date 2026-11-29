@@ -42,6 +42,7 @@ async function openHash(){
   await loadCatalog();
 }
 window.addEventListener('hashchange',()=>openHash().catch(error));
+window.addEventListener('localechange', () => { if (event) document.title = event.plan.title + ' · DWB Colab Kit'; else document.title = window.getLocale?.()==='en'?'Project Library · DWB Colab Kit':'คลังโปรเจกต์ · DWB Colab Kit'; });
 function coords(key,i){return event.plan.layout?.[key] || (key==='@script'?[26,28]:[350+(i%3)*372,28+Math.floor(i/3)*625]);}
 function card(key,i,content,heading,cls=''){
   const [x,y]=coords(key,i);

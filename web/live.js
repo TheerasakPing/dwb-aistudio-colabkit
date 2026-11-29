@@ -2,6 +2,8 @@
 const liveDialog = $('liveDialog');
 let liveShot = '', liveBusy = false, liveSignature = '', liveSequence = 0, liveState = null, liveBoard = '';
 const takeLabels = {queued:'รอคิว',sending:'กำลังส่งไป Colab',running:'กำลังเรนเดอร์',cancel_requested:'กำลังยืนยันการยกเลิก',done:'พร้อมดู',failed:'ไม่สำเร็จ',cancelled:'ยกเลิกแล้ว'};
+const takeLabelsEn = {queued:'Queued',sending:'Sending to Colab',running:'Rendering',cancel_requested:'Confirming cancellation',done:'Ready to view',failed:'Failed',cancelled:'Cancelled'};
+window.addEventListener('localechange', () => { const labels=window.getLocale?.()==='en'?takeLabelsEn:takeLabels; Object.assign(takeLabels,labels); if (liveDialog.open && liveState) refreshLive().catch(error); });
 const inQueue=j=>['queued','sending','running','cancel_requested'].includes(j.status);
 const submissionKey=(board,session,shot,version)=>JSON.stringify(['enqueue',board,session,shot,version]);
 let seenSession='',lastActivity=null;

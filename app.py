@@ -405,7 +405,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/fonts/Anuphan.ttf" and not post:
             self.send_data(200, (HERE / "web/fonts/Anuphan.ttf").read_bytes(), "font/ttf")
             return
-        if path in ("/","/app.js","/graph.js","/live.js","/review-cut.js","/live.css","/style.css","/dashboard.js","/dashboard.css","/dwb-ai-studio.svg","/dwb-icon.svg") and not post:
+        if path in ("/","/app.js","/locale.js","/graph.js","/live.js","/review-cut.js","/live.css","/style.css","/dashboard.js","/dashboard.css","/dwb-ai-studio.svg","/dwb-icon.svg") and not post:
             f = HERE / "web" / ("index.html" if path == "/" else path[1:])
             self.send_data(200, f.read_bytes(), {".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml"}[f.suffix]+"; charset=utf-8")
             return

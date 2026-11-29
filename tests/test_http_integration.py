@@ -79,6 +79,19 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b'prefers-reduced-motion:reduce', css)
 
+    def test_language_selector_and_localization_bundle_are_served(self):
+        status, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'id="uiLanguage"', page)
+        self.assertIn('<option value="th">ไทย</option>'.encode('utf-8'), page)
+        self.assertIn(b'<option value="en">English</option>', page)
+        self.assertIn(b'/locale.js', page)
+        status, bundle = self.request("GET", "/locale.js")
+        self.assertEqual(status, 200)
+        self.assertIn(b'localStorage.setItem', bundle)
+        self.assertIn(b'Project Library', bundle)
+        self.assertIn(b'window.setLocale', bundle)
+
     def test_dashboard_exposes_accessible_diagnostics_link(self):
         status, page = self.request("GET", "/")
         self.assertEqual(status, 200)

@@ -27,8 +27,8 @@ function projectCard(p) {
   const cover = index < 0 ? '' : '<img class="poster-image" alt="" src="'+esc(coverUrl(p,index))+'">';
   const frames = p.covers.length<2 ? '' : '<div class="filmstrip" role="group" aria-label="เลือกภาพตัวอย่าง '+name+'">'+p.covers.map((_,i)=>
     '<button type="button" data-frame="'+i+'" aria-label="ดูภาพที่ '+(i+1)+' ของ '+name+'" aria-pressed="'+(i===index)+'"><img alt="" src="'+esc(coverUrl(p,i))+'"></button>').join('')+'</div>';
-  const when = new Date(p.updated*1000).toLocaleDateString('th-TH', {day:'numeric',month:'short',year:'2-digit'});
-  const status = p.shots ? labels[p.status] : 'ร่าง';
+  const when = new Date(p.updated*1000).toLocaleDateString(window.getLocale?.()==='en'?'en-US':'th-TH', {day:'numeric',month:'short',year:'2-digit'});
+  const status = p.shots ? labels[p.status] : (window.t ? window.t('draft') : 'ร่าง');
   const duration = Math.floor(p.seconds/60) + ':' + String(p.seconds%60).padStart(2,'0');
   return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'" aria-label="เปิดกระดาน '+name+'">'+
     '<div class="contact-sheet covers-'+p.covers.length+'">'+(cover||'<span class="empty-cover">ยังไม่มีภาพบนกระดาน</span>')+'</div>'+
@@ -50,8 +50,8 @@ function drawCatalog() {
     else tab.removeAttribute('aria-current');
   }
   $('projectGrid').innerHTML = visible.map(projectCard).join('');
-  $('catalogMessage').textContent = visible.length ? '' : query ? 'ไม่พบโปรเจกต์ที่ตรงกับคำค้น' :
-    archived ? 'ยังไม่มีโปรเจกต์ที่เก็บถาวร' : 'ยังไม่มีโปรเจกต์ที่กำลังใช้งาน';
+  $('catalogMessage').textContent = visible.length ? '' : query ? window.t('noMatch') :
+    archived ? window.t('noArchived') : window.t('noActive');
 }
 
 async function manageProject(key) {
@@ -102,6 +102,7 @@ document.getElementById('projectGrid').onclick=e=>{
   if(button)manageProject(button.dataset.manage).catch(error);
 };
 document.getElementById('createProject').onclick=()=>scriptForm(true);
+window.addEventListener('localechange', () => { if (!id) drawCatalog(); });
 window.addEventListener('focus',()=>{
   if(!id&&!$('editor').open)loadCatalog().catch(error);
 });
@@ -206,3 +207,5 @@ $('backupList').onclick = async e => {
 };
 
 });
+
+window.addEventListener('localechange', () => { if (!id) drawCatalog(); });

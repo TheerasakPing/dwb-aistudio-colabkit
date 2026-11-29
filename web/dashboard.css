@@ -125,3 +125,9 @@
 .diagnostics-link { color:var(--soft); font-size:12px; text-decoration:none; border:1px solid var(--rule); border-radius:18px; padding:5px 10px; white-space:nowrap; }
 .diagnostics-link:hover,.diagnostics-link:focus-visible { color:var(--ice); border-color:var(--signal); }
 @media(max-width:620px) { .mast-status { gap:7px; }.diagnostics-link { font-size:10px; padding:4px 7px; } }
+
+
+.language-picker { display:flex; align-items:center; gap:5px; color:var(--soft); font-size:12px; }
+.language-picker select { min-width:82px; color:var(--ice); background:var(--panel); border:1px solid var(--rule); border-radius:18px; padding:5px 9px; font:inherit; }
+.language-picker select:focus-visible { outline:2px solid var(--signal); outline-offset:2px; }
+@media(max-width:620px) { .language-picker select { min-width:68px; padding:4px 6px; } }

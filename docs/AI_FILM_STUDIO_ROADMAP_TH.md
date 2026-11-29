@@ -131,6 +131,13 @@
 
 ### Phase 6 — UX, Reliability & Release
 
+- [x] 6.1 Runtime Diagnostics & Actionable Errors
+- [~] 6.2 Keyboard Navigation & Reduced Motion — baseline improvements complete; full WCAG/browser audit remains
+- [~] 6.3 Thai / English Localization — shared locale controller + Project Library slice; full UI coverage/E2E remains
+- [ ] 6.4 Performance & Security Review
+- [ ] 6.5 Backup / Migration / Upgrade Matrix
+- [ ] 6.6 Production Release
+
 **Phase 6.1 — Runtime Diagnostics & Actionable Errors**
 - [x] Read-only `/api/diagnostics` ตรวจ runtime/workspace/FFmpeg/loopback โดยไม่เปิดเผย path หรือ secrets
 - [x] Server-side request/error logging แบบไม่บันทึก payload และ generic HTTP 500 ที่ไม่เผย internal details
@@ -142,6 +149,13 @@
 - [x] Accessible name/region สำหรับ Board Canvas และ Project Grid
 - [x] Global reduced-motion support; static/HTTP accessibility smoke check PASS
 - รายละเอียด: [Phase 6.2 Accessibility](PHASE6_2_ACCESSIBILITY_TH.md)
+
+**Phase 6.3 — Thai / English Localization (Increment 1)**
+- [x] Language selector + persistent UI preference + locale event API
+- [x] Dashboard shell และ primary static controls สลับภาษาได้
+- [x] Localization bundle route + HTTP test
+- [ ] แปล dynamic forms, Story Bible, Agent QC, Story Assistant, Timeline, Live Colab/Drive ให้ครบ
+- รายละเอียด: [Phase 6.3 Localization](PHASE6_3_LOCALIZATION_TH.md)
 
 **งาน Phase 6 ที่เหลือ**
 - [ ] UI ภาษาไทย/อังกฤษครบทุกหน้าและทุกสถานะ
