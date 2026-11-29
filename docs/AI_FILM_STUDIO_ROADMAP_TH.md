@@ -99,8 +99,8 @@
 รายละเอียดและหลักฐาน: [Phase 3 Production Engine](PHASE3_PRODUCTION_ENGINE_TH.md)
 
 - [x] Asset browser พร้อมค้นหา/กรอง/preview และ metadata จาก Asset Registry จริง (รวม orphan/missing/hash mismatch)
-- [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound
-- [ ] Reference graph แยกภาพที่ส่งเข้าโมเดลกับภาพที่ใช้เป็น continuity context
+- [x] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound
+- [x] Reference graph แยกภาพที่ส่งเข้าโมเดลกับภาพที่ใช้เป็น continuity context
 - [x] Provider adapter interface เพื่อแยก UI ออกจาก backend (offline contract tests)
 - [x] คง H3/Colab pipeline เดิมเป็น adapter แรก (legacy request compatibility; live GPU run pending)
 - [ ] เพิ่ม adapter อื่นเฉพาะเมื่อมี integration test และเอกสารข้อจำกัด

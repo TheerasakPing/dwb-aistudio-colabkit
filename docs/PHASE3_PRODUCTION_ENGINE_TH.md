@@ -45,16 +45,18 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] Prompt Builder แยก Positive / Negative / Camera / Motion / Dialogue / Sound; เก็บ `prompt_format=structured_v1` แยกจาก legacy fields และ compile ผ่าน H3-compatible prompt path โดยไม่เปลี่ยน output ของ legacy shot
   - มี unit tests ตรวจ legacy output, structured fields และ fallback fields; เพิ่ม real-browser E2E ตรวจบันทึกข้อมูลและ H3 compiled prompt
 - [x] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน: เส้นทึบ/ป้าย H3 สำหรับอินพุต และเส้นประ/ป้าย Context สำหรับบริบทที่ไม่ส่งเข้า H3; เพิ่มคำอธิบายบนกระดานและ tests ตรวจการแยก semantics/backward compatibility
-- [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
+- [ ] Queue 2.0: retry policy, render timeout และ restart recovery ที่มีหลักฐาน
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
   - [x] Running cancellation handshake: แอป publish `cancel.json`; Worker ตรวจ marker ก่อนเริ่มและระหว่าง polling ComfyUI, ส่ง `/interrupt` แบบ cooperative และคืน `result.json` สถานะ `cancelled`; แอปรอ receipt ก่อนปิดสถานะ
   - ขอบเขต: ComfyUI อาจหยุด GPU node ปัจจุบันไม่ทันที; handshake นี้ตรวจการรับคำสั่งและผลลัพธ์จาก Worker ไม่ใช่ hard kill ที่รับประกันเวลาหยุด
-  - Dispatch lease ใช้เฉพาะช่วงก่อน publish request; ไม่ใช่ render timeout และไม่ reclaim งานที่ Colab อาจได้รับแล้ว
+  - [x] Configurable concurrency: `DWBKIT_MAX_CONCURRENT` จำกัด 1–8 งาน โดยค่าเริ่มต้นยังเป็น serial
+  - [x] Dispatch lease ใช้เฉพาะช่วงก่อน publish request; ไม่ใช่ render timeout และไม่ reclaim งานที่ Colab อาจได้รับแล้ว
+  - [ ] Restart recovery: ตรวจ heartbeat/session restart และกู้สถานะอย่างปลอดภัย โดยไม่ dispatch ซ้ำเมื่อ request ถูก publish แล้ว
 - [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
 - [ ] UI แสดง error ที่แก้ไขได้และ recovery guidance
 - [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview
 - [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์
-- [ ] Cross-platform CI หลัง implementation slice นี้
+- [x] Cross-platform CI หลัง implementation slice นี้ (Python 3.11/3.12 × Windows/macOS/Ubuntu)
 
 ## 5. เกณฑ์ตรวจรับ Phase 3
 
@@ -67,12 +69,12 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 
 ## 6. หลักฐานตรวจสอบ
 
-- Local (ก่อน Prompt Builder): `python -m unittest discover -s tests -q` — 205/205 PASS
-- Prompt Builder unit tests: 4/4 PASS; Reference Graph tests: 4/4 PASS; full suite ล่าสุด: 209 tests PASS ก่อนเพิ่ม Reference Graph tests; Browser E2E หลังเพิ่ม Prompt Builder: PASS (Chromium / Google Chrome, zero browser errors)
-- Python: `python -m compileall -q .` — PASS
-- JavaScript: `node --check web/*.js` — PASS
-- `git diff --check` — PASS (รวม Reference Graph slice)
-- GitHub Actions: run `46154211098` — 6/6 jobs PASS, 204 tests/job, Python 3.11/3.12 × Windows/macOS/Ubuntu
+- Local ล่าสุด: `.venv/bin/python -m unittest discover -s tests -v` — 220/220 PASS (23.045s)
+- Prompt Builder unit tests: 4/4 PASS; Reference Graph tests: 4/4 PASS; Browser E2E สำหรับ Story Assistant / Prompt Builder / Asset Browser / Manifest ผ่านใน implementation slices ก่อนหน้า
+- Python: `.venv/bin/python -m compileall -q .` — PASS (ตรวจในรอบนี้)
+- JavaScript: `node --check web/live.js` — PASS (ตรวจในรอบนี้)
+- `git diff --check` — PASS (ตรวจในรอบนี้)
+- GitHub Actions: run `46212974362` — 6/6 jobs PASS, commit `438c2888a0f8442956f9b5f4cbd772c30fe73187`, Python 3.11/3.12 × Windows/macOS/Ubuntu
 - Real-browser E2E: Chromium / Playwright — Story create/approve/reject, Asset upload/registry/search/preview และ Generation Manifest view จาก fixture ที่ระบุชัดว่าไม่ใช่ GPU run PASS, zero browser errors
 
 ## 7. ข้อจำกัดของหลักฐานในปัจจุบัน

@@ -2,7 +2,7 @@
 const liveDialog = $('liveDialog');
 let liveShot = '', liveBusy = false, liveSignature = '', liveSequence = 0, liveState = null, liveBoard = '';
 const takeLabels = {queued:'รอคิว',sending:'กำลังส่งไป Colab',running:'กำลังเรนเดอร์',cancel_requested:'กำลังยืนยันการยกเลิก',done:'พร้อมดู',failed:'ไม่สำเร็จ',cancelled:'ยกเลิกแล้ว'};
-const inQueue=j=>['queued','sending','running'].includes(j.status);
+const inQueue=j=>['queued','sending','running','cancel_requested'].includes(j.status);
 const submissionKey=(board,session,shot,version)=>JSON.stringify(['enqueue',board,session,shot,version]);
 let seenSession='',lastActivity=null;
 let thenUpscale=false;
