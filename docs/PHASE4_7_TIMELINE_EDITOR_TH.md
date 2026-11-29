@@ -15,10 +15,12 @@
 ## ข้อจำกัดที่ยังเปิดอยู่
 - Split position ใช้กล่องรับเวลา ไม่ใช่ playhead บน waveform/video ruler
 - Undo/Redo เป็น client-side session history ไม่ persist เมื่อปิด dialog/reload
-- ยังไม่มี Browser E2E สำหรับ Timeline Editor; ต้องเพิ่ม test ที่รัน Chromium จริง
+- เพิ่ม `tests/browser/timeline_editor_e2e.cjs` และรัน Chromium จริงผ่าน Google Chrome บนเครื่องแล้ว: Split ตามเวลา, per-segment trim control, reorder, Undo/Redo ไม่มี browser errors
 - Reorder จะ reset transitions เป็น Cut; ยังไม่ remap transition ตามคู่ Segment เดิม
 - ไม่มี live preview ระหว่างลาก
 
 ## Validation
-- รัน Python regression suite, compileall, JavaScript syntax และ `git diff --check` ก่อน merge
+- Python regression suite: 236 tests ผ่าน
+- Chromium E2E: PASS (7 assertions; ใช้ local UI fixture ไม่ใช่ข้อมูลหรือผลเรนเดอร์ GPU จริง)
+- รัน compileall, JavaScript syntax และ `git diff --check` ก่อน merge
 - FFmpeg integration fixture ที่มีอยู่ใน Phase 4.5/4.6 ไม่ใช่หลักฐาน Colab GPU
