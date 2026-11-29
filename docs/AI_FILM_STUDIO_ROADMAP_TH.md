@@ -137,9 +137,15 @@
 - [x] Dashboard มีลิงก์ Diagnostics; HTTP integration 36/36 PASS; full regression 268/268 PASS
 - รายละเอียด: [Phase 6.1 Diagnostics](PHASE6_1_DIAGNOSTICS_TH.md)
 
+**Phase 6.2 — Keyboard Navigation & Reduced Motion**
+- [x] Skip links สำหรับ Dashboard/Board และ focus targets ที่ใช้งานได้ด้วย keyboard
+- [x] Accessible name/region สำหรับ Board Canvas และ Project Grid
+- [x] Global reduced-motion support; static/HTTP accessibility smoke check PASS
+- รายละเอียด: [Phase 6.2 Accessibility](PHASE6_2_ACCESSIBILITY_TH.md)
+
 **งาน Phase 6 ที่เหลือ**
 - [ ] UI ภาษาไทย/อังกฤษครบทุกหน้าและทุกสถานะ
-- [ ] Responsive layout และ keyboard accessibility
+- [ ] Responsive layout และ keyboard accessibility audit เต็มรูปแบบ
 - [ ] Logging, diagnostics และ actionable errors
 - [ ] Automated tests + CI (lint, syntax, unit, smoke)
 - [ ] Backup/restore และ migration test

@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>คลังโปรเจกต์ · DWB Colab Kit</title><link rel="icon" type="image/svg+xml" href="/dwb-icon.svg"><meta name="theme-color" content="#0A1428"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard.css"><script defer src="/graph.js"></script><script defer src="/dashboard.js"></script><script defer src="/app.js"></script></head>
-<body class="at-home"><section id="dashboard" aria-labelledby="catalogTitle">
+<body class="at-home"><a class="skip-link skip-dashboard" href="#projectGrid">ข้ามไปยังรายการโปรเจกต์</a><a class="skip-link skip-board" href="#canvas">ข้ามไปยังพื้นที่กระดาน</a><section id="dashboard" aria-labelledby="catalogTitle">
 <div class="mast"><a class="wordmark" href="#" aria-label="DWB Colab Kit หน้าหลัก"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><div class="mast-status"><span class="local-status"><i aria-hidden="true"></i>พื้นที่ทำงานในเครื่อง</span><a class="diagnostics-link" href="/api/diagnostics" target="_blank" rel="noopener">ตรวจสุขภาพระบบ <span aria-hidden="true">↗</span></a></div></div>
 <div class="shelf"><div class="shelf-title"><h1 id="catalogTitle">คลังโปรเจกต์</h1><div class="shelf-actions"><button id="manageBackups" type="button" class="backup-open">สำรอง / กู้คืน</button><button id="createProject" class="new-project"><b aria-hidden="true">＋</b> สร้างโปรเจกต์</button></div></div>
 <div class="catalog-tools"><nav aria-label="สถานะโปรเจกต์"><a id="activeTab" href="#">กำลังใช้งาน <span></span></a><a id="archiveTab" href="#archive">เก็บถาวร <span></span></a></nav>
 <div class="catalog-filters"><label class="search-project"><i aria-hidden="true"></i><input type="search" id="searchProject" aria-label="ค้นหาชื่อโปรเจกต์" placeholder="ค้นหาโปรเจกต์"></label>
 <select id="projectOrder" aria-label="เรียงโปรเจกต์"><option value="recent">แก้ไขล่าสุด</option><option value="name">ตามชื่อ</option></select></div></div>
-<div id="catalogMessage" role="status"></div><div id="projectGrid" class="project-grid"></div></div></section>
+<div id="catalogMessage" role="status"></div><div id="projectGrid" class="project-grid" tabindex="-1" aria-label="รายการโปรเจกต์"></div></div></section>
 <aside class="library"><div class="board-brand"><a class="wordmark" href="#" aria-label="กลับคลังโปรเจกต์"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><a class="home-link" href="#">← คลังโปรเจกต์</a></div>
 <div class="library-head"><h2>ลำดับช็อต</h2><span id="shotCount"></span></div>
 <nav id="sequence" aria-label="ลำดับช็อต" hidden></nav><p class="local">● &nbsp; พื้นที่ทำงานในเครื่อง</p></aside>
@@ -40,7 +40,7 @@
 <div id="message" role="status" hidden></div><div id="past" hidden><span></span><button id="back">กลับปัจจุบัน</button><button id="restore">นำฉบับนี้กลับมา</button></div>
 <section id="boardTake" class="take-signal" aria-label="สถานะเทคของกระดาน" hidden></section>
 <section id="boardQueue" aria-labelledby="queueHeading" hidden><div class="queue-heading"><strong id="queueHeading">คิวเรนเดอร์</strong><span id="queueCount"></span></div><ol id="queueTrack" aria-label="ลำดับคิวเรนเดอร์"></ol></section>
-<div class="wiring-key" role="note" aria-label="คำอธิบายเส้นเชื่อม"><span><b aria-hidden="true">━</b> <strong>Input / ส่งเข้า H3</strong> — ภาพที่ใช้เป็นอินพุตสร้างวิดีโอ</span><span><b aria-hidden="true">┄</b> <strong>Context / ความต่อเนื่อง</strong> — ภาพอ้างอิงประกอบการตรวจบนกระดาน ไม่ส่งเข้า H3</span><small>ลากจุดจากการ์ดภาพไปยังช่องรับของช็อตเพื่อกำหนดชนิดความสัมพันธ์</small></div><div class="canvas" id="canvas" aria-label="พื้นที่กระดาน"><div id="bounds"><div id="world"></div></div></div>
+<div class="wiring-key" role="note" aria-label="คำอธิบายเส้นเชื่อม"><span><b aria-hidden="true">━</b> <strong>Input / ส่งเข้า H3</strong> — ภาพที่ใช้เป็นอินพุตสร้างวิดีโอ</span><span><b aria-hidden="true">┄</b> <strong>Context / ความต่อเนื่อง</strong> — ภาพอ้างอิงประกอบการตรวจบนกระดาน ไม่ส่งเข้า H3</span><small>ลากจุดจากการ์ดภาพไปยังช่องรับของช็อตเพื่อกำหนดชนิดความสัมพันธ์</small></div><div class="canvas" id="canvas" tabindex="-1" role="region" aria-label="พื้นที่กระดาน"><div id="bounds"><div id="world"></div></div></div>
 <div id="zoom"><button id="fitBoard" title="จัดทุกการ์ดให้อยู่ในมุมมอง">เห็นทั้งกระดาน</button><button id="minus" aria-label="ย่อ">−</button><button id="scale" title="กลับไปที่ 100%">100%</button><button id="plus" aria-label="ขยาย">＋</button></div>
 </main><dialog id="editor"><form id="form"><div class="dialoghead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="ปิด">×</button></div>
 <div id="fields"></div><p id="error" role="alert"></p><div id="formActions"></div></form></dialog>

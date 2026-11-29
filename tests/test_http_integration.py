@@ -68,6 +68,17 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
                             {"title": "Integration Film", "script": "Scene one"},
                             origin=origin)
 
+    def test_workspace_pages_expose_keyboard_skip_links_and_landmarks(self):
+        status, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'class="skip-link skip-dashboard" href="#projectGrid"', page)
+        self.assertIn(b'id="projectGrid" class="project-grid" tabindex="-1"', page)
+        self.assertIn(b'class="skip-link skip-board" href="#canvas"', page)
+        self.assertIn(b'id="canvas" tabindex="-1" role="region"', page)
+        status, css = self.request("GET", "/style.css")
+        self.assertEqual(status, 200)
+        self.assertIn(b'prefers-reduced-motion:reduce', css)
+
     def test_dashboard_exposes_accessible_diagnostics_link(self):
         status, page = self.request("GET", "/")
         self.assertEqual(status, 200)
