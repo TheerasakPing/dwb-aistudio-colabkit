@@ -85,3 +85,33 @@ class ReviewExportManifestTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TimelineOrderTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "renders" / "cuts").mkdir(parents=True)
+        self.ids = {"shot-01": "1" * 32, "shot-02": "2" * 32}
+        jobs = []
+        for index, (shot, token) in enumerate(self.ids.items(), 1):
+            (self.root / "renders" / (token + ".mp4")).write_bytes(token.encode())
+            jobs.append({"id": token, "shot": shot, "take": 1, "status": "done"})
+        live_queue.save(self.root, {"session": None, "selected": {}, "jobs": jobs})
+        self.shots = [{"id": "shot-01", "title": "Opening"}, {"id": "shot-02", "title": "Ending"}]
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_reordering_changes_export_identity_and_row_order(self):
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "4.0"}, {})):
+            original = review_cut.sequence(self.root, self.shots)
+            reordered = review_cut.sequence(self.root, self.shots, order=["shot-02", "shot-01"])
+        self.assertEqual([row["shot"] for row in reordered["rows"]], ["shot-02", "shot-01"])
+        self.assertNotEqual(original["key"], reordered["key"])
+
+    def test_order_must_be_complete_unique_permutation(self):
+        with self.assertRaisesRegex(ValueError, "ครบและไม่ซ้ำ"):
+            review_cut.sequence(self.root, self.shots, order=["shot-01", "shot-01"])
+        with self.assertRaisesRegex(ValueError, "ครบและไม่ซ้ำ"):
+            review_cut.sequence(self.root, self.shots, order=["shot-01"])

@@ -3,7 +3,7 @@
   const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut'), manifestLink = $('cutManifest');
   const status = $('cutStatus');
   const quality = $('cutQuality');
-  let request = 0, spec = null, trims = {};
+  let request = 0, spec = null, trims = {}, shotOrder = [];
   const install = $('installFFmpeg'), toolStatus = $('ffmpegStatus');
   let tools = {}, toolRequest = 0, poll = 0, building = false, mergeAfterInstall = false;
   function actions() {
@@ -50,12 +50,25 @@
   }
   function show(data) {
     spec = data;
-    $('cutList').replaceChildren(...data.rows.map(row => {
+    shotOrder = data.rows.map(row => row.shot);
+    $('cutList').replaceChildren(...data.rows.map((row, index) => {
       const item = document.createElement('li');
+      item.draggable = true;
+      item.dataset.shot = row.shot;
+      item.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', row.shot); event.dataTransfer.effectAllowed='move'; item.classList.add('dragging'); });
+      item.addEventListener('dragend', () => item.classList.remove('dragging'));
+      item.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect='move'; });
+      item.addEventListener('drop', event => { event.preventDefault(); const from=event.dataTransfer.getData('text/plain'); const to=row.shot; if(!from||from===to)return; const next=shotOrder.filter(id=>id!==from); next.splice(next.indexOf(to),0,from); shotOrder=next; fetchCut(false); });
       const name = document.createElement('strong'), take = document.createElement('span');
       name.textContent = row.shot + ' · ' + row.title;
       take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') : row.native?'รอ 2×':'รอเทค';
-      item.append(name, take);
+      const reorder=document.createElement('div'); reorder.className='cut-reorder';
+      const up=document.createElement('button'), down=document.createElement('button');
+      up.type=down.type='button'; up.textContent='↑'; down.textContent='↓';
+      up.disabled=index===0; down.disabled=index===data.rows.length-1;
+      up.setAttribute('aria-label','เลื่อน '+row.shot+' ขึ้น'); down.setAttribute('aria-label','เลื่อน '+row.shot+' ลง');
+      up.onclick=()=>moveShot(index,-1); down.onclick=()=>moveShot(index,1);
+      reorder.append(up,down); item.append(name,take,reorder);
       if (row.id && Number.isFinite(row.duration) && row.duration > 0) {
         const trim = document.createElement('div');
         trim.className = 'cut-trim-controls';
@@ -105,13 +118,19 @@
       status.textContent = data.rows.length ? (quality.value==='2x'?'รอไฟล์ 2× ของเทคที่เลือกให้ครบทุกช็อต':'ต้องมีเทคที่เสร็จแล้วครบทุกช็อตจึงจะรวมคลิปได้') : 'เพิ่มช็อตบนกระดานก่อนรวมคลิป';
     }
   }
+  function moveShot(index, delta) {
+    const target=index+delta;
+    if(target<0||target>=shotOrder.length)return;
+    const next=[...shotOrder]; [next[index],next[target]]=[next[target],next[index]];
+    shotOrder=next; fetchCut(false);
+  }
   async function fetchCut(create) {
     const token = ++request, base = url();
     building = create;
     actions();
     status.textContent = create ? 'กำลังรวมภาพและเสียงบนเครื่อง…' : 'กำลังตรวจเทค…';
     try {
-      const payload = create ? {key:spec.key, trims} : {trims};
+      const payload = create ? {key:spec.key, trims, order:shotOrder} : {trims, order:shotOrder};
       const data = await api(base + (quality.value==='2x'?'/cut/2x':'/cut'), payload);
       if (token === request && base === url()) show(data);
     } catch (err) {
@@ -126,6 +145,7 @@
     quality.value='native';
     spec = null;
     trims = {};
+    shotOrder = [];
     tools = {};
     building = mergeAfterInstall = false;
     toolStatus.textContent = 'กำลังตรวจเครื่อง…';

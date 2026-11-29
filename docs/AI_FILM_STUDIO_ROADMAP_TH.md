@@ -117,7 +117,8 @@
 - [ ] Take comparison และเลือก take ต่อ shot
 - [x] Review notes และสถานะตรวจต่อเทค (pending/approved/rejected); approval gate ที่บล็อก Export ยังเป็นงานถัดไป
 - [x] Timeline trim รายช็อต: กำหนด In/Out point, ตรวจช่วงเวลา, ปรับ sequence identity และบันทึกใน Export Manifest
-- [ ] Timeline Editor เต็มรูปแบบ: drag reorder, split, transition และ multi-track editing
+- [x] Timeline Editor increment 1: drag reorder และปุ่มขึ้น/ลง พร้อม sequence identity ที่ผูกกับลำดับ
+- [ ] Timeline Editor: split clip, transition และ multi-track editing
 - [ ] Audio track, dialogue, ambience, music และระดับเสียง
 - [ ] FFmpeg export presets: preview, social vertical, landscape master
 - [ ] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export

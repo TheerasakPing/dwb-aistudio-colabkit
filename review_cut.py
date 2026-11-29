@@ -15,8 +15,15 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots, upscale=False, trims=None):
+def sequence(root, shots, upscale=False, trims=None, order=None):
     state = live_queue.load(root)
+    if order is not None:
+        if not isinstance(order, list) or any(not isinstance(item, str) for item in order):
+            raise ValueError("ลำดับ Timeline ไม่ถูกต้อง")
+        by_id = {shot["id"]: shot for shot in shots}
+        if len(order) != len(shots) or len(set(order)) != len(order) or set(order) != set(by_id):
+            raise ValueError("ลำดับ Timeline ต้องมี Shot ID ครบและไม่ซ้ำ")
+        shots = [by_id[item] for item in order]
     rows = []
     for shot in shots:
         sid = shot["id"]
