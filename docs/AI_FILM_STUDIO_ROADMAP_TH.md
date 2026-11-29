@@ -120,7 +120,8 @@
 - [ ] Audio track, dialogue, ambience, music และระดับเสียง
 - [ ] FFmpeg export presets: preview, social vertical, landscape master
 - [ ] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export
-- [ ] Export manifest พร้อมรายการ asset และ generation ที่ใช้
+- [x] Export manifest สำหรับ Review Cut พร้อมรายการ source take/generation, SHA-256, ขนาดไฟล์ และ media metadata
+- [ ] Export manifest สำหรับทุก profile และ asset ประเภทเสียง/ภาพเพิ่มเติม
 
 **ผ่านเมื่อ:** รวมคลิปจริงได้ตรงลำดับ เสียง sync และ manifest สอดคล้องกับไฟล์ส่งออก
 

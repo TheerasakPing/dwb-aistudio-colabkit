@@ -1,6 +1,7 @@
 """Assemble finished local takes in board order for review."""
 import hashlib
 import json
+import time
 import os
 from pathlib import Path
 import subprocess
@@ -41,6 +42,51 @@ def movie_path(root, key):
     return root / "renders" / "cuts" / ("review-" + key + ".mp4")
 
 
+def manifest_path(root, key):
+    return root / "renders" / "cuts" / ("review-" + key + ".json")
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def media_summary(video, audio):
+    return {
+        "video": {key: video.get(key) for key in
+                  ("codec_name", "width", "height", "pix_fmt", "r_frame_rate", "avg_frame_rate", "duration")},
+        "audio": ({key: audio.get(key) for key in
+                   ("codec_name", "sample_rate", "channels", "channel_layout", "duration")}
+                  if audio else None),
+    }
+
+
+def write_manifest(root, spec, target, probe):
+    sources = []
+    for row in spec["rows"]:
+        source = root / "renders" / (row["id"] + ".mp4")
+        if not source.is_file():
+            raise ValueError("ไฟล์เทคต้นทางหายก่อนสร้าง Export Manifest: " + row["id"])
+        video, audio = streams(probe, source)
+        sources.append({"shot_id": row["shot"], "title": row["title"], "take": row["take"],
+                        "generation_id": row["id"], "path": source.relative_to(root).as_posix(),
+                        "sha256": file_sha256(source), "media": media_summary(video, audio)})
+    output_video, output_audio = streams(probe, target)
+    output = {"path": target.relative_to(root).as_posix(), "sha256": file_sha256(target),
+              "bytes": target.stat().st_size, "media": media_summary(output_video, output_audio)}
+    manifest = {"schema": "dwb.review-export.v1", "created_at": int(time.time()),
+                "sequence_key": spec["key"], "profile": "review-native-or-upscale",
+                "shot_count": len(sources), "sources": sources, "output": output}
+    destination = manifest_path(root, spec["key"])
+    temporary = destination.with_suffix(destination.suffix + ".tmp")
+    temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, destination)
+    return manifest
+
+
 def run(command, folder, *, timeout_seconds=600):
     try:
         result = subprocess.run(command, cwd=folder, capture_output=True, encoding="utf-8",
@@ -75,9 +121,11 @@ def export(root, spec):
     renders = root / "renders"
     target = movie_path(root, spec["key"])
     with EXPORT_LOCK:
-        if target.is_file():
-            return
         tools, _ = ffmpeg_setup.find()
+        if target.is_file():
+            if not tools:
+                raise ValueError("ไม่พบ FFmpeg/ffprobe สำหรับตรวจ Export Manifest")
+            return write_manifest(root, spec, target, tools[1])
         if not tools:
             raise ValueError("กดติดตั้ง FFmpeg ในหน้ารวมคลิปก่อนสร้าง MP4")
         ffmpeg, probe = tools
@@ -117,3 +165,4 @@ def export(root, spec):
             if not out_audio or float(out_video["duration"]) <= 0:
                 raise ValueError("ตรวจภาพและเสียงของคลิปรวมไม่ผ่าน")
             os.replace(result, target)
+        return write_manifest(root, spec, target, probe)
