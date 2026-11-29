@@ -44,7 +44,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] Asset browser: search/filter/preview/metadata จาก Asset Registry จริง พร้อมสถานะ orphan/missing/hash mismatch และข้อมูล role/shot usage
 - [x] Prompt Builder แยก Positive / Negative / Camera / Motion / Dialogue / Sound; เก็บ `prompt_format=structured_v1` แยกจาก legacy fields และ compile ผ่าน H3-compatible prompt path โดยไม่เปลี่ยน output ของ legacy shot
   - มี unit tests ตรวจ legacy output, structured fields และ fallback fields; เพิ่ม real-browser E2E ตรวจบันทึกข้อมูลและ H3 compiled prompt
-- [ ] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน
+- [x] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน: เส้นทึบ/ป้าย H3 สำหรับอินพุต และเส้นประ/ป้าย Context สำหรับบริบทที่ไม่ส่งเข้า H3; เพิ่มคำอธิบายบนกระดานและ tests ตรวจการแยก semantics/backward compatibility
 - [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
   - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
@@ -67,10 +67,10 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 ## 6. หลักฐานตรวจสอบ
 
 - Local (ก่อน Prompt Builder): `python -m unittest discover -s tests -q` — 205/205 PASS
-- Prompt Builder unit tests: 4/4 PASS; full suite ล่าสุด: 209 tests PASS; Browser E2E หลังเพิ่ม Prompt Builder: PASS (Chromium / Google Chrome, zero browser errors)
+- Prompt Builder unit tests: 4/4 PASS; Reference Graph tests: 4/4 PASS; full suite ล่าสุด: 209 tests PASS ก่อนเพิ่ม Reference Graph tests; Browser E2E หลังเพิ่ม Prompt Builder: PASS (Chromium / Google Chrome, zero browser errors)
 - Python: `python -m compileall -q .` — PASS
 - JavaScript: `node --check web/*.js` — PASS
-- `git diff --check` — PASS
+- `git diff --check` — PASS (รวม Reference Graph slice)
 - GitHub Actions: run `46154211098` — 6/6 jobs PASS, 204 tests/job, Python 3.11/3.12 × Windows/macOS/Ubuntu
 - Real-browser E2E: Chromium / Playwright — Story create/approve/reject, Asset upload/registry/search/preview และ Generation Manifest view จาก fixture ที่ระบุชัดว่าไม่ใช่ GPU run PASS, zero browser errors
 

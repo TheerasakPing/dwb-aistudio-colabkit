@@ -340,3 +340,11 @@ body:not(.at-home) dialog select[multiple] { min-height:104px; }
 .prompt-builder{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;background:var(--panel)}
 .prompt-builder h3{margin:0 0 12px;font-size:14px}
 .prompt-builder .note{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Reference graph: keep input and context semantics visible without hover. */
+#world .edge-chip { position:relative; width:auto; min-width:48px; height:29px; display:inline-flex; align-items:center; gap:4px; padding:2px 5px; }
+#world .edge-chip img { width:23px; height:21px; flex:none; }
+#world .edge-chip span { font:600 9px/1 var(--font-ui); color:var(--paper); white-space:nowrap; }
+#world .edge-chip.input { border-style:solid; border-color:var(--signal); }
+#world .edge-chip.context { border-style:dashed; border-color:var(--cool); }
+.wiring-key strong { color:var(--paper); font-weight:650; }

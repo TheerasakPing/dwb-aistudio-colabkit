@@ -79,8 +79,9 @@ function graphMarkup(){
       '<div class="shot-name"><h3>'+esc(s.title)+'</h3><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
     const chips=edges.map(e=>{
       const node=graph.nodes[e.source],type=e.kind==='input'?'ส่งเข้า H3':'ความต่อเนื่อง';
+      const kindLabel=e.kind==='input'?'H3':'Context';
       const label=esc(type+' · '+node.label);
-      return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" aria-label="'+label+' · ไปที่การ์ดต้นทาง" title="'+label+'"><img src="'+esc(thumbUrl(node.image))+'" alt=""></button>';
+      return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" data-edge-kind="'+e.kind+'" aria-label="'+label+' · ไปที่การ์ดต้นทาง" title="'+label+'"><img src="'+esc(thumbUrl(node.image))+'" alt=""><span>'+kindLabel+'</span></button>';
     }).join('');
     const actions='<div class="shot-tools"><div class="source-chips">'+chips+'</div><div class="shot-actions">'+
       shotAction('raw','data-raw',s.id,'Raw prompt / ref ('+refCount+')')+
