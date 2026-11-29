@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut');
+  const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut'), manifestLink = $('cutManifest');
   const status = $('cutStatus');
   const quality = $('cutQuality');
   let request = 0, spec = null;
@@ -68,6 +68,9 @@
     if (data.ready) {
       const src = url() + '/cuts/' + data.key;
       player.src = save.href = src;
+      manifestLink.href = url() + '/cut-manifest/' + data.key;
+      manifestLink.download = id.split('/').pop() + '-review-' + data.key.slice(0, 8) + '.json';
+      manifestLink.hidden = false;
       save.download = id.split('/').pop() + '-review-' + quality.value + '-' + data.key.slice(0, 8) + '.mp4';
       player.hidden = save.hidden = false;
       status.textContent = 'พร้อมดูต่อเนื่อง · ' + data.rows.length + ' ช็อต';
@@ -102,7 +105,7 @@
     $('ffmpegTools').dataset.state = '';
     actions();
     $('cutList').replaceChildren();
-    build.hidden = player.hidden = save.hidden = true;
+    build.hidden = player.hidden = save.hidden = manifestLink.hidden = true;
     dialog.showModal();
     fetchCut(false);
     checkTools();

@@ -467,6 +467,13 @@ class Handler(BaseHTTPRequestHandler):
             if not post and len(tail) == 2 and tail[0] == "cuts" and re.fullmatch("[a-f0-9]{64}", tail[1]):
                 self.send_movie(review_cut.movie_path(root, tail[1]))
                 return
+            if not post and len(tail) == 2 and tail[0] == "cut-manifest" and re.fullmatch("[a-f0-9]{64}", tail[1]):
+                manifest = review_cut.manifest_path(root, tail[1])
+                if not manifest.is_file():
+                    raise FileNotFoundError()
+                self.send_data(200, manifest.read_bytes(), "application/json; charset=utf-8",
+                               download_name="review-export-" + tail[1][:12] + ".json")
+                return
             if post and tail==["live","pick-folder"]:
                 raise FileExistsError("รีเฟรชหน้าเว็บเพื่อเปิดตัวเลือกโฟลเดอร์ในกระดาน")
             if post and tail==["live","folders"]:
