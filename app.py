@@ -456,10 +456,11 @@ class Handler(BaseHTTPRequestHandler):
                 return
             elif tail in (["cut"], ["cut","2x"]):
                 with MUTATIONS, dwb.locked(root):
-                    result = review_cut.sequence(root, history.current(root)["plan"]["shots"],len(tail)==2)
-                if post:
+                    result = review_cut.sequence(root, history.current(root)["plan"]["shots"],
+                                                  len(tail)==2, body.get("trims") if post else None)
+                if post and body.get("key"):
                     if not result["key"] or result["key"] != body.get("key"):
-                        raise FileExistsError("รายการเทคเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")
+                        raise FileExistsError("รายการเทคหรือจุดตัดต่อเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")
                     result["manifest"] = review_cut.export(root, result)
                     result["ready"] = True
                 self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")

@@ -21,7 +21,7 @@ class ReviewExportManifestTests(unittest.TestCase):
         self.source.write_bytes(b"source-take-bytes")
         self.output.write_bytes(b"assembled-movie-bytes")
         self.spec = {"key": "b" * 64, "rows": [{"shot": "shot-01", "title": "Opening",
-                    "id": self.source_id, "take": 2}]}
+                    "id": self.source_id, "take": 2, "trim_start": 0.5, "trim_end": 3.5}]}
         self.tracks = ({"codec_name": "h264", "width": 1280, "height": 720,
                         "r_frame_rate": "24/1", "duration": "4.0"},
                        {"codec_name": "aac", "sample_rate": "48000", "channels": 2,
@@ -41,6 +41,8 @@ class ReviewExportManifestTests(unittest.TestCase):
         self.assertEqual(manifest["output"]["sha256"], hashlib.sha256(self.output.read_bytes()).hexdigest())
         self.assertEqual(manifest["output"]["bytes"], self.output.stat().st_size)
         self.assertEqual(manifest["sources"][0]["generation_id"], self.source_id)
+        self.assertEqual(manifest["timeline"], [{"shot_id": "shot-01", "trim_start_seconds": 0.5,
+                                                  "trim_end_seconds": 3.5}])
 
     def test_manifest_refuses_missing_source_instead_of_recording_incomplete_export(self):
         self.source.unlink()
@@ -59,6 +61,26 @@ class ReviewExportManifestTests(unittest.TestCase):
         result = review_cut.sequence(self.root, [{"id": "shot-01", "title": "Opening"}])
         self.assertEqual(result["rows"][0]["id"], older)
         self.assertTrue(result["rows"][0]["selected"])
+
+    def test_timeline_trim_changes_sequence_identity_and_is_validated(self):
+        older, newer = "1" * 32, "2" * 32
+        for token in (older, newer):
+            (self.root / "renders" / (token + ".mp4")).write_bytes(token.encode())
+        live_queue.save(self.root, {"session": None, "selected": {"shot-01": older}, "jobs": [
+            {"id": older, "shot": "shot-01", "take": 1, "status": "done"},
+            {"id": newer, "shot": "shot-01", "take": 2, "status": "done"},
+        ]})
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "8.0"}, {})):
+            full = review_cut.sequence(self.root, [{"id": "shot-01", "title": "Opening"}])
+            trimmed = review_cut.sequence(self.root, [{"id": "shot-01", "title": "Opening"}],
+                                          trims={"shot-01": {"start": 1.25, "end": 6.5}})
+            self.assertNotEqual(full["key"], trimmed["key"])
+            self.assertEqual(trimmed["rows"][0]["trim_start"], 1.25)
+            self.assertEqual(trimmed["rows"][0]["trim_end"], 6.5)
+            with self.assertRaisesRegex(ValueError, "จุดจบต้องมากกว่า"):
+                review_cut.sequence(self.root, [{"id": "shot-01", "title": "Opening"}],
+                                    trims={"shot-01": {"start": 6.5, "end": 6.0}})
 
 
 if __name__ == "__main__":

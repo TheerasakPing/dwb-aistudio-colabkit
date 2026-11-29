@@ -348,3 +348,5 @@ body:not(.at-home) dialog select[multiple] { min-height:104px; }
 #world .edge-chip.input { border-style:solid; border-color:var(--signal); }
 #world .edge-chip.context { border-style:dashed; border-color:var(--cool); }
 .wiring-key strong { color:var(--paper); font-weight:650; }
+
+.cut-trim-controls{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px;padding:8px 10px;background:#f3f7f5;border:1px solid #dce7e2;border-radius:7px}.cut-trim-controls label{display:flex;align-items:center;gap:6px;font-size:13px}.cut-trim-controls input{width:88px;padding:5px 7px;border:1px solid #cbd8d2;border-radius:5px;background:white}

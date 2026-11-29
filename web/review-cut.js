@@ -3,7 +3,7 @@
   const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut'), manifestLink = $('cutManifest');
   const status = $('cutStatus');
   const quality = $('cutQuality');
-  let request = 0, spec = null;
+  let request = 0, spec = null, trims = {};
   const install = $('installFFmpeg'), toolStatus = $('ffmpegStatus');
   let tools = {}, toolRequest = 0, poll = 0, building = false, mergeAfterInstall = false;
   function actions() {
@@ -56,6 +56,31 @@
       name.textContent = row.shot + ' · ' + row.title;
       take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') : row.native?'รอ 2×':'รอเทค';
       item.append(name, take);
+      if (row.id && Number.isFinite(row.duration) && row.duration > 0) {
+        const trim = document.createElement('div');
+        trim.className = 'cut-trim-controls';
+        const startLabel = document.createElement('label');
+        const start = document.createElement('input');
+        start.type = 'number'; start.min = '0'; start.max = String(row.duration); start.step = '0.1';
+        start.value = String(row.trim_start); start.setAttribute('aria-label', 'จุดเริ่มตัดวินาที ' + row.shot);
+        startLabel.append('เริ่ม (วินาที) ', start);
+        const endLabel = document.createElement('label');
+        const end = document.createElement('input');
+        end.type = 'number'; end.min = '0.1'; end.max = String(row.duration); end.step = '0.1';
+        end.value = String(row.trim_end); end.setAttribute('aria-label', 'จุดจบตัดวินาที ' + row.shot);
+        endLabel.append('จบ (วินาที) ', end);
+        const update = () => {
+          const a = Number(start.value), b = Number(end.value);
+          if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b <= a || b > row.duration + 0.05) {
+            status.textContent = 'ช่วงตัดของ ' + row.shot + ' ไม่ถูกต้อง'; return;
+          }
+          trims[row.shot] = {start:a, end:b};
+          fetchCut(false);
+        };
+        start.addEventListener('change', update); end.addEventListener('change', update);
+        trim.append(startLabel, endLabel);
+        item.append(trim);
+      }
       if(row.native){
         const btn=document.createElement('button');
         btn.textContent='ดูเทค / อัปสเกล';
@@ -86,7 +111,8 @@
     actions();
     status.textContent = create ? 'กำลังรวมภาพและเสียงบนเครื่อง…' : 'กำลังตรวจเทค…';
     try {
-      const data = await api(base + (quality.value==='2x'?'/cut/2x':'/cut'), create ? {key:spec.key} : undefined);
+      const payload = create ? {key:spec.key, trims} : {trims};
+      const data = await api(base + (quality.value==='2x'?'/cut/2x':'/cut'), payload);
       if (token === request && base === url()) show(data);
     } catch (err) {
       if (token === request) {
@@ -99,6 +125,7 @@
   $('openCut').onclick = () => {
     quality.value='native';
     spec = null;
+    trims = {};
     tools = {};
     building = mergeAfterInstall = false;
     toolStatus.textContent = 'กำลังตรวจเครื่อง…';
@@ -113,7 +140,7 @@
   quality.onchange=()=>{
     mergeAfterInstall=false;spec=null;
     player.pause();player.removeAttribute('src');player.load();
-    build.hidden=player.hidden=save.hidden=true;
+    build.hidden=player.hidden=save.hidden=manifestLink.hidden=true;
     fetchCut(false);
   };
   install.onclick = () => {

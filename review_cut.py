@@ -15,7 +15,7 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots, upscale=False):
+def sequence(root, shots, upscale=False, trims=None):
     state = live_queue.load(root)
     rows = []
     for shot in shots:
@@ -29,12 +29,31 @@ def sequence(root, shots, upscale=False):
         if upscale and job:
             job = next((j for j in reversed(state["jobs"]) if j.get("source")==native and j["status"]=="done"
                         and live_queue.TOKEN.fullmatch(j["id"]) and (root/"renders"/(j["id"]+".mp4")).is_file()),None)
+        duration = None
+        if job:
+            tools, _ = ffmpeg_setup.find()
+            if tools:
+                try:
+                    video, _ = streams(tools[1], root / "renders" / (job["id"] + ".mp4"))
+                    duration = float(video.get("duration", 0)) or None
+                except (ValueError, OSError, TypeError):
+                    duration = None
+        trim = (trims or {}).get(sid, {})
+        start = trim.get("start", 0) if isinstance(trim, dict) else 0
+        end = trim.get("end", duration) if isinstance(trim, dict) else duration
+        if type(start) not in (int, float) or not 0 <= start:
+            raise ValueError("จุดเริ่มตัดต้องเป็นตัวเลขตั้งแต่ 0 วินาที")
+        if end is not None and (type(end) not in (int, float) or end <= start):
+            raise ValueError("จุดจบต้องมากกว่าจุดเริ่มตัด")
+        if duration is not None and end is not None and end > duration + 0.05:
+            raise ValueError("จุดจบตัดเกินความยาวของเทค " + sid)
         rows.append(dict(shot=sid, title=shot["title"], native=native,id=job and job["id"],
-                         take=job and job["take"], selected=bool(selected)))
+                         take=job and job["take"], selected=bool(selected), duration=duration,
+                         trim_start=float(start), trim_end=float(end) if end is not None else duration))
     key = None
-    if rows and all(row["id"] for row in rows):
-        ids = [row["id"] for row in rows]
-        key = hashlib.sha256(("review-v1:" + ",".join(ids)).encode()).hexdigest()
+    if rows and all(row["id"] and row["trim_end"] is not None for row in rows):
+        identity = [(row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows]
+        key = hashlib.sha256(("review-v2:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
     return dict(rows=rows, key=key, ready=bool(key and movie_path(root, key).is_file()))
 
 
@@ -79,7 +98,10 @@ def write_manifest(root, spec, target, probe):
               "bytes": target.stat().st_size, "media": media_summary(output_video, output_audio)}
     manifest = {"schema": "dwb.review-export.v1", "created_at": int(time.time()),
                 "sequence_key": spec["key"], "profile": "review-native-or-upscale",
-                "shot_count": len(sources), "sources": sources, "output": output}
+                "shot_count": len(sources), "sources": sources,
+                "timeline": [{"shot_id": row["shot"], "trim_start_seconds": row["trim_start"],
+                              "trim_end_seconds": row["trim_end"]} for row in spec["rows"]],
+                "output": output}
     destination = manifest_path(root, spec["key"])
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -136,7 +158,9 @@ def export(root, spec):
             work = Path(temp)
             ff = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error"]
             video, audio = tracks[0]
-            compatible = (video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
+            has_trim = any(row["trim_start"] > 0 or row["trim_end"] < float(v["duration"]) - 0.05
+                           for row, (v, _) in zip(spec["rows"], tracks))
+            compatible = (not has_trim and video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
                           and all(signature(pair) == signature(tracks[0]) for pair in tracks))
             # Generated IDs and temporary filenames contain only ASCII hex or digits.
             names = [os.path.relpath(p, work).replace(os.sep, "/") for p in inputs]
@@ -145,10 +169,12 @@ def export(root, spec):
                 vf = (f"scale={width}:{height}:force_original_aspect_ratio=decrease:"
                       f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24")
                 names = []
-                for index, (path, (v, a)) in enumerate(zip(inputs, tracks)):
+                for index, (path, (v, a), row) in enumerate(zip(inputs, tracks, spec["rows"])):
                     name = f"{index}.mp4"
-                    length = max(float(v["duration"]), float(a.get("duration", 0)))
-                    cmd = ff + ["-i", str(path)]
+                    start = float(row["trim_start"])
+                    end = float(row["trim_end"])
+                    length = end - start
+                    cmd = ff + ["-ss", str(start), "-i", str(path)]
                     if not a:
                         cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
                     run(cmd + ["-map", "0:v:0", "-map", "0:a:0" if a else "1:a:0",
