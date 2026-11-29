@@ -19,6 +19,17 @@ from live_recipe import checksum, media_paths
 
 TOKEN = re.compile("[a-f0-9]{32}")
 IN_FLIGHT = {"sending", "running"}
+DEFAULT_MAX_CONCURRENT = 1
+DISPATCH_LEASE_SECONDS = 120
+
+def max_concurrent():
+    """Read a bounded per-process dispatch limit; default preserves serial behavior."""
+    try:
+        value = int(os.environ.get("DWBKIT_MAX_CONCURRENT", DEFAULT_MAX_CONCURRENT))
+    except (TypeError, ValueError):
+        value = DEFAULT_MAX_CONCURRENT
+    return max(1, min(value, 8))
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -307,11 +318,25 @@ def reconcile(root, drive):
     if available and not session.get("worker"):
         session["worker"] = pulse["worker"]
         save(root, state)
-    active = [j for j in state["jobs"] if j["status"] in IN_FLIGHT]
-    if available and not any(j["session"] == current for j in active):
-        waiting = next((j for j in state["jobs"] if j["session"] == current and j["status"] == "queued"), None)
-        if waiting:
-            waiting.update(status="sending",dispatch_at=time.time())
+    now = time.time()
+    # A sending lease is safe to reclaim only before request publication. Once a
+    # request exists, the worker may have received it; never redispatch blindly.
+    for job in state["jobs"]:
+        if job.get("session") != current or job.get("status") != "sending":
+            continue
+        box = drive.folder(job["session"],job.get("relative")) / "to" / job["worker"] / job["id"]
+        if (not (box / "request.json").exists() and
+                now - float(job.get("dispatch_at", now)) > DISPATCH_LEASE_SECONDS):
+            job.update(status="queued", lease_expired_at=now)
+            job.pop("dispatch_at", None)
+            job.pop("error", None)
+            save(root, state)
+    active = [j for j in state["jobs"] if j["session"] == current and j["status"] in IN_FLIGHT]
+    slots = max(0, max_concurrent() - len(active))
+    if available and slots:
+        waiting_jobs = [j for j in state["jobs"] if j["session"] == current and j["status"] == "queued"]
+        for waiting in waiting_jobs[:slots]:
+            waiting.update(status="sending",dispatch_at=now)
             save(root, state)  # Pin destination before publishing the request.
             active.append(waiting)
     for j in active:

@@ -48,7 +48,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
   - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
-  - Timeout/lease และ concurrency limit แบบกำหนดค่าได้ยังคงค้าง
+  - Dispatch lease ใช้เฉพาะช่วงก่อน publish request; ไม่ใช่ render timeout และไม่ reclaim งานที่ Colab อาจได้รับแล้ว
 - [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
 - [ ] UI แสดง error ที่แก้ไขได้และ recovery guidance
 - [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview

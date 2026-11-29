@@ -6,6 +6,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 import app
 import dwb
@@ -282,6 +283,58 @@ class LiveQueueRecoveryTests(unittest.TestCase):
             live_queue.action(
                 self.root, self.drive, {"op": "cancel", "id": REQUEST}
             )
+
+
+    def test_expired_prepublication_dispatch_lease_returns_job_to_queue(self):
+        live_queue.action(self.root, self.drive, self.body)
+        state = live_queue.load(self.root)
+        state["jobs"][0].update(status="sending", dispatch_at=time.time() - live_queue.DISPATCH_LEASE_SECONDS - 5)
+        live_queue.save(self.root, state)
+        # A stale worker pulse makes dispatch unavailable; reclaim is still safe
+        # because request.json has never been published to Drive.
+        pulse_path = self.drive.folder(SESSION) / "workers" / (WORKER + ".json")
+        pulse = dwb.read_json(pulse_path)
+        pulse["time"] = time.time() - 181
+        dwb.save(pulse_path, dwb.encoded(pulse))
+        live_queue.reconcile(self.root, self.drive)
+        job = live_queue.load(self.root)["jobs"][0]
+        self.assertEqual(job["status"], "queued")
+        self.assertIn("lease_expired_at", job)
+        self.assertFalse((self.drive.folder(SESSION) / "to" / WORKER / REQUEST / "request.json").exists())
+
+    def test_published_request_is_never_reclaimed_by_dispatch_lease(self):
+        live_queue.action(self.root, self.drive, self.body)
+        live_queue.reconcile(self.root, self.drive)
+        state = live_queue.load(self.root)
+        state["jobs"][0].update(status="sending", dispatch_at=time.time() - live_queue.DISPATCH_LEASE_SECONDS - 5)
+        live_queue.save(self.root, state)
+        live_queue.reconcile(self.root, self.drive)
+        job = live_queue.load(self.root)["jobs"][0]
+        self.assertEqual(job["status"], "sending")
+        self.assertTrue((self.drive.folder(SESSION) / "to" / WORKER / REQUEST / "request.json").exists())
+
+    def test_configurable_concurrency_dispatches_only_available_slots(self):
+        live_queue.action(self.root, self.drive, self.body)
+        state = live_queue.load(self.root)
+        second = dict(state["jobs"][0])
+        second.update(id="d" * 32, shot="S01", take=2, status="queued", created=time.time())
+        state["jobs"].append(second)
+        live_queue.save(self.root, state)
+        with patch.dict("os.environ", {"DWBKIT_MAX_CONCURRENT": "2"}):
+            live_queue.reconcile(self.root, self.drive)
+        jobs = live_queue.load(self.root)["jobs"]
+        self.assertEqual([job["status"] for job in jobs], ["sending", "sending"])
+        for job in jobs:
+            request = self.drive.folder(SESSION) / "to" / WORKER / job["id"] / "request.json"
+            self.assertTrue(request.is_file())
+
+    def test_concurrency_limit_is_bounded_and_defaults_to_serial(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(live_queue.max_concurrent(), 1)
+        with patch.dict("os.environ", {"DWBKIT_MAX_CONCURRENT": "99"}):
+            self.assertEqual(live_queue.max_concurrent(), 8)
+        with patch.dict("os.environ", {"DWBKIT_MAX_CONCURRENT": "invalid"}):
+            self.assertEqual(live_queue.max_concurrent(), 1)
 
 
 if __name__ == "__main__":
