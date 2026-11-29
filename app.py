@@ -459,7 +459,8 @@ class Handler(BaseHTTPRequestHandler):
                     result = review_cut.sequence(root, history.current(root)["plan"]["shots"],
                                                   len(tail)==2, body.get("trims") if post else None,
                                                   body.get("order") if post else None,
-                                                  body.get("segments") if post else None)
+                                                  body.get("segments") if post else None,
+                                                  body.get("transitions") if post else None)
                 if post and body.get("key"):
                     if not result["key"] or result["key"] != body.get("key"):
                         raise FileExistsError("รายการเทคหรือจุดตัดต่อเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")

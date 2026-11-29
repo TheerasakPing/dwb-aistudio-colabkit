@@ -294,3 +294,10 @@ A feature marked Verified must include the exact test command/run and observed r
 - [x] Segment-aware sequence identity และ Export Manifest v2
 - [ ] Browser E2E interaction และการจัดการ Segment แบบเต็มรูปแบบ
 - [ ] Transition / multi-track / undo-redo
+
+
+## Phase 4.6 — Transition Engine
+- [x] Cut / Crossfade-Dissolve พร้อมภาพและเสียง
+- [x] Transition-aware Sequence Key และ Export Manifest
+- [ ] Browser E2E และ real-time transition preview
+- [ ] Transition presets เพิ่มเติม

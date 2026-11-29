@@ -3,7 +3,7 @@
   const dialog = $('cutDialog'), player = $('cutVideo'), build = $('buildCut'), save = $('saveCut'), manifestLink = $('cutManifest');
   const status = $('cutStatus');
   const quality = $('cutQuality');
-  let request = 0, spec = null, trims = {}, shotOrder = [], timelineSegments = null;
+  let request = 0, spec = null, trims = {}, shotOrder = [], timelineSegments = null, transitions = null;
   const install = $('installFFmpeg'), toolStatus = $('ffmpegStatus');
   let tools = {}, toolRequest = 0, poll = 0, building = false, mergeAfterInstall = false;
   function actions() {
@@ -55,8 +55,11 @@
         start:row.trim_start, end:row.trim_end}));
     }
     shotOrder = [...new Set(data.rows.map(row => row.shot))];
+    if (transitions === null || transitions.length !== Math.max(0, data.rows.length - 1)) {
+      transitions = data.transitions || Array.from({length:Math.max(0,data.rows.length-1)},()=>({type:'cut',duration:0}));
+    }
     const hasSplit = Boolean(timelineSegments?.some(part => part.segment_id !== 'segment-' + part.shot));
-    $('cutList').replaceChildren(...data.rows.map((row, index) => {
+    $('cutList').replaceChildren(...data.rows.flatMap((row, index) => {
       const item = document.createElement('li');
       item.draggable = true;
       item.dataset.shot = row.shot;
@@ -123,7 +126,23 @@
         btn.onclick=()=>{dialog.close();showLive(row.shot);};
         item.append(btn);
       }
-      return item;
+      const result = [item];
+      if (index < data.rows.length - 1) {
+        const transition = transitions[index] || {type:'cut',duration:0};
+        const gap = document.createElement('li'); gap.className = 'cut-transition';
+        const label = document.createElement('label'); label.textContent = 'รอยต่อ ' + row.shot + ' → ' + data.rows[index+1].shot + ' ';
+        const select = document.createElement('select');
+        for (const [value, text] of [['cut','ตัดตรง'],['crossfade','Crossfade / Dissolve']]) {
+          const option = document.createElement('option'); option.value=value; option.textContent=text; select.append(option);
+        }
+        select.value = transition.type;
+        const duration = document.createElement('input'); duration.type='number'; duration.min='0.1'; duration.max='2'; duration.step='0.1';
+        duration.value=String(transition.duration || 0.5); duration.hidden=transition.type!=='crossfade';
+        select.onchange=()=>{ transitions[index]={type:select.value,duration:select.value==='crossfade'?Number(duration.value):0}; duration.hidden=select.value!=='crossfade'; fetchCut(false); };
+        duration.onchange=()=>{ transitions[index]={type:'crossfade',duration:Number(duration.value)}; fetchCut(false); };
+        label.append(select,duration); gap.append(label); result.push(gap);
+      }
+      return result;
     }));
     actions();
     if (data.ready) {
@@ -155,6 +174,7 @@
     try {
       const payload = {trims, order:shotOrder};
       if (timelineSegments) payload.segments = timelineSegments;
+      if (transitions) payload.transitions = transitions;
       if (create) payload.key = spec.key;
       const data = await api(base + (quality.value==='2x'?'/cut/2x':'/cut'), payload);
       if (token === request && base === url()) show(data);
@@ -172,6 +192,7 @@
     trims = {};
     shotOrder = [];
     timelineSegments = null;
+    transitions = null;
     tools = {};
     building = mergeAfterInstall = false;
     toolStatus.textContent = 'กำลังตรวจเครื่อง…';

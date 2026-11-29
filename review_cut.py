@@ -16,7 +16,7 @@ import ffmpeg_setup
 EXPORT_LOCK = threading.Lock()
 
 
-def sequence(root, shots, upscale=False, trims=None, order=None, segments=None):
+def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, transitions=None):
     state = live_queue.load(root)
     by_id = {shot["id"]: shot for shot in shots}
     if order is not None:
@@ -80,11 +80,31 @@ def sequence(root, shots, upscale=False, trims=None, order=None, segments=None):
             seen.add(segment_id)
             expanded.append({**source, "segment_id": segment_id, "trim_start": float(a), "trim_end": float(b)})
         rows = expanded
+    if transitions is None:
+        transitions = [{"type": "cut", "duration": 0.0} for _ in range(max(0, len(rows)-1))]
+    if not isinstance(transitions, list) or len(transitions) != max(0, len(rows)-1):
+        raise ValueError("จำนวน Transition ต้องเท่ากับจำนวนรอยต่อระหว่าง Segment")
+    normalized_transitions = []
+    for index, transition in enumerate(transitions):
+        if not isinstance(transition, dict) or transition.get("type") not in ("cut", "crossfade"):
+            raise ValueError("ชนิด Transition ไม่รองรับ")
+        duration = transition.get("duration", 0 if transition["type"] == "cut" else 0.5)
+        if type(duration) not in (int, float) or duration < 0 or duration > 2:
+            raise ValueError("ระยะเวลา Crossfade ต้องอยู่ระหว่าง 0 ถึง 2 วินาที")
+        if transition["type"] == "cut":
+            duration = 0.0
+        elif rows[index]["trim_end"] is not None and rows[index+1]["trim_end"] is not None:
+            left_len = rows[index]["trim_end"] - rows[index]["trim_start"]
+            right_len = rows[index+1]["trim_end"] - rows[index+1]["trim_start"]
+            if duration <= 0 or duration >= min(left_len, right_len):
+                raise ValueError("Crossfade ต้องสั้นกว่าคลิปทั้งสองด้าน")
+        normalized_transitions.append({"type": transition["type"], "duration": float(duration)})
     key = None
     if rows and all(row["id"] and row["trim_end"] is not None for row in rows):
-        identity = [(row["segment_id"], row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows]
-        key = hashlib.sha256(("review-v3:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
-    return dict(rows=rows, key=key, ready=bool(key and movie_path(root, key).is_file()))
+        identity = {"segments": [(row["segment_id"], row["id"], round(row["trim_start"], 3), round(row["trim_end"], 3)) for row in rows],
+                    "transitions": normalized_transitions}
+        key = hashlib.sha256(("review-v4:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
+    return dict(rows=rows, transitions=normalized_transitions, key=key, ready=bool(key and movie_path(root, key).is_file()))
 
 
 def movie_path(root, key):
@@ -128,10 +148,12 @@ def write_manifest(root, spec, target, probe):
               "bytes": target.stat().st_size, "media": media_summary(output_video, output_audio)}
     manifest = {"schema": "dwb.review-export.v2", "created_at": int(time.time()),
                 "sequence_key": spec["key"], "profile": "review-native-or-upscale",
-                "shot_count": len(sources), "sources": sources,
+                "shot_count": len({row["shot"] for row in spec["rows"]}),
+                "segment_count": len(sources), "sources": sources,
                 "timeline": [{"segment_id": row.get("segment_id"), "shot_id": row["shot"],
                               "trim_start_seconds": row["trim_start"], "trim_end_seconds": row["trim_end"]}
                              for row in spec["rows"]],
+                "transitions": spec.get("transitions", []),
                 "output": output}
     destination = manifest_path(root, spec["key"])
     temporary = destination.with_suffix(destination.suffix + ".tmp")
@@ -191,7 +213,8 @@ def export(root, spec):
             video, audio = tracks[0]
             has_trim = any(row["trim_start"] > 0 or row["trim_end"] < float(v["duration"]) - 0.05
                            for row, (v, _) in zip(spec["rows"], tracks))
-            compatible = (not has_trim and video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
+            has_transition = any(item["type"] == "crossfade" for item in spec.get("transitions", []))
+            compatible = (not has_trim and not has_transition and video["codec_name"] == "h264" and audio.get("codec_name") == "aac"
                           and all(signature(pair) == signature(tracks[0]) for pair in tracks))
             # Generated IDs and temporary filenames contain only ASCII hex or digits.
             names = [os.path.relpath(p, work).replace(os.sep, "/") for p in inputs]
@@ -214,9 +237,33 @@ def export(root, spec):
                                "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000",
                                "-ac", "2", "-b:a", "192k", name], work)
                     names.append(name)
-            (work / "clips.txt").write_text("".join(f"file '{name}'\n" for name in names), encoding="ascii")
-            run(ff + ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-map", "0:v:0",
-                      "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", "review.mp4"], work)
+            if has_transition:
+                graph = []
+                for index in range(len(names)):
+                    graph.append(f"[{index}:v]settb=AVTB,setpts=PTS-STARTPTS[v{index}];[{index}:a]asetpts=PTS-STARTPTS[a{index}]")
+                current_v, current_a = "v0", "a0"
+                elapsed = float(spec["rows"][0]["trim_end"] - spec["rows"][0]["trim_start"])
+                for index, transition in enumerate(spec["transitions"]):
+                    next_v, next_a = f"vx{index}", f"ax{index}"
+                    if transition["type"] == "crossfade":
+                        duration = transition["duration"]
+                        offset = max(0.0, elapsed - duration)
+                        graph.append(f"[{current_v}][v{index+1}]xfade=transition=fade:duration={duration}:offset={offset}[{next_v}]")
+                        graph.append(f"[{current_a}][a{index+1}]acrossfade=d={duration}:c1=tri:c2=tri[{next_a}]")
+                        elapsed += float(spec["rows"][index+1]["trim_end"] - spec["rows"][index+1]["trim_start"]) - duration
+                    else:
+                        graph.append(f"[{current_v}][v{index+1}]concat=n=2:v=1:a=0[{next_v}]")
+                        graph.append(f"[{current_a}][a{index+1}]concat=n=2:v=0:a=1[{next_a}]")
+                        elapsed += float(spec["rows"][index+1]["trim_end"] - spec["rows"][index+1]["trim_start"])
+                    current_v, current_a = next_v, next_a
+                command = ff + sum((["-i", name] for name in names), []) + ["-filter_complex", ";".join(graph),
+                    "-map", f"[{current_v}]", "-map", f"[{current_a}]", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", "review.mp4"]
+                run(command, work)
+            else:
+                (work / "clips.txt").write_text("".join(f"file '{name}'\n" for name in names), encoding="ascii")
+                run(ff + ["-f", "concat", "-safe", "0", "-i", "clips.txt", "-map", "0:v:0",
+                          "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", "review.mp4"], work)
             result = work / "review.mp4"
             out_video, out_audio = streams(probe, result)
             if not out_audio or float(out_video["duration"]) <= 0:

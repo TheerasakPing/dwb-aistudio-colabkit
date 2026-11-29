@@ -158,3 +158,42 @@ class TimelineSplitTests(unittest.TestCase):
                 review_cut.sequence(self.root, self.shots, segments=[{"segment_id":"segment-x", "shot":"shot-01", "start":3, "end":2}])
             with self.assertRaisesRegex(ValueError, "เกินความยาว"):
                 review_cut.sequence(self.root, self.shots, segments=[{"segment_id":"segment-x", "shot":"shot-01", "start":0, "end":9}])
+
+
+class TimelineTransitionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "renders" / "cuts").mkdir(parents=True)
+        self.tokens = ["b" * 32, "c" * 32]
+        jobs = []
+        for index, token in enumerate(self.tokens):
+            (self.root / "renders" / (token + ".mp4")).write_bytes(token.encode())
+            jobs.append({"id": token, "shot": f"shot-{index+1:02d}", "take": 1, "status": "done"})
+        live_queue.save(self.root, {"session": None, "selected": {}, "jobs": jobs})
+        self.shots = [{"id": "shot-01", "title": "Opening"}, {"id": "shot-02", "title": "Ending"}]
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_crossfade_changes_export_identity_and_is_manifested(self):
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "4.0"}, {})):
+            cut = review_cut.sequence(self.root, self.shots)
+            fade = review_cut.sequence(self.root, self.shots, transitions=[{"type":"crossfade", "duration":0.5}])
+        self.assertNotEqual(cut["key"], fade["key"])
+        self.assertEqual(fade["transitions"], [{"type":"crossfade", "duration":0.5}])
+
+    def test_transition_count_type_and_duration_are_validated(self):
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "4.0"}, {})):
+            with self.assertRaisesRegex(ValueError, "จำนวน Transition"):
+                review_cut.sequence(self.root, self.shots, transitions=[])
+            with self.assertRaisesRegex(ValueError, "ชนิด Transition"):
+                review_cut.sequence(self.root, self.shots, transitions=[{"type":"wipe"}])
+            with self.assertRaisesRegex(ValueError, "ระยะเวลา Crossfade"):
+                review_cut.sequence(self.root, self.shots, transitions=[{"type":"crossfade", "duration":3}])
+        with patch("review_cut.ffmpeg_setup.find", return_value=(("ffmpeg", "ffprobe"), {})), \
+             patch("review_cut.streams", return_value=({"duration": "1.5"}, {})):
+            with self.assertRaisesRegex(ValueError, "สั้นกว่าคลิป"):
+                review_cut.sequence(self.root, self.shots, transitions=[{"type":"crossfade", "duration":1.5}])

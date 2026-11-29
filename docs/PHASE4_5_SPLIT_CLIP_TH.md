@@ -24,3 +24,10 @@
 - ลากเรียง Segment หลัง Split และการแก้ไข trim ราย Segment
 - Transition, multi-track, waveform และ undo/redo
 - Browser E2E interaction
+
+## Phase 4.6 — Transition Engine
+- รองรับ Cut และ Crossfade/Dissolve ระหว่าง Segment
+- FFmpeg `xfade` + `acrossfade` ทำ Transition ภาพและเสียง โดยระยะเวลา Crossfade 0.1–2.0 วินาที
+- Sequence Key v4 ผูกกับ Transition ทั้งหมด และ Export Manifest v2 บันทึกชนิด/ระยะเวลา Transition
+- ผลทดสอบจริง: 2 คลิป คลิปละ 4 วินาที Crossfade 0.5 วินาที ได้ 7.500 วินาทีและมีเสียง
+- ดูรายละเอียดที่ `PHASE4_6_TRANSITION_ENGINE_TH.md`
