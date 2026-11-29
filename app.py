@@ -33,6 +33,7 @@ import ai_provider
 import animatic
 import asset_registry
 import generation_manifest
+import agent_orchestrator
 
 HERE = Path(__file__).resolve().parent
 SLUG = re.compile(r"[\w][\w. -]{0,99}")
@@ -434,6 +435,34 @@ class Handler(BaseHTTPRequestHandler):
             if not (root / "shots.json").is_file():
                 raise FileNotFoundError()
             tail = parts[4:]
+            if tail and tail[0] == "agents":
+                if tail == ["agents"] and not post:
+                    result = {"tasks": agent_orchestrator.list_tasks(root),
+                              "audit": agent_orchestrator.audit_log(root)}
+                elif tail == ["agents"] and post:
+                    if body.get("role") not in {"continuity_reviewer", "media_qc"}:
+                        raise ValueError("Agent role is not enabled")
+                    with MUTATIONS, dwb.locked(root):
+                        current = history.current(root)
+                    result = agent_orchestrator.create_task(root, "/".join(parts[2:4]), current, body["role"])
+                elif len(tail) == 2 and tail[1] == "audit" and not post:
+                    result = agent_orchestrator.audit_log(root)
+                elif len(tail) == 2 and tail[1] == "tasks" and not post:
+                    result = agent_orchestrator.list_tasks(root)
+                elif len(tail) == 2 and not post:
+                    result = agent_orchestrator.get_task(root, tail[1])
+                elif len(tail) == 3 and tail[2] == "run" and post:
+                    with MUTATIONS, dwb.locked(root):
+                        current = history.current(root)
+                    result = agent_orchestrator.run_task(root, tail[1], current)
+                elif len(tail) == 3 and tail[2] == "cancel" and post:
+                    result = agent_orchestrator.cancel_task(root, tail[1])
+                elif len(tail) == 3 and tail[2] == "review" and post:
+                    result = agent_orchestrator.review_report(root, tail[1], body.get("note", ""))
+                else:
+                    raise FileNotFoundError()
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
             if not post and tail == ["assets"]:
                 result = asset_registry.build_asset_registry(root)
                 self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")

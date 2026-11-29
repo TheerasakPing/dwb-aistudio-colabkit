@@ -514,6 +514,53 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual([row["number"] for row in rows], [7, 6, 5, 4, 3, 2, 1])
 
+    def test_agent_api_creates_runs_and_human_reviews_revision_pinned_report(self):
+        status, created = self.create_project()
+        self.assertEqual(status, 200)
+        path = f"/api/boards/{created['id']}"
+        status, current = self.request("GET", path)
+        self.assertEqual(status, 200)
+        status, task = self.request("POST", path + "/agents", {"role": "continuity_reviewer"})
+        self.assertEqual(status, 200, task)
+        self.assertEqual(task["status"], "pending")
+        status, completed = self.request("POST", path + "/agents/" + task["task_id"] + "/run", {})
+        self.assertEqual(status, 200, completed)
+        self.assertEqual(completed["status"], "completed")
+        self.assertTrue(completed["report_sha256"])
+        self.assertIsNone(completed["reviewed_at"])
+        status, reviewed = self.request("POST", path + "/agents/" + task["task_id"] + "/review", {"note": "Reviewed"})
+        self.assertEqual(status, 200, reviewed)
+        self.assertIsNotNone(reviewed["reviewed_at"])
+        status, latest = self.request("GET", path)
+        self.assertEqual(latest["number"], current["number"])
+        status, audit = self.request("GET", path + "/agents/audit")
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(len(audit), 3)
+        self.assertTrue(all(entry["valid"] for entry in audit))
+
+    def test_agent_api_rejects_unknown_roles_and_stale_revision(self):
+        status, created = self.create_project()
+        path = f"/api/boards/{created['id']}"
+        status, result = self.request("POST", path + "/agents", {"role": "admin"})
+        self.assertEqual(status, 400)
+        self.assertIn("error", result)
+        status, task = self.request("POST", path + "/agents", {"role": "continuity_reviewer"})
+        self.assertEqual(status, 200, task)
+        status, changed = self.request("POST", path, {"version": 1, "op": "script", "title": "Changed", "script": "New script"})
+        self.assertEqual(status, 200, changed)
+        status, result = self.request("POST", path + "/agents/" + task["task_id"] + "/run", {})
+        self.assertEqual(status, 400)
+        self.assertIn("revision changed", result["error"].lower())
+
+    def test_agent_ui_is_served_and_exposes_report_review_controls(self):
+        status, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'id="agentReview"', page)
+        status, script = self.request("GET", "/app.js")
+        self.assertEqual(status, 200)
+        for marker in (b"agentReviewWorkspace", b"data-agent-create", b"data-agent-review", b"data.audit"):
+            self.assertIn(marker, script)
+
     def test_continuity_report_is_read_only_and_does_not_create_history(self):
         status, created = self.create_project()
         self.assertEqual(status, 200)

@@ -25,7 +25,7 @@ TOP_LEVEL_FILES = {
     "shots.json", "SCRIPT.md", "review.json", "project.manifest.json",
     "project.json", "BOARD.md", "BOARD.html", "h3_inputs.json",
 }
-TREE_DIRECTORIES = {"history", "assets", "renders", "proposals"}
+TREE_DIRECTORIES = {"history", "assets", "renders", "proposals", ".agents"}
 WINDOWS_RESERVED = {
     "CON", "PRN", "AUX", "NUL",
     *(f"COM{i}" for i in range(1, 10)),

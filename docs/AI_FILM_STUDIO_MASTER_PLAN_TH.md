@@ -200,10 +200,10 @@ Exit: project produces a validated final master with approved source takes and r
 ### Phase 5 — AI Director & Multi-Agent
 - [x] Agent Task Contract v1: role/task allow-list, revision + input SHA-256 pinning, scoped evidence and read-only capabilities (Phase 5.1)
 - [x] Scoped permissions and human-review requirement for reports; no autonomous mutation/render/provider execution in Phase 5.1
-- [ ] Orchestrator and agent task scheduling
-- [ ] Continuity/QC review agents
-- [ ] Traceable agent reports
-Exit: multi-agent workflow completes a bounded task with reproducible evidence and no unauthorized side effects.
+- [x] Orchestrator, persistent task store, bounded task lifecycle and revision-pinned dispatch
+- [x] Continuity Reviewer and Media QC Reviewer using real project data
+- [x] Agent Report Viewer, human-review acknowledgement and hash-chained audit trail
+Exit: local bounded agent tasks complete with revision-pinned evidence, human review and no unauthorized side effects. See [Phase 5 acceptance report](PHASE5_AI_DIRECTOR_MULTI_AGENT_TH.md).
 
 ### Phase 6 — Production Release
 - [ ] UX and localization polish

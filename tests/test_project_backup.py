@@ -26,6 +26,17 @@ YUNA = REPO / "examples" / "yuna"
 
 
 class ProjectBackupTests(unittest.TestCase):
+    def test_agent_task_store_is_included_in_project_backup(self):
+        root = self.project
+        store = root / ".agents"
+        store.mkdir(exist_ok=True)
+        database = store / "tasks.sqlite3"
+        database.write_bytes(b"sqlite-agent-task-store")
+        self.create()
+        with ZipFile(self.backup) as archive:
+            self.assertIn(".agents/tasks.sqlite3", archive.namelist())
+            self.assertEqual(archive.read(".agents/tasks.sqlite3"), b"sqlite-agent-task-store")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.base = Path(self.temp.name)

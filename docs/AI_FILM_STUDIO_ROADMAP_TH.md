@@ -129,7 +129,7 @@
 
 **ผ่านเมื่อ:** รวมคลิปจริงได้ตรงลำดับ เสียง sync และ manifest สอดคล้องกับไฟล์ส่งออก
 
-### Phase 5 — UX, Reliability & Release
+### Phase 6 — UX, Reliability & Release
 
 - [ ] UI ภาษาไทย/อังกฤษครบทุกหน้าและทุกสถานะ
 - [ ] Responsive layout และ keyboard accessibility
@@ -142,15 +142,16 @@
 
 **ผ่านเมื่อ:** clean install, upgrade, backup/restore และ E2E workflow ผ่านบนระบบปฏิบัติการที่ประกาศรองรับ
 
-## Phase 5.1 — Agent Task Contract
+## Phase 5 — AI Director & Multi-Agent
 
-- [x] Task envelope ระบุ role/task/project/base revision/scope/capabilities/input SHA-256
-- [x] Read-only capability allow-list และป้องกัน privilege escalation
-- [x] Report schema ผูก task/input hash, evidence ต้องอยู่ใน scope และบังคับ human review
-- [x] ปฏิเสธ report ที่มีคำสั่งหรือ side effect
-- [ ] Orchestrator, persistent task store และ Agent UI (งานถัดไป)
+- [x] Agent Task Contract v1: role/task allow-list, revision + input SHA-256, scoped evidence และ read-only capability
+- [x] Persistent SQLite Task Store, bounded lifecycle, stale revision guard และ explicit dispatch
+- [x] Continuity Reviewer เชื่อม continuity engine จริง
+- [x] Media QC ตรวจ Generation Manifest, file path, SHA-256 และ byte size
+- [x] Agent Report Viewer, human-review acknowledgement และ hash-chained Audit Trail
+- [x] HTTP API + UI integration + regression/security tests
 
-รายละเอียด: [Phase 5.1 Agent Task Contract](PHASE5_1_AGENT_TASK_CONTRACT_TH.md)
+รายละเอียด: [Phase 5 AI Director & Multi-Agent](PHASE5_AI_DIRECTOR_MULTI_AGENT_TH.md) และ [Phase 5.1 Contract](PHASE5_1_AGENT_TASK_CONTRACT_TH.md)
 
 ## 5. ลำดับงานที่แนะนำ
 

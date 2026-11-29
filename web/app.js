@@ -109,7 +109,7 @@ function render(){
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
-  for(const b of ['add','script','story','bible','continuity','storyboard','storyAssistant','export','screenplay','review','newAsset','assetBrowser','openLive','openCut']) $(b).disabled=past;
+  for(const b of ['add','script','story','bible','continuity','agentReview','storyboard','storyAssistant','export','screenplay','review','newAsset','assetBrowser','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
 }
@@ -692,6 +692,36 @@ function exportWorkspace(){
     '<div class="export-option"><strong>Portable Production Package</strong><small>บท Fountain, Story Bible, Storyboard PDF/CSV, BOARD, continuity report, JSON และภาพพร้อม manifest SHA-256</small><a href="'+url()+'/export/package.zip">ดาวน์โหลด ZIP Package</a></div>'+
     '<p class="continuity-foot">การส่งออกเป็นแบบอ่านอย่างเดียว ไม่สร้าง Revision และไม่แก้ไฟล์ต้นฉบับ</p>','',null);
 }
+async function agentReviewWorkspace(){
+  try{
+    const data=await api(url()+'/agents');
+    const status={pending:'รอทำงาน',running:'กำลังทำงาน',completed:'เสร็จ · รอตรวจ',failed:'ล้มเหลว',cancelled:'ยกเลิก',stale:'Revision เก่า'};
+    const rows=(data.tasks||[]).map(t=>'<article class="continuity-finding"><div class="continuity-head"><strong>'+esc(t.role)+'</strong><span>'+esc(status[t.status]||t.status)+'</span></div><small>'+esc(t.task_id)+' · '+esc(new Date(t.created_at*1000).toLocaleString('th-TH'))+'</small>'+
+      (t.report?'<p>ข้อค้นพบ '+t.report.findings.length+' รายการ · SHA-256 '+esc((t.report_sha256||'').slice(0,16))+'…</p>'+t.report.findings.map(f=>'<p><b>'+esc(f.severity.toUpperCase())+' · '+esc(f.code)+'</b> — '+esc(f.message)+'</p>').join(''):'')+
+      (t.status==='pending'?'<button type="button" data-agent-run="'+esc(t.task_id)+'">เริ่มตรวจ</button> <button type="button" data-agent-cancel="'+esc(t.task_id)+'">ยกเลิก</button>':'')+
+      (t.status==='completed'&&!t.reviewed_at?'<button type="button" data-agent-review="'+esc(t.task_id)+'">ยืนยันตรวจรายงานแล้ว</button>':t.reviewed_at?'<small>มนุษย์ตรวจแล้ว · '+esc(t.review_note||'ไม่มีหมายเหตุ')+'</small>':'' )+'</article>').join('');
+    modal('AI Director · Agent QC',
+      '<p class="note">Agent ทำงานแบบ local deterministic reviewer ในเวอร์ชันนี้: อ่าน Story/Generation Manifest, ตรวจด้วยกฎจริง และบันทึกผลพร้อม hash ไม่มีการเรียกโมเดลภายนอกหรือแก้ไขบท/ไฟล์/คิว Render</p>'+
+      '<div class="tool-group"><button type="button" data-agent-create="continuity_reviewer">＋ ตรวจความต่อเนื่องของ Story</button><button type="button" data-agent-create="media_qc">＋ ตรวจไฟล์ Media/Manifest</button></div>'+
+      (rows||'<p class="continuity-clean">ยังไม่มี Agent Task ในโปรเจกต์นี้</p>')+
+      '<h3>Audit Trail</h3><div class="continuity-paths">'+(data.audit||[]).map(a=>'<p><code>#'+a.seq+' '+esc(a.event.type)+' · '+(a.valid?'ตรวจ hash ผ่าน':'HASH INVALID')+'</code></p>').join('')+'</div>', '', null);
+    $('fields').onclick=async e=>{
+      const create=e.target.closest('[data-agent-create]')?.dataset.agentCreate;
+      const run=e.target.closest('[data-agent-run]')?.dataset.agentRun;
+      const cancel=e.target.closest('[data-agent-cancel]')?.dataset.agentCancel;
+      const review=e.target.closest('[data-agent-review]')?.dataset.agentReview;
+      try{
+        if(create){const task=await api(url()+'/agents',{role:create});await api(url()+'/agents/'+task.task_id+'/run',{});}
+        else if(run)await api(url()+'/agents/'+run+'/run',{});
+        else if(cancel)await api(url()+'/agents/'+cancel+'/cancel',{});
+        else if(review)await api(url()+'/agents/'+review+'/review',{note:'ตรวจรายงานผ่านหน้าจอ Agent QC'});
+        else return;
+        $('editor').close();agentReviewWorkspace();
+      }catch(err){error(err);}
+    };
+  }catch(err){error(err);}
+}
+$('agentReview').onclick=agentReviewWorkspace;
 $('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('export').onclick=()=>exportWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
   const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
