@@ -35,7 +35,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Compile Python sources
-        run: python -m compileall -q app.py ai_provider.py animatic.py asset_registry.py board.py continuity.py drive_picker.py dwb.py ffmpeg_setup.py graph.py history.py live_queue.py live_recipe.py live_worker.py project_backup.py project_export.py project_inspector.py project_migration.py relay.py review_cut.py screenplay.py story.py story_assistant.py tests
+        run: python -m compileall -q app.py agent_contract.py ai_provider.py animatic.py asset_registry.py board.py continuity.py drive_picker.py dwb.py ffmpeg_setup.py graph.py history.py live_queue.py live_recipe.py live_worker.py project_backup.py project_export.py project_inspector.py project_migration.py relay.py review_cut.py screenplay.py story.py story_assistant.py tests
       - name: Run offline regression tests
         run: python -m unittest discover -s tests -v
       - name: Check browser JavaScript syntax

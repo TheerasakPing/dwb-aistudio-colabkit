@@ -142,6 +142,16 @@
 
 **ผ่านเมื่อ:** clean install, upgrade, backup/restore และ E2E workflow ผ่านบนระบบปฏิบัติการที่ประกาศรองรับ
 
+## Phase 5.1 — Agent Task Contract
+
+- [x] Task envelope ระบุ role/task/project/base revision/scope/capabilities/input SHA-256
+- [x] Read-only capability allow-list และป้องกัน privilege escalation
+- [x] Report schema ผูก task/input hash, evidence ต้องอยู่ใน scope และบังคับ human review
+- [x] ปฏิเสธ report ที่มีคำสั่งหรือ side effect
+- [ ] Orchestrator, persistent task store และ Agent UI (งานถัดไป)
+
+รายละเอียด: [Phase 5.1 Agent Task Contract](PHASE5_1_AGENT_TASK_CONTRACT_TH.md)
+
 ## 5. ลำดับงานที่แนะนำ
 
 1. ปิด Phase 0 ก่อน ห้ามรีบเพิ่มฟีเจอร์โดยยังไม่รู้ baseline

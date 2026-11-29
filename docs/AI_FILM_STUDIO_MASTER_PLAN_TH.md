@@ -198,8 +198,9 @@ Exit: jobs survive restart, results map to exact inputs, and existing H3 workflo
 Exit: project produces a validated final master with approved source takes and reproducible manifests.
 
 ### Phase 5 — AI Director & Multi-Agent
-- [ ] Orchestrator and agent task contract
-- [ ] Scoped permissions and human approval
+- [x] Agent Task Contract v1: role/task allow-list, revision + input SHA-256 pinning, scoped evidence and read-only capabilities (Phase 5.1)
+- [x] Scoped permissions and human-review requirement for reports; no autonomous mutation/render/provider execution in Phase 5.1
+- [ ] Orchestrator and agent task scheduling
 - [ ] Continuity/QC review agents
 - [ ] Traceable agent reports
 Exit: multi-agent workflow completes a bounded task with reproducible evidence and no unauthorized side effects.
