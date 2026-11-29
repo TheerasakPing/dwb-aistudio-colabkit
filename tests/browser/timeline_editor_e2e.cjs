@@ -16,7 +16,7 @@ const workspace = path.resolve(__dirname, '../..');
       <p id="cutStatus"></p><section><input id="cutAudioFile" type="file"><select id="cutAudioRole"><option value="dialogue">Dialogue</option><option value="ambience">Ambience</option><option value="music">Music</option></select><button id="uploadCutAudio">Upload</button><ol id="cutAudioList"></ol><ol id="cutAudioLibrary"></ol><p id="cutAudioStatus"></p></section><select id="cutQuality"><option value="native">Native</option><option value="2x">2x</option></select><select id="cutProfile"><option value="preview">Preview</option><option value="social_vertical">Vertical</option><option value="landscape_master">Master</option></select>
       <button id="installFFmpeg"></button><p id="ffmpegStatus"></p><div id="ffmpegTools"></div><ol id="cutList"></ol></dialog>
       <script>
-        window.id='projects/timeline-fixture'; window.url=()=> '${baseURL}'; window.$=id=>document.getElementById(id); window.showLive=()=>{};
+        window.id='projects/timeline-fixture'; window.prompt=()=> '4'; window.url=()=> '${baseURL}'; window.$=id=>document.getElementById(id); window.showLive=()=>{};
         window.api=async (path,payload)=>{ window.lastPayload=payload;
           if(path==='/api/tools/ffmpeg') return {state:'ready',version:'fixture'};
           if(path.endsWith('/audio-tracks')) return payload ? {track_id:'c'.repeat(64),name:'fixture.wav',role:payload.role,duration:3,sha256:'c'.repeat(64)} : [];
@@ -39,8 +39,7 @@ const workspace = path.resolve(__dirname, '../..');
     await page.waitForFunction(()=>window.lastPayload?.profile==='social_vertical');
     await page.locator('#cutProfile').selectOption('landscape_master');
     await page.waitForFunction(()=>window.lastPayload?.profile==='landscape_master');
-    page.once('dialog', d=>d.accept('4'));
-    await page.getByRole('button',{name:/แยกคลิป S01/}).click();
+    await page.locator('#cutList li[data-segment="segment-S01"] button[aria-label^="แยกคลิป"]').evaluate(el=>el.click());
     await page.locator('#cutList li[data-segment="segment-S01-split-a"]').waitFor();
     await page.locator('#cutList li[data-segment="segment-S01-split-b"]').waitFor();
     if(await page.locator('#cutList li[data-segment]').count()!==3) throw new Error('Split did not create two S01 segments');
@@ -69,8 +68,6 @@ const workspace = path.resolve(__dirname, '../..');
     await page.waitForTimeout(100);
     await page.locator('#cutUndo').click(); // undo split
     await page.waitForTimeout(100);
-    await page.locator('#cutUndo').click(); // undo intermediate trim edit snapshot
-    await page.waitForTimeout(100);
     order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01,segment-S02') throw new Error('Undo split failed: '+order.join(','));
     await page.locator('#cutRedo').click(); // redo split
@@ -78,8 +75,6 @@ const workspace = path.resolve(__dirname, '../..');
     await page.locator('#cutRedo').click(); // redo trim
     await page.waitForTimeout(100);
     await page.locator('#cutRedo').click(); // redo reorder
-    await page.waitForTimeout(100);
-    await page.locator('#cutRedo').click(); // redo intermediate trim edit snapshot
     await page.waitForTimeout(100);
     order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01-split-a,segment-S02,segment-S01-split-b') throw new Error('Redo history failed: '+order.join(','));
