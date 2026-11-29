@@ -3,7 +3,7 @@
 วันที่เริ่มดำเนินงาน: 2026-11-28  
 Repository: `TheerasakPing/dwb-aistudio-colabkit`  
 Branch: `dev`  
-สถานะ: **กำลังดำเนินการ — Provider Contract / H3 Compatibility / Generation Manifest slice ผ่าน Local 205/205 และ Asset Browser real-browser E2E**
+สถานะ: **กำลังดำเนินการ — Queue 2.0 / Recovery implementation แล้ว; รอ CI ล่าสุดและ Colab GPU integration จริง**
 
 ## 1. ขอบเขตและข้อห้าม
 
@@ -45,7 +45,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] Prompt Builder แยก Positive / Negative / Camera / Motion / Dialogue / Sound; เก็บ `prompt_format=structured_v1` แยกจาก legacy fields และ compile ผ่าน H3-compatible prompt path โดยไม่เปลี่ยน output ของ legacy shot
   - มี unit tests ตรวจ legacy output, structured fields และ fallback fields; เพิ่ม real-browser E2E ตรวจบันทึกข้อมูลและ H3 compiled prompt
 - [x] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน: เส้นทึบ/ป้าย H3 สำหรับอินพุต และเส้นประ/ป้าย Context สำหรับบริบทที่ไม่ส่งเข้า H3; เพิ่มคำอธิบายบนกระดานและ tests ตรวจการแยก semantics/backward compatibility
-- [ ] Queue 2.0: retry policy, render timeout และ restart recovery ที่มีหลักฐาน
+- [x] Queue 2.0: manual retry policy, render timeout และ restart recovery ผ่าน offline regression tests; รอหลักฐาน runtime จริง
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
   - [x] Running cancellation handshake: แอป publish `cancel.json`; Worker ตรวจ marker ก่อนเริ่มและระหว่าง polling ComfyUI, ส่ง `/interrupt` แบบ cooperative และคืน `result.json` สถานะ `cancelled`; แอปรอ receipt ก่อนปิดสถานะ
   - ขอบเขต: ComfyUI อาจหยุด GPU node ปัจจุบันไม่ทันที; handshake นี้ตรวจการรับคำสั่งและผลลัพธ์จาก Worker ไม่ใช่ hard kill ที่รับประกันเวลาหยุด
@@ -54,9 +54,9 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
   - [x] Restart recovery: ค้นหา heartbeat ของ Worker ใหม่; งานที่ยังไม่ publish ย้ายไป Worker ใหม่ได้; งานที่ publish/claim แล้วแต่ไม่มี receipt จะถูกทำเครื่องหมาย failed พร้อมเตือนผลลัพธ์ไม่แน่นอนและห้าม dispatch ซ้ำอัตโนมัติ
   - [x] Render timeout: ComfyUI polling จำกัดเวลา 3,600 วินาที; เมื่อหมดเวลาส่ง failed receipt และ retire Worker เพื่อไม่ให้ GPU state ที่ไม่แน่นอนรับงานถัดไป
 - [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
-- [ ] UI แสดง error ที่แก้ไขได้และ recovery guidance
+- [x] UI แสดง error/recovery guidance สำหรับ cancellation, restart unknown outcome และ retry safety
 - [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview
-- [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์
+- [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์ — ขั้นตอน: `COLAB_GPU_INTEGRATION_RUNBOOK_TH.md`
 - [x] Cross-platform CI หลัง implementation slice นี้ (Python 3.11/3.12 × Windows/macOS/Ubuntu)
 
 ## 5. เกณฑ์ตรวจรับ Phase 3
@@ -70,14 +70,20 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 
 ## 6. หลักฐานตรวจสอบ
 
-- Local ล่าสุด: `.venv/bin/python -m unittest discover -s tests -v` — 220/220 PASS (23.045s)
+- Local ล่าสุด: `.venv/bin/python -m unittest discover -s tests -q` — 223/223 PASS (23.956s) หลังแก้ fixture ให้ timestamp ของ Worker ใหม่ชัดเจน
 - Prompt Builder unit tests: 4/4 PASS; Reference Graph tests: 4/4 PASS; Browser E2E สำหรับ Story Assistant / Prompt Builder / Asset Browser / Manifest ผ่านใน implementation slices ก่อนหน้า
 - Python: `.venv/bin/python -m compileall -q .` — PASS (ตรวจในรอบนี้)
 - JavaScript: `node --check web/live.js` — PASS (ตรวจในรอบนี้)
 - `git diff --check` — PASS (ตรวจในรอบนี้)
-- GitHub Actions: run `46212974362` — 6/6 jobs PASS, commit `438c2888a0f8442956f9b5f4cbd772c30fe73187`, Python 3.11/3.12 × Windows/macOS/Ubuntu
+- GitHub Actions: run `46226681697` พบ Windows Python 3.11/3.12 fail ที่ test fixture timestamp; แก้แล้วใน commit `c718a8cd8f4179f109d39295d7d97aff2e311ba7`; run `46227027250` กำลังตรวจใหม่ (ห้ามนับว่าผ่านจนกว่าจะ completed/success)
 - Real-browser E2E: Chromium / Playwright — Story create/approve/reject, Asset upload/registry/search/preview และ Generation Manifest view จาก fixture ที่ระบุชัดว่าไม่ใช่ GPU run PASS, zero browser errors
 
-## 7. ข้อจำกัดของหลักฐานในปัจจุบัน
+## 7. ขั้นตอนทดสอบ Colab จริง
+
+- Runbook: [`COLAB_GPU_INTEGRATION_RUNBOOK_TH.md`](COLAB_GPU_INTEGRATION_RUNBOOK_TH.md)
+- Notebook ถูกสร้างแบบ dynamic ต่อ Session ผ่าน API ไม่ได้เก็บเป็น `.ipynb` คงที่ใน repository
+- Playwright ไม่ได้ติดตั้งใน runtime ที่ใช้ตรวจรอบล่าสุด จึงยังไม่ได้รัน Browser E2E ซ้ำในรอบนี้; ผล Browser E2E ก่อนหน้าคงเป็นหลักฐานของ implementation slices ก่อนหน้าเท่านั้น
+
+## 8. ข้อจำกัดของหลักฐานในปัจจุบัน
 
 การทดสอบ H3 ในรอบนี้เป็น offline adapter/queue contract test และจำลอง worker receipt เพื่อยืนยันการ map ไฟล์กับ manifest เท่านั้น ยังไม่ได้เชื่อม Google Colab หรือ GPU จริง จึงยังไม่ถือว่า Phase 3 ผ่าน
