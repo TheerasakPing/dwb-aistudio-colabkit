@@ -4,6 +4,11 @@
   const status = $('cutStatus');
   const quality = $('cutQuality');
   let request = 0, spec = null, trims = {}, shotOrder = [], timelineSegments = null, transitions = null;
+  let undoStack = [], redoStack = [], restoringHistory = false;
+  function snapshot() { return {segments: JSON.parse(JSON.stringify(timelineSegments || [])), transitions: JSON.parse(JSON.stringify(transitions || []))}; }
+  function remember() { if (restoringHistory) return; undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
+  function restoreHistory(from, to) { if (!from.length) return; to.push(snapshot()); const state=from.pop(); restoringHistory=true; timelineSegments=state.segments; transitions=state.transitions; restoringHistory=false; fetchCut(false); }
+  function reorderSegments(fromId, toId) { const a=timelineSegments.findIndex(x=>x.segment_id===fromId), b=timelineSegments.findIndex(x=>x.segment_id===toId); if(a<0||b<0||a===b)return; remember(); const [part]=timelineSegments.splice(a,1); timelineSegments.splice(b,0,part); transitions=Array.from({length:Math.max(0,timelineSegments.length-1)},()=>({type:'cut',duration:0})); fetchCut(false); }
   const install = $('installFFmpeg'), toolStatus = $('ffmpegStatus');
   let tools = {}, toolRequest = 0, poll = 0, building = false, mergeAfterInstall = false;
   function actions() {
@@ -50,6 +55,9 @@
   }
   function show(data) {
     spec = data;
+    let historyBar=$('cutHistory');
+    if(!historyBar){ historyBar=document.createElement('div'); historyBar.id='cutHistory'; historyBar.className='cut-history'; const undo=document.createElement('button'); undo.type='button'; undo.id='cutUndo'; undo.textContent='↶ เลิกทำ'; const redo=document.createElement('button'); redo.type='button'; redo.id='cutRedo'; redo.textContent='↷ ทำซ้ำ'; undo.onclick=()=>restoreHistory(undoStack,redoStack); redo.onclick=()=>restoreHistory(redoStack,undoStack); historyBar.append(undo,redo); $('cutList').before(historyBar); }
+    $('cutUndo').disabled=!undoStack.length; $('cutRedo').disabled=!redoStack.length;
     if (timelineSegments === null && data.rows.length && data.rows.every(row => row.id && Number.isFinite(row.trim_end))) {
       timelineSegments = data.rows.map(row => ({segment_id:row.segment_id, shot:row.shot,
         start:row.trim_start, end:row.trim_end}));
@@ -64,21 +72,21 @@
       item.draggable = true;
       item.dataset.shot = row.shot;
       item.dataset.segment = row.segment_id;
-      item.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', row.shot); event.dataTransfer.effectAllowed='move'; item.classList.add('dragging'); });
+      item.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', row.segment_id); event.dataTransfer.effectAllowed='move'; item.classList.add('dragging'); });
       item.addEventListener('dragend', () => item.classList.remove('dragging'));
       item.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect='move'; });
-      item.addEventListener('drop', event => { event.preventDefault(); const from=event.dataTransfer.getData('text/plain'); const to=row.shot; if(!from||from===to)return; const next=shotOrder.filter(id=>id!==from); next.splice(next.indexOf(to),0,from); shotOrder=next; fetchCut(false); });
+      item.addEventListener('drop', event => { event.preventDefault(); const from=event.dataTransfer.getData('text/plain'); if(timelineSegments && timelineSegments.some(x=>x.segment_id!==('segment-'+x.shot))) reorderSegments(from,row.segment_id); else { const fromShot=timelineSegments?.find(x=>x.segment_id===from)?.shot; if(fromShot && fromShot!==row.shot){ const next=shotOrder.filter(id=>id!==fromShot); next.splice(next.indexOf(row.shot),0,fromShot); shotOrder=next; fetchCut(false); } } });
       const name = document.createElement('strong'), take = document.createElement('span');
       name.textContent = row.shot + ' · ' + row.title + (hasSplit ? ' · ส่วนคลิป' : '');
       take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') : row.native?'รอ 2×':'รอเทค';
       const reorder=document.createElement('div'); reorder.className='cut-reorder';
       const up=document.createElement('button'), down=document.createElement('button');
       up.type=down.type='button'; up.textContent='↑'; down.textContent='↓';
-      up.disabled=index===0 || hasSplit; down.disabled=index===data.rows.length-1 || hasSplit;
+      up.disabled=index===0 && !hasSplit; down.disabled=index===data.rows.length-1 && !hasSplit;
       up.setAttribute('aria-label','เลื่อน '+row.shot+' ขึ้น'); down.setAttribute('aria-label','เลื่อน '+row.shot+' ลง');
-      up.onclick=()=>moveShot(index,-1); down.onclick=()=>moveShot(index,1);
+      up.onclick=()=>hasSplit?reorderSegments(row.segment_id,data.rows[index-1]?.segment_id):moveShot(index,-1); down.onclick=()=>hasSplit?reorderSegments(row.segment_id,data.rows[index+1]?.segment_id):moveShot(index,1);
       reorder.append(up,down); item.append(name,take,reorder);
-      if (row.id && Number.isFinite(row.duration) && row.duration > 0 && !hasSplit) {
+      if (row.id && Number.isFinite(row.duration) && row.duration > 0) {
         const trim = document.createElement('div');
         trim.className = 'cut-trim-controls';
         const startLabel = document.createElement('label');
@@ -96,7 +104,7 @@
           if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b <= a || b > row.duration + 0.05) {
             status.textContent = 'ช่วงตัดของ ' + row.shot + ' ไม่ถูกต้อง'; return;
           }
-          trims[row.shot] = {start:a, end:b};
+          if(hasSplit){ const part=timelineSegments.find(x=>x.segment_id===row.segment_id); if(!part)return; remember(); part.start=a; part.end=b; } else trims[row.shot] = {start:a, end:b};
           fetchCut(false);
         };
         start.addEventListener('change', update); end.addEventListener('change', update);
@@ -105,17 +113,20 @@
       }
       if (row.id && Number.isFinite(row.duration) && row.trim_end - row.trim_start > 0.2) {
         const split = document.createElement('button');
-        split.type = 'button'; split.textContent = '✂ แยกคลิปตรงกลาง';
+        split.type = 'button'; split.textContent = '✂ แยกที่ตำแหน่ง…';
         split.setAttribute('aria-label', 'แยกคลิป ' + row.shot + ' เป็นสองส่วน');
         split.onclick = () => {
-          const midpoint = Math.round(((row.trim_start + row.trim_end) / 2) * 1000) / 1000;
-          if (midpoint <= row.trim_start || midpoint >= row.trim_end) return;
+          const raw = window.prompt('ระบุตำแหน่ง Split เป็นวินาที ('+row.trim_start+'–'+row.trim_end+')', String(Math.round(((row.trim_start + row.trim_end) / 2)*1000)/1000));
+          if(raw===null)return; const midpoint=Number(raw);
+          if (!Number.isFinite(midpoint) || midpoint <= row.trim_start || midpoint >= row.trim_end) { status.textContent='ตำแหน่ง Split ต้องอยู่ภายในช่วงคลิป'; return; }
           const index = timelineSegments.findIndex(part => part.segment_id === row.segment_id);
           if (index < 0) return;
+          remember();
           const base = row.segment_id + '-split';
           const left = {segment_id:base+'-a', shot:row.shot, start:row.trim_start, end:midpoint};
           const right = {segment_id:base+'-b', shot:row.shot, start:midpoint, end:row.trim_end};
           timelineSegments.splice(index, 1, left, right);
+          transitions.splice(index, 0, {type:'cut',duration:0});
           fetchCut(false);
         };
         item.append(split);
@@ -193,6 +204,7 @@
     shotOrder = [];
     timelineSegments = null;
     transitions = null;
+    undoStack = []; redoStack = [];
     tools = {};
     building = mergeAfterInstall = false;
     toolStatus.textContent = 'กำลังตรวจเครื่อง…';

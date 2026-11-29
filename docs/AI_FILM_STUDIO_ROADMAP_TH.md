@@ -191,3 +191,12 @@
 - [x] Transition-aware Sequence Key และ Export Manifest
 - [ ] Browser E2E และ real-time transition preview
 - [ ] Transition presets เพิ่มเติม
+
+
+## Phase 4.7 — Timeline Editor Improvements (Increment 1)
+- [x] Split Clip ณ ตำแหน่งเวลา In/Out ที่ผู้ใช้ระบุ (ไม่แก้ไฟล์ต้นฉบับ)
+- [x] ปรับ In/Out แยกแต่ละ Segment หลัง Split
+- [x] ลากและเลื่อน Segment หลัง Split; เปลี่ยนลำดับแล้วเริ่ม Transition ใหม่เป็น Cut เพื่อป้องกันรอยต่อผิดคู่
+- [x] Undo/Redo สำหรับ Split, Segment Trim และ Segment Reorder (จำกัดประวัติ 100 ขั้น)
+- [ ] Browser E2E บนการโต้ตอบจริง และ preview ระหว่างลาก
+- [ ] Transition remapping แบบรักษาคู่เดิมเมื่อ reorder
