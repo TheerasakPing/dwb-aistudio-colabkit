@@ -17,7 +17,7 @@ class H3ColabProvider:
     display_name = "MiniMax H3 · Google Colab"
     capabilities = ProviderCapabilities(
         image_references=True, first_frame=True, audio=True,
-        cancellation="queued-only", remote_execution=True,
+        cancellation="cooperative-worker-handshake", remote_execution=True,
     )
 
     def public_descriptor(self):

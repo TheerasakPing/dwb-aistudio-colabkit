@@ -18,7 +18,7 @@ from providers import get_provider
 from live_recipe import checksum, media_paths
 
 TOKEN = re.compile("[a-f0-9]{32}")
-IN_FLIGHT = {"sending", "running"}
+IN_FLIGHT = {"sending", "running", "cancel_requested"}
 DEFAULT_MAX_CONCURRENT = 1
 DISPATCH_LEASE_SECONDS = 120
 
@@ -255,6 +255,14 @@ def action(root, drive, body):
             raise ValueError("ไม่พบเทค")
         if op == "cancel" and job["status"] == "queued":
             job.update(status="cancelled",ended_at=time.time())
+        elif op == "cancel" and job["status"] in IN_FLIGHT:
+            if job.get("status") == "cancel_requested":
+                return public(state, drive)
+            box = drive.folder(job["session"],job.get("relative")) / "to" / job["worker"] / job["id"]
+            if not (box / "request.json").is_file():
+                raise FileExistsError("คำขอยังไม่ถูกส่งถึง Worker; รอระบบจัดคิว")
+            dwb.save(box / "cancel.json", dwb.encoded({"id": job["id"], "requested_at": time.time()}))
+            job.update(status="cancel_requested", cancel_requested_at=time.time())
         elif op == "select" and job["status"] == "done" and not job.get("source"):
             state["selected"][job["shot"]] = job["id"]
         elif op == "retry" and job["status"] == "failed":
@@ -357,7 +365,10 @@ def sync_job(root, drive, state, j, current, available):
         result = dwb.read_json(receipt)
         if result.get("id") != j["id"]:
             return
-        if result.get("status") == "failed":
+        if result.get("status") == "cancelled":
+            j.update(status="cancelled")
+            j.pop("error", None)
+        elif result.get("status") == "failed":
             j.update(status="failed", error=str(result.get("error", "Render failed"))[:300])
         elif result.get("status") == "done":
             video = box / "movie.mp4"
@@ -383,7 +394,7 @@ def sync_job(root, drive, state, j, current, available):
             generation_manifest.write(root, j, root / "renders" / (j["id"] + ".mp4"))
         save(root,state)
     elif claim.exists():
-        if j["status"] != "running" or not ("started_at" in j or "claim_file_at" in j):
+        if j["status"] not in ("running", "cancel_requested") or not ("started_at" in j or "claim_file_at" in j):
             marker = dwb.read_json(claim)
             if marker.get("id")!=j["id"]:
                 return

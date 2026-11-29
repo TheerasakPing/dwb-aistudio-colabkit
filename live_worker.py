@@ -117,19 +117,33 @@ def setup(report, recipe):
         raise
 
 
-def render(job, box):
+class RenderCancelled(Exception):
+    pass
+
+
+def render(job, box, run_graph_fn=None):
+    run_graph_fn = run_graph_fn or run_graph
     workflow = make_graph(job["raw"],job["seed"],job["id"],job["recipe"])
     for name in media_paths(job["raw"]):
         shutil.copyfile(box/name, COMFY/"input"/Path(name).name)
-    return run_graph(workflow,"kit_"+job["id"])
+    return run_graph_fn(workflow,"kit_"+job["id"])
 
 
-def run_graph(workflow, prefix, *, timeout_seconds=3600, poll_interval=3):
+def run_graph(workflow, prefix, *, timeout_seconds=3600, poll_interval=3, cancel_check=None):
     if timeout_seconds <= 0 or poll_interval <= 0:
         raise ValueError("ComfyUI timeout และ poll interval ต้องมากกว่า 0")
     prompt_id = request("/prompt",{"prompt":workflow})["prompt_id"]
     deadline = time.monotonic() + timeout_seconds
+    interrupted = False
     while True:
+        if cancel_check and cancel_check():
+            if not interrupted:
+                try:
+                    request("/interrupt", {})
+                except OSError:
+                    pass
+                interrupted = True
+            raise RenderCancelled("ผู้ใช้ร้องขอยกเลิกเทค")
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError(f"ComfyUI ไม่ส่งผลลัพธ์ภายใน {timeout_seconds} วินาที · ตรวจ comfy.log")
@@ -162,6 +176,12 @@ def consume(box, session, worker, render_fn=render, *, gpu='l4'):
     if job["recipe"] not in supported:
         write_json(box/"result.json", dict(status="failed", id=box.name, error="เทคนี้ใช้ workflow คนละ GPU กับ Notebook"))
         return True
+    cancel_file = box/"cancel.json"
+    if cancel_file.is_file():
+        marker = json.loads(cancel_file.read_text(encoding="utf-8"))
+        if marker.get("id") == box.name:
+            write_json(box/"result.json", {"status":"cancelled","id":box.name,"cancelled_at":time.time()})
+            return True
     if job["recipe"] == relay.RECIPE:
         inputs = [("source.mp4",job["source_sha256"])]
     else:
@@ -188,6 +208,9 @@ def consume(box, session, worker, render_fn=render, *, gpu='l4'):
         temp.replace(box/"movie.mp4")
         write_json(box/"result.json",dict(status="done",id=box.name,bytes=movie.stat().st_size,
                                          sha256=checksum(movie),streams=streams,**timing))
+    except RenderCancelled:
+        write_json(box/"result.json",dict(status="cancelled",id=box.name,cancelled_at=time.time(),**timing))
+        return True
     except Exception as exc:
         write_json(box/"result.json",dict(status="failed",id=box.name,error=str(exc)[:300],**timing))
         raise  # Retire this worker if the GPU outcome is uncertain.
@@ -251,6 +274,16 @@ def run_colab(session, relative="DWBKit", check_session=False):
     def process(job, box):
         nonlocal loaded, proc
         recipe = job["recipe"]
+        cancel_file = box/"cancel.json"
+        def cancel_check():
+            if not cancel_file.is_file():
+                return False
+            try:
+                return json.loads(cancel_file.read_text(encoding="utf-8")).get("id") == job["id"]
+            except (OSError, ValueError):
+                return False
+        def cancellable_graph(workflow, prefix, **kwargs):
+            return run_graph(workflow, prefix, cancel_check=cancel_check, **kwargs)
         label = {relay.RECIPE: "RelayVSR 2×", T4_RECIPE: "RedCraft H3 · พรีวิว T4", RECIPE: "RedCraft H3"}[recipe]
         status.update(job=job["id"],phase="rendering")
         before = time.monotonic()
@@ -268,9 +301,9 @@ def run_colab(session, relative="DWBKit", check_session=False):
         metrics["prepare_seconds"] = round(start-before,2)
         try:
             if recipe == relay.RECIPE:
-                return relay.upscale(job, box, COMFY, run_graph, report)
+                return relay.upscale(job, box, COMFY, cancellable_graph, report)
             report("กำลังสร้างวิดีโอ H3 · "+job["shot"])
-            return render(job, box)
+            return render(job, box, cancellable_graph)
         finally:
             metrics["process_seconds"] = round(time.monotonic()-start,2)
     thread = threading.Thread(target=heartbeat,daemon=True)

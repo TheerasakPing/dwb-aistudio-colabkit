@@ -47,7 +47,8 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน: เส้นทึบ/ป้าย H3 สำหรับอินพุต และเส้นประ/ป้าย Context สำหรับบริบทที่ไม่ส่งเข้า H3; เพิ่มคำอธิบายบนกระดานและ tests ตรวจการแยก semantics/backward compatibility
 - [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
-  - Cancel ยังคงยกเลิกได้เฉพาะ queued job; ไม่ส่งสัญญาณยกเลิก GPU job ที่กำลังทำงาน เพราะ Colab worker protocol ยังไม่มี cancel handshake
+  - [x] Running cancellation handshake: แอป publish `cancel.json`; Worker ตรวจ marker ก่อนเริ่มและระหว่าง polling ComfyUI, ส่ง `/interrupt` แบบ cooperative และคืน `result.json` สถานะ `cancelled`; แอปรอ receipt ก่อนปิดสถานะ
+  - ขอบเขต: ComfyUI อาจหยุด GPU node ปัจจุบันไม่ทันที; handshake นี้ตรวจการรับคำสั่งและผลลัพธ์จาก Worker ไม่ใช่ hard kill ที่รับประกันเวลาหยุด
   - Dispatch lease ใช้เฉพาะช่วงก่อน publish request; ไม่ใช่ render timeout และไม่ reclaim งานที่ Colab อาจได้รับแล้ว
 - [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
 - [ ] UI แสดง error ที่แก้ไขได้และ recovery guidance

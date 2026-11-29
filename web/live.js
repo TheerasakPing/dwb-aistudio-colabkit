@@ -1,7 +1,7 @@
 'use strict';
 const liveDialog = $('liveDialog');
 let liveShot = '', liveBusy = false, liveSignature = '', liveSequence = 0, liveState = null, liveBoard = '';
-const takeLabels = {queued:'รอคิว',sending:'กำลังส่งไป Colab',running:'กำลังเรนเดอร์',done:'พร้อมดู',failed:'ไม่สำเร็จ',cancelled:'ยกเลิกแล้ว'};
+const takeLabels = {queued:'รอคิว',sending:'กำลังส่งไป Colab',running:'กำลังเรนเดอร์',cancel_requested:'กำลังยืนยันการยกเลิก',done:'พร้อมดู',failed:'ไม่สำเร็จ',cancelled:'ยกเลิกแล้ว'};
 const inQueue=j=>['queued','sending','running'].includes(j.status);
 const submissionKey=(board,session,shot,version)=>JSON.stringify(['enqueue',board,session,shot,version]);
 let seenSession='',lastActivity=null;
@@ -68,7 +68,7 @@ function takeSignal(el,j,state,previousClip){
   if(!el.hidden && el.dataset.key===signature)return;
   el.hidden=false;el.dataset.key=signature;el.dataset.phase=phase;
   const clock=j.ended_at?duration(j.ended_at-j.created):inQueue(j)?duration(Date.now()/1000-j.created):'—';
-  const icon={done:'✓',failed:'!',cancelled:'×',waiting:'…',queued:'…',sending:'↑',running:'▶'}[phase];
+  const icon={done:'✓',failed:'!',cancelled:'×',waiting:'…',queued:'…',sending:'↑',running:'▶',cancel_requested:'…'}[phase];
   if(el.id==='dialogTake'){
     const ready=j.status==='done', raw=edition?.raw[j.shot];
     const pic=raw&&shotPicture(raw);
@@ -129,12 +129,12 @@ function queueItems(state,detail=false){
     const pic=raw&&shotPicture(raw),title=edition?.plan.shots.find(s=>s.id===job.shot)?.title||job.shot;
     const active=job.status!=='queued';
     const phase=active&&(!state.pulse||state.pulse.phase==='stopped')?'waiting':job.status;
-    const status=active?(phase==='waiting'?'รอยืนยันจาก Colab':job.status==='running'?'Colab รับแล้ว':job.published_at?'รอ Colab รับ':'กำลังส่ง'):'รอคิว '+(++waiting);
+    const status=active?(phase==='waiting'?'รอยืนยันจาก Colab':job.status==='cancel_requested'?'กำลังยืนยันการยกเลิก':job.status==='running'?'Colab รับแล้ว':job.published_at?'รอ Colab รับ':'กำลังส่ง'):'รอคิว '+(++waiting);
     const photo='<span class="queue-frame">'+(pic?'<img alt="" src="'+esc(thumbUrl(pic))+'">':'')+'</span>';
     const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · เทค '+job.take+jobMode(job)+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(state.pulse?.job===job.id?state.pulse.detail:status)+'</span></span>';
     const card=detail?'<div class="queue-card">'+photo+'<div class="queue-detail">'+info+timing(job)+'</div></div>':'<button class="queue-card" data-queue-shot="'+esc(job.shot)+'">'+photo+info+'</button>';
     const actions=detail?'<div class="queue-tools">'+takeAction('snapshot',job.id,'อินพุตของเทค')+''+
-      (!active?takeAction('cancel',job.id,'นำออกจากคิว'):'')+'</div>':'';
+      (!active?takeAction('cancel',job.id,'นำออกจากคิว'):['sending','running'].includes(job.status)&&job.published_at?takeAction('cancel',job.id,'ยกเลิกเทค'): '')+'</div>':'';
     return '<li data-phase="'+phase+'" data-queue-id="'+esc(job.id)+'">'+card+actions+'</li>';
   }).join('');
 }
@@ -178,7 +178,7 @@ function updateConnection({session,pulse,jobs}){
   if(pulse.phase==='stopped'){paintConnection('disconnected','Disconnected',pulse.detail);return;}
   if(pulse.phase==='setup'){paintConnection('connecting','Connecting · เตรียม '+gpuLabel(pulse),pulse.detail);return;}
   if(pulse.phase==='ready'||pulse.phase==='rendering'){
-    const active=jobs.find(j=>j.session===session.id&&['running','sending'].includes(j.status));
+    const active=jobs.find(j=>j.session===session.id&&['running','sending','cancel_requested'].includes(j.status));
     const activity=active?(active.status==='sending'?'กำลังส่ง ':'กำลังรัน ')+active.shot:
       pulse.phase==='rendering'?'กำลังรันเทค':'พร้อมรับเทค';
     paintConnection('connected','Connected · '+activity,pulse.detail);
@@ -241,9 +241,10 @@ function livePanel(state) {
   function row(j) {
     const chosen = state.selected[j.shot]===j.id;
     let label = takeLabels[j.status];
-    if(['running','sending'].includes(j.status) && (j.session!==session?.id || !pulse || pulse.phase==='stopped'))label='รอผลจากเซสชันเดิม';
+    if(['running','sending','cancel_requested'].includes(j.status) && (j.session!==session?.id || !pulse || pulse.phase==='stopped'))label='รอผลจากเซสชันเดิม';
     const child=state.jobs.find(x=>x.source===j.id&&(x.status==='done'||(x.session===session?.id&&inQueue(x))));
     let actions=takeAction('snapshot',j.id,'อินพุตของเทค');
+    if(['sending','running'].includes(j.status)&&j.published_at)actions+=takeAction('cancel',j.id,'ยกเลิกเทค');
     if(j.status==='done'){
       actions+=takeAction('play',j.id,'ดูคลิป');
       if(j.manifest_available)actions+=takeAction('manifest',j.id,'Generation Manifest');
@@ -251,7 +252,7 @@ function livePanel(state) {
       else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×',!dual||Boolean(child));
       if(!j.source&&!chosen)actions+=takeAction('select',j.id,'เลือกใช้');
     }
-    const retryExists=state.jobs.some(row=>row.retry_of===j.id&&['queued','sending','running','done'].includes(row.status));
+    const retryExists=state.jobs.some(row=>row.retry_of===j.id&&['queued','sending','running','cancel_requested','done'].includes(row.status));
     if(j.status==='failed'&&!retryExists)actions+=takeAction('retry',j.id,'Retry ด้วย Input เดิม',pulse?.phase!=='ready'||!session||j.session!==session.id);
     const name=(shot?'':j.shot+' · ')+'เทค '+j.take;
     return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':j.gpu==='t4'?'พรีวิว T4':'ต้นฉบับ')+'</em></div>'+

@@ -274,6 +274,26 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         self.assertEqual(live_queue.load(self.root)["jobs"][0]["status"], "cancelled")
         self.assertEqual(result["jobs"][0]["status"], "cancelled")
 
+    def test_running_cancel_publishes_handshake_and_waits_for_worker_receipt(self):
+        live_queue.action(self.root, self.drive, self.body)
+        live_queue.reconcile(self.root, self.drive)
+        box = self.drive.folder(SESSION) / "to" / WORKER / REQUEST
+        state = live_queue.load(self.root)
+        state["jobs"][0]["status"] = "running"
+        live_queue.save(self.root, state)
+        result = live_queue.action(self.root, self.drive, {"op": "cancel", "id": REQUEST})
+        job = live_queue.load(self.root)["jobs"][0]
+        self.assertEqual(job["status"], "cancel_requested")
+        self.assertEqual(result["jobs"][0]["status"], "cancel_requested")
+        self.assertEqual(dwb.read_json(box / "cancel.json")["id"], REQUEST)
+        # Repeated cancellation is idempotent and does not claim completion.
+        again = live_queue.action(self.root, self.drive, {"op": "cancel", "id": REQUEST})
+        self.assertEqual(again["jobs"][0]["status"], "cancel_requested")
+        self.assertEqual(live_queue.load(self.root)["jobs"][0]["status"], "cancel_requested")
+        dwb.save(box / "result.json", dwb.encoded({"status": "cancelled", "id": REQUEST}))
+        live_queue.reconcile(self.root, self.drive)
+        self.assertEqual(live_queue.load(self.root)["jobs"][0]["status"], "cancelled")
+
     def test_running_job_cannot_be_cancelled_as_if_still_queued(self):
         live_queue.action(self.root, self.drive, self.body)
         state = live_queue.load(self.root)
