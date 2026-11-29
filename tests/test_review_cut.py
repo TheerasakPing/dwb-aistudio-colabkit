@@ -197,3 +197,18 @@ class TimelineTransitionTests(unittest.TestCase):
              patch("review_cut.streams", return_value=({"duration": "1.5"}, {})):
             with self.assertRaisesRegex(ValueError, "สั้นกว่าคลิป"):
                 review_cut.sequence(self.root, self.shots, transitions=[{"type":"crossfade", "duration":1.5}])
+
+class ExportApprovalGateTests(unittest.TestCase):
+    def test_final_export_requires_every_segment_review_approved(self):
+        approved = {"rows": [
+            {"shot": "S01", "take": 1, "review_status": "approved"},
+            {"shot": "S02", "take": 3, "review_status": "approved"},
+        ]}
+        review_cut.validate_export_approval(approved)
+
+    def test_final_export_rejects_pending_or_rejected_take(self):
+        for status in ("pending", "rejected", None):
+            with self.subTest(status=status), self.assertRaisesRegex(ValueError, "ต้องอนุมัติ Review"):
+                review_cut.validate_export_approval({"rows": [
+                    {"shot": "S01", "take": 2, "review_status": status}
+                ]})

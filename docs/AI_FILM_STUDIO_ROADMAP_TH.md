@@ -114,11 +114,12 @@
 
 ### Phase 4 — Review, Edit & Delivery
 
-- [ ] Take comparison และเลือก take ต่อ shot
-- [x] Review notes และสถานะตรวจต่อเทค (pending/approved/rejected); approval gate ที่บล็อก Export ยังเป็นงานถัดไป
+- [x] Take comparison และเลือก take ต่อ shot (เทียบต้นฉบับ/2× และเลือก Generation ต่อ Shot)
+- [x] Review notes และสถานะตรวจต่อเทค (pending/approved/rejected) พร้อม Approval Gate บังคับก่อน Final Export
 - [x] Timeline trim รายช็อต: กำหนด In/Out point, ตรวจช่วงเวลา, ปรับ sequence identity และบันทึกใน Export Manifest
-- [x] Timeline Editor increment 1: drag reorder และปุ่มขึ้น/ลง พร้อม sequence identity ที่ผูกกับลำดับ
-- [ ] Timeline Editor: split clip, transition และ multi-track editing
+- [x] Timeline Editor: drag reorder, ปุ่มขึ้น/ลง, Split, per-segment trim, Undo/Redo และ Browser E2E
+- [x] Timeline Editor: Split Clip และ Cut/Crossfade transition; รักษาคู่ Transition เดิมเมื่อ reorder
+- [ ] Multi-track editing สำหรับภาพ/เสียงหลายเลเยอร์
 - [ ] Audio track, dialogue, ambience, music และระดับเสียง
 - [ ] FFmpeg export presets: preview, social vertical, landscape master
 - [ ] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export
@@ -200,3 +201,11 @@
 - [x] Undo/Redo สำหรับ Split, Segment Trim และ Segment Reorder (จำกัดประวัติ 100 ขั้น)
 - [ ] Browser E2E บนการโต้ตอบจริง และ preview ระหว่างลาก
 - [ ] Transition remapping แบบรักษาคู่เดิมเมื่อ reorder
+
+
+## Phase 4.8 — Export Approval Gate & Timeline Pair Safety
+- [x] Final Export ต้องได้รับ Review approved จากทุก Source Generation
+- [x] Preview ยังทำได้ก่อนอนุมัติ เพื่อรองรับการตรวจแก้
+- [x] Reorder รักษา Transition เฉพาะคู่ Segment เดิมที่ยังติดกัน
+- [x] Unit + Chromium E2E สำหรับ Approval/Timeline behavior
+- [ ] Audio/Multitrack, Export profiles, Media validation และ Manifest ครบทุก profile (ยังเป็น Exit Criteria)

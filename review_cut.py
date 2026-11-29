@@ -56,7 +56,8 @@ def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, 
         if duration is not None and end is not None and end > duration + 0.05:
             raise ValueError("จุดจบตัดเกินความยาวของเทค " + sid)
         rows.append(dict(segment_id="segment-" + sid, shot=sid, title=shot["title"], native=native,id=job and job["id"],
-                         take=job and job["take"], selected=bool(selected), duration=duration,
+                         take=job and job["take"], selected=bool(selected), review_status=(job.get("review_status", "pending") if job else "pending"),
+                         review_note=(job.get("review_note", "") if job else ""), duration=duration,
                          trim_start=float(start), trim_end=float(end) if end is not None else duration))
     if segments is not None:
         if not isinstance(segments, list) or not segments:
@@ -105,6 +106,16 @@ def sequence(root, shots, upscale=False, trims=None, order=None, segments=None, 
                     "transitions": normalized_transitions}
         key = hashlib.sha256(("review-v4:" + json.dumps(identity, separators=(",", ":"))).encode()).hexdigest()
     return dict(rows=rows, transitions=normalized_transitions, key=key, ready=bool(key and movie_path(root, key).is_file()))
+
+
+def validate_export_approval(spec):
+    """Require an explicit approved review for every source generation in a final export."""
+    pending = []
+    for row in spec.get("rows", []):
+        if row.get("review_status") != "approved":
+            pending.append(f"{row.get('shot', 'unknown')} · เทค {row.get('take', '?')}")
+    if pending:
+        raise ValueError("ยัง Export ไม่ได้: ต้องอนุมัติ Review ของทุกเทคก่อน (" + ", ".join(pending) + ")")
 
 
 def movie_path(root, key):

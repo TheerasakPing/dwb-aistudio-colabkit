@@ -8,7 +8,7 @@
   function snapshot() { return {segments: JSON.parse(JSON.stringify(timelineSegments || [])), transitions: JSON.parse(JSON.stringify(transitions || []))}; }
   function remember() { if (restoringHistory) return; undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
   function restoreHistory(from, to) { if (!from.length) return; to.push(snapshot()); const state=from.pop(); restoringHistory=true; timelineSegments=state.segments; transitions=state.transitions; restoringHistory=false; fetchCut(false); }
-  function reorderSegments(fromId, toId) { const a=timelineSegments.findIndex(x=>x.segment_id===fromId), b=timelineSegments.findIndex(x=>x.segment_id===toId); if(a<0||b<0||a===b)return; remember(); const [part]=timelineSegments.splice(a,1); timelineSegments.splice(b,0,part); transitions=Array.from({length:Math.max(0,timelineSegments.length-1)},()=>({type:'cut',duration:0})); fetchCut(false); }
+  function reorderSegments(fromId, toId) { const a=timelineSegments.findIndex(x=>x.segment_id===fromId), b=timelineSegments.findIndex(x=>x.segment_id===toId); if(a<0||b<0||a===b)return; remember(); const pairKey=(left,right)=>left+'\u0000'+right; const prior=new Map(); timelineSegments.slice(0,-1).forEach((part,i)=>prior.set(pairKey(part.segment_id,timelineSegments[i+1].segment_id),transitions?.[i]||{type:'cut',duration:0})); const [part]=timelineSegments.splice(a,1); timelineSegments.splice(b,0,part); transitions=timelineSegments.slice(0,-1).map((item,i)=>prior.get(pairKey(item.segment_id,timelineSegments[i+1].segment_id))||{type:'cut',duration:0}); fetchCut(false); }
   const install = $('installFFmpeg'), toolStatus = $('ffmpegStatus');
   let tools = {}, toolRequest = 0, poll = 0, building = false, mergeAfterInstall = false;
   function actions() {
@@ -78,7 +78,7 @@
       item.addEventListener('drop', event => { event.preventDefault(); const from=event.dataTransfer.getData('text/plain'); if(timelineSegments && timelineSegments.some(x=>x.segment_id!==('segment-'+x.shot))) reorderSegments(from,row.segment_id); else { const fromShot=timelineSegments?.find(x=>x.segment_id===from)?.shot; if(fromShot && fromShot!==row.shot){ const next=shotOrder.filter(id=>id!==fromShot); next.splice(next.indexOf(row.shot),0,fromShot); shotOrder=next; fetchCut(false); } } });
       const name = document.createElement('strong'), take = document.createElement('span');
       name.textContent = row.shot + ' · ' + row.title + (hasSplit ? ' · ส่วนคลิป' : '');
-      take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') : row.native?'รอ 2×':'รอเทค';
+      take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') + ' · Review: ' + ({approved:'ผ่าน',rejected:'ไม่ผ่าน',pending:'รอตรวจ'}[row.review_status||'pending']) : row.native?'รอ 2×':'รอเทค';
       const reorder=document.createElement('div'); reorder.className='cut-reorder';
       const up=document.createElement('button'), down=document.createElement('button');
       up.type=down.type='button'; up.textContent='↑'; down.textContent='↓';

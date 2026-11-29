@@ -191,19 +191,18 @@ Exit: Implementation PASS — local integrated suite 188/188 and cross-platform 
 เอกสาร: [Phase 3 Production Engine](PHASE3_PRODUCTION_ENGINE_TH.md)
 Exit: jobs survive restart, results map to exact inputs, and existing H3 workflow remains usable.
 
-### Phase 4 — AI Director & Multi-Agent
+### Phase 4 — Review, Edit & Delivery
+- [x] Take review, take selection, comparison and Review Cut timeline
+- [x] Trim, reorder, split, Cut/Crossfade, Undo/Redo and Export Approval Gate
+- [ ] Audio/multitrack, export profiles, media validation and profile manifests
+Exit: project produces a validated final master with approved source takes and reproducible manifests.
+
+### Phase 5 — AI Director & Multi-Agent
 - [ ] Orchestrator and agent task contract
 - [ ] Scoped permissions and human approval
 - [ ] Continuity/QC review agents
 - [ ] Traceable agent reports
 Exit: multi-agent workflow completes a bounded task with reproducible evidence and no unauthorized side effects.
-
-### Phase 5 — Editing & Post-production
-- [ ] Timeline and track model
-- [ ] Audio/subtitle/transition workflow
-- [ ] Preview and final export
-- [ ] Export validation and archive
-Exit: project produces a validated final master and export manifest.
 
 ### Phase 6 — Production Release
 - [ ] UX and localization polish

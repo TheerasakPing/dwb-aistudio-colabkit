@@ -20,7 +20,7 @@ const workspace = path.resolve(__dirname, '../..');
         window.api=async (path,payload)=>{
           if(path==='/api/tools/ffmpeg') return {state:'ready',version:'fixture'};
           const parts=payload?.segments || [{segment_id:'segment-S01',shot:'S01',start:0,end:10},{segment_id:'segment-S02',shot:'S02',start:0,end:10}];
-          const rows=parts.map((p,i)=>({id:'generation-'+p.shot,title:p.shot,shot:p.shot,segment_id:p.segment_id,trim_start:p.start,trim_end:p.end,duration:10,take:1,selected:true,native:false}));
+          const rows=parts.map((p,i)=>({id:'generation-'+p.shot,title:p.shot,shot:p.shot,segment_id:p.segment_id,trim_start:p.start,trim_end:p.end,duration:10,take:1,selected:true,native:false,review_status:'approved'}));
           return {rows,key:'fixture-key',ready:false,transitions:payload?.transitions || []};
         };
       </script></body></html>`);
@@ -35,10 +35,16 @@ const workspace = path.resolve(__dirname, '../..');
     const start=page.locator('#cutList li[data-segment="segment-S01-split-a"] input[aria-label^="จุดเริ่ม"]');
     await start.fill('0.5'); await start.dispatchEvent('change');
     await page.locator('#cutList li[data-segment="segment-S01-split-a"] input[aria-label^="จุดเริ่ม"]').waitFor();
+    // Mark the first adjacent pair with a crossfade; reordering must keep it with that pair.
+    await page.locator('#cutList li.cut-transition select').first().selectOption('crossfade');
+    await page.locator('#cutList li.cut-transition input').first().fill('0.5');
+    await page.locator('#cutList li.cut-transition input').first().dispatchEvent('change');
     // Move the final segment above the middle segment, then undo and redo.
     await page.locator('#cutList li[data-segment="segment-S02"] button[aria-label*="ขึ้น"]').click();
     let order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01-split-a,segment-S02,segment-S01-split-b') throw new Error('Segment reorder failed: '+order.join(','));
+    const mapped=await page.locator('#cutList li.cut-transition select').evaluateAll(nodes=>nodes.map(n=>n.value));
+    if(mapped[0]!=='cut' || mapped[1]!=='cut') throw new Error('Transition was incorrectly attached to a different segment pair: '+mapped.join(','));
     await page.locator('#cutUndo').click();
     order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01-split-a,segment-S01-split-b,segment-S02') throw new Error('Undo reorder failed: '+order.join(','));
@@ -66,6 +72,6 @@ const workspace = path.resolve(__dirname, '../..');
     order=await page.locator('#cutList li[data-segment]').evaluateAll(nodes=>nodes.map(n=>n.dataset.segment));
     if(order.join(',')!=='segment-S01-split-a,segment-S02,segment-S01-split-b') throw new Error('Redo history failed: '+order.join(','));
     if(errors.length) throw new Error(errors.join('\n'));
-    console.log(JSON.stringify({result:'PASS',checks:['split at arbitrary time','per-segment trim control','segment reorder','undo reorder','redo reorder','undo split','redo split'],browserErrors:errors},null,2));
+    console.log(JSON.stringify({result:'PASS',checks:['split at arbitrary time','per-segment trim control','segment reorder','undo reorder','redo reorder','undo split','redo split','transition pair safety on reorder'],browserErrors:errors},null,2));
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e.stack||e);process.exit(1)});

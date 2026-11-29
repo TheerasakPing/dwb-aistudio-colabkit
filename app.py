@@ -464,6 +464,7 @@ class Handler(BaseHTTPRequestHandler):
                 if post and body.get("key"):
                     if not result["key"] or result["key"] != body.get("key"):
                         raise FileExistsError("รายการเทคหรือจุดตัดต่อเปลี่ยนแล้ว เปิดรวมคลิปอีกครั้งเพื่อตรวจรายการ")
+                    review_cut.validate_export_approval(result)
                     result["manifest"] = review_cut.export(root, result)
                     result["ready"] = True
                 self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
