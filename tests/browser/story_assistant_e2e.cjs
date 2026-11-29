@@ -12,7 +12,7 @@ const baseURL = process.env.DWB_E2E_BASE_URL || 'http://127.0.0.1:4198';
 const workspace = path.resolve(__dirname, '../..');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, ...(process.env.DWB_CHROMIUM_EXECUTABLE ? { executablePath: process.env.DWB_CHROMIUM_EXECUTABLE } : {}) });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   let projectId = '';
@@ -32,6 +32,28 @@ const workspace = path.resolve(__dirname, '../..');
     await page.locator('#formActions button[type=submit]').click();
     await page.waitForFunction(() => location.hash.startsWith('#projects/'));
     projectId = decodeURIComponent(new URL(page.url()).hash.slice(1));
+
+    // Structured Prompt Builder round-trip: six fields persist and compile for H3.
+    await page.locator('#add').click();
+    await page.locator('#f-title').fill('Structured prompt E2E');
+    await page.locator('#f-prompt_positive').fill('A character walks forward (S1).');
+    await page.locator('#f-prompt_negative').fill('No watermark, no subtitles.');
+    await page.locator('#f-prompt_camera').fill('Slow dolly in.');
+    await page.locator('#f-prompt_motion').fill('The coat moves in the wind.');
+    await page.locator('#f-prompt_dialogue').fill('<d>[Thai] ไปกันเถอะ</d>');
+    await page.locator('#f-prompt_sound').fill('Rain and distant traffic.');
+    await page.locator('#formActions button[type=submit]').click();
+    await page.locator('#editor').waitFor({ state: 'hidden' });
+    let promptState = await readProject(page, projectId);
+    const structuredShot = promptState.plan.shots.find(shot => shot.title === 'Structured prompt E2E');
+    if (structuredShot?.prompt_format !== 'structured_v1') throw new Error('Structured prompt format not persisted');
+    for (const [key, value] of Object.entries({positive:'A character walks forward (S1).',negative:'No watermark, no subtitles.',camera:'Slow dolly in.',motion:'The coat moves in the wind.',dialogue:'<d>[Thai] ไปกันเถอะ</d>',sound:'Rain and distant traffic.'})) {
+      if (structuredShot.prompt?.[key] !== value) throw new Error('Structured prompt field not persisted: ' + key);
+    }
+    const compiledPrompt = promptState.raw[structuredShot.id].prompt;
+    for (const value of ['A character walks forward (S1).','Avoid: No watermark, no subtitles.','Slow dolly in.','The coat moves in the wind.','<d>[Thai] ไปกันเถอะ</d>','Rain and distant traffic.']) {
+      if (!compiledPrompt.includes(value)) throw new Error('Compiled H3 prompt missing: ' + value);
+    }
 
     await page.locator('#storyAssistant').click();
     await page.locator('#editor').waitFor({ state: 'visible' });

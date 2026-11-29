@@ -257,6 +257,9 @@ def change(root, old, body):
         action = "จัดลำดับเฟรม " + str(shot_id)
     elif op == "shot":
         shot = {k: body["shot"][k] for k in ("id","title","action","camera","sound","aspect","role","seconds","image")}
+        if body["shot"].get("prompt_format") == "structured_v1":
+            shot["prompt_format"] = "structured_v1"
+            shot["prompt"] = body["shot"].get("prompt", {})
         if "storyboard_note" in body["shot"]:
             shot["storyboard_note"] = body["shot"]["storyboard_note"]
         elif not body.get("new"):

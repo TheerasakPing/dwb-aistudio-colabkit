@@ -269,17 +269,22 @@ function shotForm(key){
     assets[row.image]=roles[row.role]+' · '+row.id;
     for(const ref of row.references||[]) assets[ref.image]=ref.label;
   }
+  const structured=s.prompt_format==='structured_v1'?s.prompt||{}:{positive:s.action||'',negative:'',camera:s.camera||'',motion:'',dialogue:'',sound:s.sound||''};
   const preview='<img id="imgpreview" class="preview" '+(s.image?'src="'+url()+'/'+esc(s.image)+'"':'hidden')+' alt="ภาพของช็อต">';
   const scenes=event.plan.story?.scenes||[];
   const sceneChoices={'':'ไม่ผูกกับฉาก',...Object.fromEntries(scenes.map(scene=>[scene.id,scene.id+' · '+scene.heading]))};
   modal((key?'ช็อต ':'เพิ่มช็อต ')+s.id,
     field('title','ชื่อช็อต',s.title)+options('scene_id','ฉากที่สังกัด',sceneChoices,s.scene_id||'')+preview+options('image','ภาพบนกระดาน',{'':'เลือกภาพ',...assets},s.image)+
     (past?'':'<label for="upload">นำเข้าภาพจากเครื่อง</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp">')+
-    options('role','บทบาทภาพหลัก',refRoles,s.role)+'<section class="refbox"><h3>ภาพแนบของช็อต</h3><div id="refs"></div>'+(past?'':'<button id="addref" type="button">＋ แนบภาพ</button>')+'</section>'+field('action','การแสดง',s.action,true)+field('camera','กล้อง',s.camera,true)+field('sound','เสียงจาก MiniMax',s.sound,true)+optionalField('storyboard_note','บันทึกสำหรับ Storyboard',s.storyboard_note,true)+
+    options('role','บทบาทภาพหลัก',refRoles,s.role)+'<section class="refbox"><h3>ภาพแนบของช็อต</h3><div id="refs"></div>'+(past?'':'<button id="addref" type="button">＋ แนบภาพ</button>')+'</section>'+'<section class="prompt-builder"><h3>Prompt Builder · H3</h3>'+field('prompt_positive','Positive Prompt',structured.positive,true)+field('prompt_negative','Negative Prompt / สิ่งที่ไม่ต้องการ',structured.negative,true)+field('prompt_camera','Camera / มุมกล้อง',structured.camera,true)+field('prompt_motion','Motion / การเคลื่อนไหว',structured.motion,true)+field('prompt_dialogue','Dialogue / บทพูด',structured.dialogue,true)+'<p class="note">บทพูดให้ใช้รูปแบบ H3 เช่น &lt;d&gt;[Thai] ข้อความ&lt;/d&gt; และระบุผู้พูด (S1) ใน Positive Prompt</p>'+field('prompt_sound','Sound / เสียง',structured.sound,true)+'</section>'+optionalField('storyboard_note','บันทึกสำหรับ Storyboard',s.storyboard_note,true)+
     '<div class="pair"><div>'+field('seconds','ความยาว (วินาที)',s.seconds,false,'number')+'</div><div>'+options('aspect','สัดส่วน',{'16:9':'16:9','9:16':'9:16','1:1':'1:1'},s.aspect)+'</div></div>',
     past?'':'บันทึกช็อต',async()=>{
       const file=$('upload').files[0], shot={id:s.id};
-      for(const k of ['title','image','role','action','camera','sound','aspect'])shot[k]=val(k);
+      for(const k of ['title','image','role','aspect'])shot[k]=val(k);
+      shot.prompt_format='structured_v1';
+      shot.prompt={positive:val('prompt_positive'),negative:val('prompt_negative'),camera:val('prompt_camera'),motion:val('prompt_motion'),dialogue:val('prompt_dialogue'),sound:val('prompt_sound')};
+      // Keep the legacy fields synchronized for older clients and exports.
+      shot.action=shot.prompt.positive;shot.camera=shot.prompt.camera;shot.sound=shot.prompt.sound;
       shot.scene_id=val('scene_id');shot.storyboard_note=val('storyboard_note');
       shot.seconds=Number(val('seconds'));
       // An unwired draft can receive a media card on the canvas.

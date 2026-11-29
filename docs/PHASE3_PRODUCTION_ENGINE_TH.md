@@ -42,7 +42,8 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 ## 4. งานคงเหลือก่อน Phase 3 จะผ่าน
 
 - [x] Asset browser: search/filter/preview/metadata จาก Asset Registry จริง พร้อมสถานะ orphan/missing/hash mismatch และข้อมูล role/shot usage
-- [ ] Prompt builder แยก positive, negative, camera, motion, dialogue และ sound โดยไม่ทำลาย H3 compiler เดิม
+- [x] Prompt Builder แยก Positive / Negative / Camera / Motion / Dialogue / Sound; เก็บ `prompt_format=structured_v1` แยกจาก legacy fields และ compile ผ่าน H3-compatible prompt path โดยไม่เปลี่ยน output ของ legacy shot
+  - มี unit tests ตรวจ legacy output, structured fields และ fallback fields; เพิ่ม real-browser E2E ตรวจบันทึกข้อมูลและ H3 compiled prompt
 - [ ] Reference graph UI แสดง `input` กับ `context` แยกชนิดชัดเจน
 - [ ] Queue 2.0: retry policy, timeout/lease, cancellation semantics, concurrency limit และ restart recovery ที่มีหลักฐาน
   - Retry แบบ manual สำหรับ H3 failed job ผ่านแล้ว; ตรวจ input hash ก่อน enqueue ใหม่, กัน duplicate retry และนับ attempt ต่อเนื่อง
@@ -65,7 +66,8 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 
 ## 6. หลักฐานตรวจสอบ
 
-- Local: `python -m unittest discover -s tests -q` — 205/205 PASS
+- Local (ก่อน Prompt Builder): `python -m unittest discover -s tests -q` — 205/205 PASS
+- Prompt Builder unit tests: 4/4 PASS; full suite ล่าสุด: 209 tests PASS; Browser E2E หลังเพิ่ม Prompt Builder: PASS (Chromium / Google Chrome, zero browser errors)
 - Python: `python -m compileall -q .` — PASS
 - JavaScript: `node --check web/*.js` — PASS
 - `git diff --check` — PASS

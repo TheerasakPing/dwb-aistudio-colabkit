@@ -44,8 +44,28 @@ def legacy_input(shot):
 
 
 def compile_shot(shot):
+    # Structured prompts are additive: legacy shots keep their byte-for-byte
+    # compiler path unless the new format is explicitly selected.
+    if shot.get("prompt_format") == "structured_v1":
+        prompt = shot.get("prompt") or {}
+        camera = prompt.get("camera", shot.get("camera", ""))
+        positive = prompt.get("positive", shot.get("action", ""))
+        motion = prompt.get("motion", "")
+        dialogue = prompt.get("dialogue", "")
+        negative = prompt.get("negative", "")
+        sound = prompt.get("sound", shot.get("sound", ""))
+        parts = [part for part in (positive, motion, dialogue) if part]
+        if negative:
+            parts.append("Avoid: " + negative)
+        structured = dict(shot, camera=camera, action="\n".join(parts), sound=sound,
+                          caption_format="native_v1")
+        return _compile_native_shot(structured)
     if shot.get("caption_format") != "native_v1":
         return legacy_input(shot)
+    return _compile_native_shot(shot)
+
+
+def _compile_native_shot(shot):
     first = None
     pictures = []
     for ref in inputs(shot):
@@ -89,13 +109,16 @@ def compiled(plan):
 def caption_issues(shot):
     raw = compile_shot(shot)
     issues = []
-    if shot.get("caption_format") != "native_v1":
+    if shot.get("caption_format") != "native_v1" and shot.get("prompt_format") != "structured_v1":
         issues.append("การ์ดใช้ prompt รุ่นเดิม ให้เขียน camera, action และ sound ตามคู่มือ H3")
     if not (raw["first_frame"] or raw["references"]):
         issues.append("ยังไม่มีภาพผูกเข้าช่อง H3")
 
     spoken = re.compile(r"<d>\[[A-Za-z][A-Za-z -]*\]\s*([^<>]+?)</d>")
     action = shot["action"]
+    if shot.get("prompt_format") == "structured_v1":
+        fields = shot.get("prompt") or {}
+        action = " ".join(part for part in (fields.get("positive", action), fields.get("dialogue", "")) if part)
     if any("<d>" in shot[key] or "</d>" in shot[key] for key in ("camera", "sound")):
         issues.append("ใส่บทพูดที่มีแท็กใน action เพียงแห่งเดียว")
     prose = spoken.sub("", raw["prompt"])
