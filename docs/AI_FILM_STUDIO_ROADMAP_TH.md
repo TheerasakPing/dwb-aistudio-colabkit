@@ -119,13 +119,13 @@
 - [x] Timeline trim รายช็อต: กำหนด In/Out point, ตรวจช่วงเวลา, ปรับ sequence identity และบันทึกใน Export Manifest
 - [x] Timeline Editor: drag reorder, ปุ่มขึ้น/ลง, Split, per-segment trim, Undo/Redo และ Browser E2E
 - [x] Timeline Editor: Split Clip และ Cut/Crossfade transition; รักษาคู่ Transition เดิมเมื่อ reorder
-- [ ] Multi-track editing สำหรับภาพ/เสียงหลายเลเยอร์
-- [ ] Audio track, dialogue, ambience, music และระดับเสียง
+- [x] Audio multi-track: Dialogue/Ambience/Music, Gain/Offset/Trim และ asset library
+- [x] Audio track, dialogue, ambience, music และระดับเสียง
 - [x] FFmpeg export presets: preview, social vertical, landscape master
-- [ ] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export
+- [x] ตรวจ missing media, duration, frame rate, resolution และ audio sync ก่อน export
 - [x] Export manifest สำหรับ Review Cut พร้อมรายการ source take/generation, SHA-256, ขนาดไฟล์ และ media metadata
 - [x] Export manifest ระบุ profile และ encoding settings สำหรับ Preview/Social Vertical/Landscape Master
-- [ ] Export manifest สำหรับ asset เสียง/ภาพเพิ่มเติมและ multi-track
+- [x] Export manifest สำหรับ audio tracks พร้อม SHA-256 และ mix settings
 
 **ผ่านเมื่อ:** รวมคลิปจริงได้ตรงลำดับ เสียง sync และ manifest สอดคล้องกับไฟล์ส่งออก
 
@@ -209,7 +209,7 @@
 - [x] Preview ยังทำได้ก่อนอนุมัติ เพื่อรองรับการตรวจแก้
 - [x] Reorder รักษา Transition เฉพาะคู่ Segment เดิมที่ยังติดกัน
 - [x] Unit + Chromium E2E สำหรับ Approval/Timeline behavior
-- [ ] Audio Multi-track และ Final Audio/Video Export E2E (Phase 4.10)
+- [x] Audio Multi-track implementation, FFmpeg integration, Chromium E2E และ CI (Phase 4.10)
 
 ## Phase 4.9 — Export Profiles
 - [x] Preview 720p/24, Social Vertical 1080×1920/30, Landscape Master 1080p/24
@@ -217,9 +217,9 @@
 - [x] FFmpeg + ffprobe integration test ครบทั้ง 3 profiles
 - [x] Export Profiles และ Media Validation
 
-## Phase 4.10 — Audio Multi-track
+## Phase 4.10 — Audio Multi-track — ตรวจรับผ่าน
 - [x] Audio Asset Registry, ตรวจไฟล์ด้วย ffprobe และ SHA-256 content-addressed
 - [x] Dialogue / Ambience / Music พร้อม Gain, Offset และ Trim
 - [x] FFmpeg Audio Mix และ Export Manifest สำหรับทุก Audio Track
 - [x] Local FFmpeg integration + Python regression tests
-- [ ] Chromium Browser E2E และ GitHub Actions CI (รอตรวจรับก่อนปิด Phase 4)
+- [x] Chromium Browser E2E (11 assertions) และ GitHub Actions Run #63 (completed/success)

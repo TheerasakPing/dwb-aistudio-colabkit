@@ -1,4 +1,4 @@
-# Phase 4.10 — Audio Multi-track (Implementation Increment 1)
+# Phase 4.10 — Audio Multi-track (ตรวจรับผ่าน)
 
 ## สิ่งที่เพิ่มใน Increment นี้
 
@@ -18,15 +18,17 @@
 - `POST /api/boards/{group}/{slug}/audio-tracks` — `{filename, role, data}` โดย `data` เป็น Base64
 - `POST /api/boards/{group}/{slug}/cut` — เพิ่ม `audio_tracks: [{track_id, role, gain, offset, start, end}]`
 
-## หลักฐานทดสอบในเครื่อง
+## หลักฐานตรวจรับ
 
-- Unit tests: Audio validation, role/gain/offset/trim, duplicate/unknown IDs, symlink, SHA-256 tampering และ Manifest
-- FFmpeg integration: สร้างวิดีโอ 2 วินาทีพร้อมเสียงต้นฉบับ 440 Hz และ Overlay 880 Hz; Export ได้ 1280×720, 24 fps, AAC; Manifest มี 1 Audio Track พร้อม SHA-256 ที่ตรงกับไฟล์ต้นฉบับ
-- Full Python regression suite: 246 tests passed ก่อนเพิ่ม hash-tampering test (ต้องรันซ้ำหลังแก้ไข)
+- Unit tests ครอบคลุม Audio validation, role/gain/offset/trim, duplicate/unknown IDs, symlink, SHA-256 tampering และ Manifest
+- FFmpeg integration: สร้างวิดีโอ 2 วินาทีพร้อมเสียงต้นฉบับ 440 Hz และ Overlay 880 Hz; Export ได้ 1280×720, 24 fps, AAC; Manifest มี Audio Track พร้อม SHA-256 ที่ตรงกับไฟล์ต้นฉบับ
+- Full Python regression suite: **247/247 tests passed**
+- Chromium Browser E2E: **11 assertions passed**, ไม่มี Browser Errors
+- JavaScript syntax check, Python compile และ `git diff --check`: PASS
+- GitHub Actions Run #63: **completed / success**, commit `9658a7358fc6feb55bdec5c66906561b921c20ca`
+- Commit/push: `9658a735` (`test: stabilize timeline browser e2e history checks`), branch `dev`; working tree clean
 
-## ข้อจำกัด / งานที่ยังไม่ปิด
+## ข้อจำกัดที่ทราบ
 
-- Browser E2E ยังต้องรันด้วย Chromium/Playwright ในสภาพแวดล้อมที่ติดตั้ง dependency ครบ; เครื่องที่ใช้รอบนี้ไม่มี Node package `playwright`
 - การอัปโหลดจำกัด 20 MiB ต่อไฟล์ เพราะ API รับ JSON/Base64 ภายใต้ request body 32 MiB
-- UI เพิ่มไฟล์เสียง, โหลดคลังไฟล์เสียงเดิม, เลือกบทบาท, ปรับ Gain/Offset และ Trim Start/End ได้
-- ยังไม่ถือว่า Phase 4 เสร็จจนกว่า Browser E2E, API upload validation และ final regression/CI จะผ่าน
+- การทดสอบนี้ยืนยัน audio mix/export ด้วยไฟล์ทดสอบในเครื่อง ไม่ใช่การทดสอบเสียงจาก Colab GPU

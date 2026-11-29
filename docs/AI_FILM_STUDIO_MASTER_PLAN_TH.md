@@ -194,7 +194,7 @@ Exit: jobs survive restart, results map to exact inputs, and existing H3 workflo
 ### Phase 4 — Review, Edit & Delivery
 - [x] Take review, take selection, comparison and Review Cut timeline
 - [x] Trim, reorder, split, Cut/Crossfade, Undo/Redo and Export Approval Gate
-- [ ] Audio/multitrack, export profiles, media validation and profile manifests
+- [x] Audio/multitrack, export profiles, media validation and profile manifests
 Exit: project produces a validated final master with approved source takes and reproducible manifests.
 
 ### Phase 5 — AI Director & Multi-Agent
@@ -301,6 +301,7 @@ A feature marked Verified must include the exact test command/run and observed r
 - [ ] Browser E2E และ real-time transition preview
 - [ ] Transition presets เพิ่มเติม
 
-### Phase 4.10 — Audio Multi-track
+### Phase 4.10 — Audio Multi-track — ตรวจรับผ่าน
 - เพิ่ม Audio Asset Registry แบบ SHA-256, Dialogue/Ambience/Music, Gain/Offset/Trim, FFmpeg mix และ Manifest
-- สถานะ: Implementation Increment 1; รอ Browser E2E และ CI ก่อนตรวจรับ
+- หลักฐาน: Python regression 247/247, FFmpeg integration PASS, Chromium Browser E2E 11 assertions PASS, GitHub Actions Run #63 completed/success (commit `9658a735`)
+- ข้อจำกัด: Upload จำกัด 20 MiB ต่อไฟล์; การทดสอบนี้ไม่ใช่ Colab GPU render

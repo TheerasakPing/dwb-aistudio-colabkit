@@ -3,7 +3,7 @@
 วันที่เริ่มดำเนินงาน: 2026-11-28  
 Repository: `TheerasakPing/dwb-aistudio-colabkit`  
 Branch: `dev`  
-สถานะ: **กำลังดำเนินการ — Queue 2.0 / Recovery implementation แล้ว; รอ CI ล่าสุดและ Colab GPU integration จริง**
+สถานะ: **พร้อมเข้าสู่ Real Colab GPU Integration — offline implementation, regression และ CI ผ่านแล้ว; รอผู้ใช้เปิด Google Colab Runtime จริงและอนุมัติ GPU**
 
 ## 1. ขอบเขตและข้อห้าม
 
@@ -56,7 +56,7 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
 - [x] UI แสดง error/recovery guidance สำหรับ cancellation, restart unknown outcome และ retry safety
 - [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview
-- [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์ — ขั้นตอน: `COLAB_GPU_INTEGRATION_RUNBOOK_TH.md`
+- [ ] ทดสอบ H3/Colab กับ session จริงโดยผู้ใช้เป็นผู้อนุมัติ GPU และบันทึกหลักฐานผลลัพธ์ — ขั้นตอน: `COLAB_GPU_INTEGRATION_RUNBOOK_TH.md` (BLOCKED: ต้องมี Google Colab session/GPU จริงจากผู้ใช้)
 - [x] Cross-platform CI หลัง implementation slice นี้ (Python 3.11/3.12 × Windows/macOS/Ubuntu)
 
 ## 5. เกณฑ์ตรวจรับ Phase 3
