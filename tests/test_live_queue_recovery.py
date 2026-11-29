@@ -118,6 +118,56 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         with app.MUTATIONS, dwb.locked(self.root):
             return live_queue.action(self.root, self.drive, self.body)
 
+
+    def test_new_worker_heartbeat_is_discovered_after_session_restart(self):
+        new_worker = "d" * 32
+        workers = self.drive.folder(SESSION) / "workers"
+        dwb.save(workers / (new_worker + ".json"), dwb.encoded({
+            "worker": new_worker, "session": SESSION, "time": time.time(),
+            "phase": "ready", "gpu": "l4", "upscale": True,
+        }))
+        self.assertEqual(live_queue.worker_status(self.drive, {"id": SESSION, "worker": WORKER})["worker"], new_worker)
+
+    def test_restart_rebinds_unpublished_job_to_replacement_worker(self):
+        new_worker = "d" * 32
+        workers = self.drive.folder(SESSION) / "workers"
+        dwb.save(workers / (new_worker + ".json"), dwb.encoded({
+            "worker": new_worker, "session": SESSION, "time": time.time(),
+            "phase": "ready", "gpu": "l4", "upscale": True,
+        }))
+        state = live_queue.load(self.root)
+        state["jobs"].append({"id": REQUEST, "session": SESSION, "worker": WORKER,
+                              "status": "sending", "shot": "S01", "version": 1,
+                              "dispatch_at": time.time()})
+        live_queue.save(self.root, state)
+        live_queue.reconcile(self.root, self.drive)
+        job = live_queue.load(self.root)["jobs"][0]
+        self.assertEqual(job["worker"], new_worker)
+        self.assertEqual(job["status"], "sending")
+        self.assertFalse((self.drive.folder(SESSION) / "to" / new_worker / REQUEST / "request.json").exists())
+
+    def test_restart_marks_published_unknown_outcome_failed_without_redispatch(self):
+        new_worker = "d" * 32
+        workers = self.drive.folder(SESSION) / "workers"
+        dwb.save(workers / (new_worker + ".json"), dwb.encoded({
+            "worker": new_worker, "session": SESSION, "time": time.time(),
+            "phase": "ready", "gpu": "l4", "upscale": True,
+        }))
+        state = live_queue.load(self.root)
+        state["jobs"].append({"id": REQUEST, "session": SESSION, "worker": WORKER,
+                              "status": "running", "shot": "S01", "version": 1,
+                              "published_at": time.time(), "started_at": time.time()})
+        live_queue.save(self.root, state)
+        old_box = self.drive.folder(SESSION) / "to" / WORKER / REQUEST
+        old_box.mkdir(parents=True)
+        dwb.save(old_box / "request.json", dwb.encoded({"id": REQUEST}))
+        dwb.save(old_box / "claim.json", dwb.encoded({"id": REQUEST, "started_at": time.time()}))
+        live_queue.reconcile(self.root, self.drive)
+        job = live_queue.load(self.root)["jobs"][0]
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("outcome is unknown", job["error"])
+        self.assertFalse((self.drive.folder(SESSION) / "to" / new_worker / REQUEST / "request.json").exists())
+
     def test_duplicate_request_id_is_idempotent(self):
         first = live_queue.action(self.root, self.drive, self.body)
         second = live_queue.action(self.root, self.drive, self.body)

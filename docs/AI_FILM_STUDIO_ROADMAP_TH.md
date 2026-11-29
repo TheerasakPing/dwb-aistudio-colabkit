@@ -106,7 +106,7 @@
 - [ ] เพิ่ม adapter อื่นเฉพาะเมื่อมี integration test และเอกสารข้อจำกัด
 - [x] Queue: manual retry สำหรับ failed job โดยตรวจ input hash และเก็บ retry lineage
 - [x] Queue: cooperative running cancellation handshake, safe pre-publication dispatch lease และ concurrency limit แบบกำหนดค่าได้
-- [ ] Queue: render timeout และ restart recovery หลัง worker/session restart
+- [x] Queue: render timeout 3,600 วินาที และ restart recovery แบบไม่ dispatch ซ้ำเมื่อผลลัพธ์เดิมยังไม่แน่ชัด
 - [x] บันทึก generation parameters, model/version, seed (ถ้ามี), input asset hashes และ output (immutable manifest)
 - [x] เปิดดู Generation Manifest และ Take Lineage จากหน้าประวัติเทค (แสดงเฉพาะ manifest ที่มีอยู่จริง)
 

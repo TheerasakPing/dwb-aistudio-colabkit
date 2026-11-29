@@ -51,7 +51,8 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
   - ขอบเขต: ComfyUI อาจหยุด GPU node ปัจจุบันไม่ทันที; handshake นี้ตรวจการรับคำสั่งและผลลัพธ์จาก Worker ไม่ใช่ hard kill ที่รับประกันเวลาหยุด
   - [x] Configurable concurrency: `DWBKIT_MAX_CONCURRENT` จำกัด 1–8 งาน โดยค่าเริ่มต้นยังเป็น serial
   - [x] Dispatch lease ใช้เฉพาะช่วงก่อน publish request; ไม่ใช่ render timeout และไม่ reclaim งานที่ Colab อาจได้รับแล้ว
-  - [ ] Restart recovery: ตรวจ heartbeat/session restart และกู้สถานะอย่างปลอดภัย โดยไม่ dispatch ซ้ำเมื่อ request ถูก publish แล้ว
+  - [x] Restart recovery: ค้นหา heartbeat ของ Worker ใหม่; งานที่ยังไม่ publish ย้ายไป Worker ใหม่ได้; งานที่ publish/claim แล้วแต่ไม่มี receipt จะถูกทำเครื่องหมาย failed พร้อมเตือนผลลัพธ์ไม่แน่นอนและห้าม dispatch ซ้ำอัตโนมัติ
+  - [x] Render timeout: ComfyUI polling จำกัดเวลา 3,600 วินาที; เมื่อหมดเวลาส่ง failed receipt และ retire Worker เพื่อไม่ให้ GPU state ที่ไม่แน่นอนรับงานถัดไป
 - [x] UI แสดง Generation Manifest ของเทคที่มี manifest จริง พร้อม provider/version, revision, recipe/GPU/seed, parent lineage และ input/output hash
 - [ ] UI แสดง error ที่แก้ไขได้และ recovery guidance
 - [x] Browser E2E บน Chromium จริง ครอบคลุม Story Assistant และ Asset Browser: upload asset → registry → search → preview

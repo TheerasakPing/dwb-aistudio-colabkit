@@ -135,8 +135,10 @@ def worker_status(drive, session):
         workers = drive.folder(session["id"],session.get("relative")) / "workers"
     except OSError:
         return None
-    names = ([workers / (session["worker"] + ".json")] if session.get("worker")
-             else sorted(workers.glob("*.json")))
+    names = sorted(workers.glob("*.json"), key=lambda path: (
+        path.stem != session.get("worker"), path.stat().st_mtime if path.exists() else 0
+    ))
+    pulses = []
     for name in names:
         if not TOKEN.fullmatch(name.stem) or not name.is_file():
             continue
@@ -145,10 +147,10 @@ def worker_status(drive, session):
             if pulse["worker"] != name.stem or pulse["session"] != session["id"]:
                 continue
             if abs(time.time() - pulse["time"]) <= 180:
-                return pulse
+                pulses.append(pulse)
         except (OSError, KeyError, ValueError, TypeError):
             continue
-    return None
+    return max(pulses, key=lambda item: item["time"]) if pulses else None
 
 
 def public(state, drive):
@@ -323,10 +325,36 @@ def reconcile(root, drive):
     pulse = worker_status(drive, session)
     current = session["id"]
     available = pulse and pulse.get("phase") == "ready"
-    if available and not session.get("worker"):
-        session["worker"] = pulse["worker"]
-        save(root, state)
     now = time.time()
+    previous_worker = session.get("worker")
+    replacement_worker = pulse.get("worker") if available else None
+    worker_restarted = bool(replacement_worker and previous_worker and replacement_worker != previous_worker)
+    if available and replacement_worker != previous_worker:
+        session["worker"] = replacement_worker
+        # Jobs not yet published can safely move to the new worker. Published jobs
+        # must first be reconciled against their original Drive folder below.
+        for job in state["jobs"]:
+            if job.get("session") != current or job.get("worker") == replacement_worker:
+                continue
+            if job.get("status") not in IN_FLIGHT | {"queued"}:
+                continue
+            old_box = drive.folder(job["session"],job.get("relative")) / "to" / job["worker"] / job["id"]
+            if (old_box / "result.json").is_file():
+                try:
+                    sync_job(root, drive, state, job, current, False)
+                except (OSError, KeyError, ValueError, TypeError):
+                    pass
+                if job.get("status") not in IN_FLIGHT | {"queued"}:
+                    continue
+            if (old_box / "request.json").exists() or (old_box / "claim.json").exists():
+                job.update(status="failed", ended_at=now,
+                           error="Worker/Colab session restarted after request publication; render outcome is unknown. ตรวจโฟลเดอร์ Drive เดิมก่อน Retry เพื่อป้องกันการเรนเดอร์ซ้ำ")
+            else:
+                job.update(status="queued", worker=replacement_worker, worker_rebound_at=now)
+                job.pop("dispatch_at", None)
+                job.pop("published_at", None)
+                job.pop("error", None)
+        save(root, state)
     # A sending lease is safe to reclaim only before request publication. Once a
     # request exists, the worker may have received it; never redispatch blindly.
     for job in state["jobs"]:
