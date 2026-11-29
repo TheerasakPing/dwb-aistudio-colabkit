@@ -28,14 +28,14 @@ function projectCard(p) {
   const frames = p.covers.length<2 ? '' : '<div class="filmstrip" role="group" aria-label="เลือกภาพตัวอย่าง '+name+'">'+p.covers.map((_,i)=>
     '<button type="button" data-frame="'+i+'" aria-label="ดูภาพที่ '+(i+1)+' ของ '+name+'" aria-pressed="'+(i===index)+'"><img alt="" src="'+esc(coverUrl(p,i))+'"></button>').join('')+'</div>';
   const when = new Date(p.updated*1000).toLocaleDateString(window.getLocale?.()==='en'?'en-US':'th-TH', {day:'numeric',month:'short',year:'2-digit'});
-  const status = p.shots ? labels[p.status] : (window.t ? window.t('draft') : 'ร่าง');
+  const status = p.shots ? (window.t ? window.t(p.status) : labels[p.status]) : (window.t ? window.t('draft') : 'ร่าง');
   const duration = Math.floor(p.seconds/60) + ':' + String(p.seconds%60).padStart(2,'0');
   return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'" aria-label="เปิดกระดาน '+name+'">'+
     '<div class="contact-sheet covers-'+p.covers.length+'">'+(cover||'<span class="empty-cover">ยังไม่มีภาพบนกระดาน</span>')+'</div>'+
     '<span class="project-status" data-state="'+esc(p.status)+'">'+esc(status)+'</span>'+
-    '<div class="poster-copy"><p class="tile-meta"><span>'+p.shots+' ช็อต</span><span>'+duration+' นาที</span></p>'+
-    '<h2>'+name+'</h2><span class="open-caption">เปิดกระดาน <b aria-hidden="true">↗</b></span></div></a>'+
-    '<div class="tile-foot">'+frames+'<span>แก้ไข '+esc(when)+'</span><button type="button" data-manage="'+esc(p.id)+'" aria-label="จัดการ '+name+'">จัดการ <b aria-hidden="true">···</b></button></div></article>';
+    '<div class="poster-copy"><p class="tile-meta"><span>'+p.shots+' '+(window.getLocale?.()==='en'?'shots':'ช็อต')+'</span><span>'+duration+' '+(window.getLocale?.()==='en'?'min':'นาที')+'</span></p>'+
+    '<h2>'+name+'</h2><span class="open-caption">'+(window.t?window.t('openBoard'):'เปิดกระดาน')+' <b aria-hidden="true">↗</b></span></div></a>'+
+    '<div class="tile-foot">'+frames+'<span>'+(window.t?window.t('modified'):'แก้ไข')+' '+esc(when)+'</span><button type="button" data-manage="'+esc(p.id)+'" aria-label="'+(window.t?window.t('manage'):'จัดการ')+' '+name+'">'+(window.t?window.t('manage'):'จัดการ')+' <b aria-hidden="true">···</b></button></div></article>';
 }
 
 function drawCatalog() {
@@ -207,5 +207,3 @@ $('backupList').onclick = async e => {
 };
 
 });
-
-window.addEventListener('localechange', () => { if (!id) drawCatalog(); });
