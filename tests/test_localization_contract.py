@@ -78,11 +78,17 @@ class LocalizationContractTests(unittest.TestCase):
                     'liveT4Preview', 'liveStartNewSession', 'liveOpenDriveDesktop',
                     'liveView2x', 'liveViewOriginal', 'liveUploadNotebook', 'liveDownloadNotebook',
                     'liveReviewNote', 'liveReviewHint', 'liveReviewResult',
-                    'liveSaveReview', 'liveHistory', 'liveNoTakes'):
+                    'liveSaveReview', 'liveHistory', 'liveNoTakes', 'shotReference',
+                    'openClip', 'totalTime', 'liveTimeDetails', 'renderQueueOrder'):
             self.assertRegex(locale, rf"{key}:\s*'[^']+'"); self.assertIn(key, live, f'Live Colab missing {key}')
         self.assertIn('new Intl.DateTimeFormat(window.getLocale?.()', live)
         self.assertIn("window.t('dialogueTrack')", (ROOT / 'web/review-cut.js').read_text(encoding='utf-8'))
         self.assertNotIn('takeLabelsEn', live)
+
+    def test_ci_matrix_jobs_are_not_cancelled_by_followup_pushes(self):
+        workflow = (ROOT / '.github/workflows/offline-checks.yml').read_text(encoding='utf-8')
+        self.assertIn('fail-fast: false', workflow)
+        self.assertIn('cancel-in-progress: false', workflow)
 
     def test_dashboard_empty_states_have_bilingual_keys(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')

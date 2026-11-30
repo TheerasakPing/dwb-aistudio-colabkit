@@ -49,8 +49,8 @@ function takeAction(op,id,label,disabled=false){
     takeIcon(op)+'<span class="take-sr">'+esc(label)+'</span></button>';
 }
 function timing(j){
-  return '<details class="take-timing" data-disclosure="'+esc(j.id)+'"><summary title="รายละเอียดเวลา">'+takeIcon('clock')+
-    '<span class="take-sr">รายละเอียดเวลา</span>'+ (j.ended_at?duration(j.ended_at-j.created):'')+'</summary><div>'+
+  return '<details class="take-timing" data-disclosure="'+esc(j.id)+'"><summary title="'+tr('liveTimeDetails')+'">'+takeIcon('clock')+
+    '<span class="take-sr">'+tr('liveTimeDetails')+'</span>'+ (j.ended_at?duration(j.ended_at-j.created):'')+'</summary><div>'+
     timeDetails(j).split(' · ').map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></details>';
 }
 function tickTakeClocks(){
@@ -76,24 +76,24 @@ function takeSignal(el,j,state,previousClip){
   if(el.id==='dialogTake'){
     const ready=j.status==='done', raw=edition?.raw[j.shot];
     const pic=raw&&shotPicture(raw);
-    const image=pic?'<img alt="ภาพอ้างอิงของช็อต" src="'+esc(thumbUrl(pic))+'">':'';
-    const shotLabel=(liveShot?'':j.shot+' · ')+'เทค '+j.take;
-    const play=ready?'<button class="take-cover" data-open-clip="'+esc(j.id)+'" data-shot="'+esc(j.shot)+'" title="เปิดคลิป" aria-label="เปิดคลิป '+esc(shotLabel)+'">'+image+'<i>'+takeIcon('play')+'</i></button>':
+    const image=pic?'<img alt="'+tr('shotReference')+'" src="'+esc(thumbUrl(pic))+'">':'';
+    const shotLabel=(liveShot?'':j.shot+' · ')+tr('liveTakePrefix')+' '+j.take;
+    const play=ready?'<button class="take-cover" data-open-clip="'+esc(j.id)+'" data-shot="'+esc(j.shot)+'" title="'+tr('openClip')+'" aria-label="'+tr('openClip')+' '+esc(shotLabel)+'">'+image+'<i>'+takeIcon('play')+'</i></button>':
       '<div class="take-cover">'+image+'</div>';
     el.innerHTML=play+'<div class="take-feature"><small class="feature-phase" role="status">'+esc(ready?takeLabel('done'):detail||label)+'</small><strong>'+esc(shotLabel)+' <em>'+(j.source?'2×':tr('liveOriginal'))+'</em></strong>'+
-      '<small>เวลารวม <b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></small></div>';
+      '<small>'+tr('totalTime')+' <b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></small></div>';
     return;
   }
   const timesOpen=el.dataset.timesJob===j.id && el.querySelector('[data-toggle-times]')?.getAttribute('aria-expanded')==='true';
   el.dataset.timesJob=j.id;
-  const shotLabel=j.shot+' / เทค '+j.take+jobMode(j);
-  const clipLabel=clip?'เปิดคลิป '+clip.shot+' · เทค '+clip.take+jobMode(clip):'';
+  const shotLabel=j.shot+' / '+tr('liveTakePrefix')+' '+j.take+jobMode(j);
+  const clipLabel=clip?tr('openClip')+' '+clip.shot+' · '+tr('liveTakePrefix')+' '+clip.take+jobMode(clip):'';
   const phaseText=j.status==='done'?takeLabel('done'):detail||label;
   el.innerHTML='<span class="take-symbol" aria-hidden="true">'+icon+'</span><div class="board-take-label" role="status"><strong>'+esc(phaseText)+'</strong><span>'+esc(shotLabel)+'</span></div>'+
-    '<button class="board-clock" data-toggle-times aria-expanded="'+timesOpen+'" aria-controls="boardTimes" title="เวลารวมและรายละเอียดเวลา" aria-label="เวลารวมและรายละเอียดเวลา">'+takeIcon('clock')+
+    '<button class="board-clock" data-toggle-times aria-expanded="'+timesOpen+'" aria-controls="boardTimes" title="'+tr('totalTime')+' · '+tr('liveTimeDetails')+'" aria-label="'+tr('totalTime')+' · '+tr('liveTimeDetails')+'">'+takeIcon('clock')+
     '<b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></button>'+
     (clip?'<button class="finished-clip" data-open-clip="'+esc(clip.id)+'" data-shot="'+esc(clip.shot)+'" title="'+esc(clipLabel)+'" aria-label="'+esc(clipLabel)+'">'+takeIcon('play')+
-      '<span>'+esc(clip.id===j.id?'เปิดคลิป':clipLabel)+'</span></button>':'')+
+      '<span>'+esc(clip.id===j.id?tr('openClip'):clipLabel)+'</span></button>':'')+
     '<div id="boardTimes" '+(timesOpen?'':'hidden')+'>'+esc(timeDetails(j))+'</div>';
 }
 function updateSignals(state){
@@ -241,7 +241,7 @@ function livePanel(state) {
       (reason?'<small>'+esc(reason)+'</small>':'')+'</div><button class="primary" data-op="enqueue" data-phase="'+esc(active?.status||'')+'" '+(reason?'disabled':'')+'>'+esc(caption)+'</button></section>';
   }
   const pending = sessionQueue(state);
-  if(pending.length)html+='<h3>'+tr('liveQueueOrder')+' <small>'+pending.length+'</small></h3><ol class="queue-list" aria-label="ลำดับคิวเรนเดอร์">'+queueItems(state,true)+'</ol>';
+  if(pending.length)html+='<h3>'+tr('liveQueueOrder')+' <small>'+pending.length+'</small></h3><ol class="queue-list" aria-label="'+tr('renderQueueOrder')+'">'+queueItems(state,true)+'</ol>';
   function row(j) {
     const chosen = state.selected[j.shot]===j.id;
     let label = takeLabel(j.status);
@@ -421,7 +421,7 @@ function pollConnection(){
   if(!id||!event||liveBusy||document.hidden)return;
   refreshLive().catch(err=>{if(liveDialog.open)$('liveError').textContent=err.message;});
 }
-window.addEventListener('boardopened',()=>{$('boardTake').hidden=true;$('boardQueue').hidden=true;queueEditions.clear();paintConnection('unknown','ตรวจสถานะ…');pollConnection();});
+window.addEventListener('boardopened',()=>{$('boardTake').hidden=true;$('boardQueue').hidden=true;queueEditions.clear();paintConnection('unknown',tr('liveCannotCheck'));pollConnection();});
 document.addEventListener('visibilitychange',pollConnection);
 setInterval(pollConnection,4000);
 pollConnection();

@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: offline-checks-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep every OS/Python matrix leg alive when a follow-up commit is pushed.
+  cancel-in-progress: false
 
 jobs:
   python:
