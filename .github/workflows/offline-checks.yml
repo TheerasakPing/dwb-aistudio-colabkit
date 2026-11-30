@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: offline-checks-${{ github.ref }}
+  group: offline-checks-${{ github.ref }}-${{ github.sha }}
   # Keep every OS/Python matrix leg alive when a follow-up commit is pushed.
   cancel-in-progress: false
 

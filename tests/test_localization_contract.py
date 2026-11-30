@@ -98,6 +98,7 @@ class LocalizationContractTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/offline-checks.yml').read_text(encoding='utf-8')
         self.assertIn('fail-fast: false', workflow)
         self.assertIn('cancel-in-progress: false', workflow)
+        self.assertIn('group: offline-checks-${{ github.ref }}-${{ github.sha }}', workflow)
 
     def test_dashboard_empty_states_have_bilingual_keys(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
