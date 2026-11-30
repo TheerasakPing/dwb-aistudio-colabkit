@@ -85,6 +85,15 @@ class LocalizationContractTests(unittest.TestCase):
         self.assertIn("window.t('dialogueTrack')", (ROOT / 'web/review-cut.js').read_text(encoding='utf-8'))
         self.assertNotIn('takeLabelsEn', live)
 
+    def test_cut_status_and_home_document_title_follow_selected_locale(self):
+        cut = (ROOT / 'web/review-cut.js').read_text(encoding='utf-8')
+        app = (ROOT / 'web/app.js').read_text(encoding='utf-8')
+        self.assertIn("window.t('shots')", cut)
+        self.assertIn("window.t('hasAudio')", cut)
+        self.assertIn("document.title=window.t('homeTitle')", app)
+        self.assertIn("document.title = window.t('homeTitle')", app)
+        self.assertNotIn("' · ' + data.rows.length + ' ช็อต'", cut)
+
     def test_ci_matrix_jobs_are_not_cancelled_by_followup_pushes(self):
         workflow = (ROOT / '.github/workflows/offline-checks.yml').read_text(encoding='utf-8')
         self.assertIn('fail-fast: false', workflow)

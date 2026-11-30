@@ -217,9 +217,9 @@
       manifestLink.hidden = false;
       save.download = id.split('/').pop() + '-review-' + quality.value + '-' + data.key.slice(0, 8) + '.mp4';
       player.hidden = save.hidden = false;
-      status.textContent = window.t('readyContinuous')+' · ' + data.rows.length + ' ช็อต';
+      status.textContent = window.t('readyContinuous')+' · ' + data.rows.length + ' ' + window.t('shots');
     } else if (data.key) {
-      status.textContent = window.t('readyToMerge')+' ' + data.rows.length + ' ช็อต พร้อมเสียงของแต่ละเทค';
+      status.textContent = window.t('readyToMerge')+' ' + data.rows.length + ' ' + window.t('shots')+' '+window.t('hasAudio');
     } else {
       status.textContent = data.rows.length ? (quality.value==='2x'?window.t('waitUpscale'):window.t('needCompletedTakes')) : window.t('addShotsFirst');
     }
