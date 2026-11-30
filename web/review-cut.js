@@ -59,9 +59,9 @@
     if (!list) return;
     list.replaceChildren(...audioTracks.map(track => {
       const item = document.createElement('li');
-      const title = document.createElement('strong'); title.textContent = track.name + ' · ' + ({dialogue:'Dialogue',ambience:'Ambience',music:'Music'}[track.role] || track.role);
+      const title = document.createElement('strong'); title.textContent = track.name + ' · ' + ({dialogue:window.t('dialogueTrack'),ambience:window.t('ambienceTrack'),music:window.t('musicTrack')}[track.role] || track.role);
       const role = document.createElement('select');
-      for(const [value,label] of [['dialogue','Dialogue'],['ambience','Ambience'],['music','Music']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; role.append(option); }
+      for(const [value,label] of [['dialogue',window.t('dialogueTrack')],['ambience',window.t('ambienceTrack')],['music',window.t('musicTrack')]]) { const option=document.createElement('option'); option.value=value; option.textContent=label; role.append(option); }
       role.value=track.role;
       const gainLabel = document.createElement('label'); gainLabel.textContent = window.t('gain')+' ';
       const gain = document.createElement('input'); gain.type='number'; gain.min='0'; gain.max='2'; gain.step='0.05'; gain.value=String(track.gain ?? 1);
@@ -131,7 +131,7 @@
       item.addEventListener('drop', event => { event.preventDefault(); const from=event.dataTransfer.getData('text/plain'); if(timelineSegments && timelineSegments.some(x=>x.segment_id!==('segment-'+x.shot))) reorderSegments(from,row.segment_id); else { const fromShot=timelineSegments?.find(x=>x.segment_id===from)?.shot; if(fromShot && fromShot!==row.shot){ const next=shotOrder.filter(id=>id!==fromShot); next.splice(next.indexOf(row.shot),0,fromShot); shotOrder=next; fetchCut(false); } } });
       const name = document.createElement('strong'), take = document.createElement('span');
       name.textContent = row.shot + ' · ' + row.title + (hasSplit ? ' · '+window.t('partClip') : '');
-      take.textContent = row.id ? window.t('take')+' '+row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · '+window.t('selected') : ' · '+window.t('latest')) + ' · Review: ' + ({approved:window.t('approved'),rejected:window.t('rejected'),pending:window.t('pending')}[row.review_status||'pending']) : row.native?window.t('waiting2x'):window.t('waitingTake');
+      take.textContent = row.id ? window.t('take')+' '+row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · '+window.t('selected') : ' · '+window.t('latest')) + ' · '+window.t('review')+': ' + ({approved:window.t('approved'),rejected:window.t('rejected'),pending:window.t('pending')}[row.review_status||'pending']) : row.native?window.t('waiting2x'):window.t('waitingTake');
       const reorder=document.createElement('div'); reorder.className='cut-reorder';
       const up=document.createElement('button'), down=document.createElement('button');
       up.type=down.type='button'; up.textContent='↑'; down.textContent='↓';

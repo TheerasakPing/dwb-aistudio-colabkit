@@ -72,9 +72,16 @@ class LocalizationContractTests(unittest.TestCase):
                     'liveRestartConfirm', 'liveDriveNewSession', 'liveSavedLocally',
                     'folderReading', 'folderNoChildren', 'folderNoResponse',
                     'folderChooseDriveFirst', 'liveConnectionFailed',
-                    'liveWaitNotebook', 'liveT4Limit', 'liveRunTake'):
+                    'liveWaitNotebook', 'liveT4Limit', 'liveRunTake', 'liveShotTake',
+                    'liveOriginal', 'liveUseTake', 'liveTakePrefix', 'liveConnected',
+                    'liveNotebookDrive', 'liveUploadNotebook', 'liveDownloadNotebook',
+                    'liveT4Preview', 'liveStartNewSession', 'liveOpenDriveDesktop',
+                    'liveView2x', 'liveViewOriginal', 'liveUploadNotebook', 'liveDownloadNotebook',
+                    'liveReviewNote', 'liveReviewHint', 'liveReviewResult',
+                    'liveSaveReview', 'liveHistory', 'liveNoTakes'):
             self.assertRegex(locale, rf"{key}:\s*'[^']+'"); self.assertIn(key, live, f'Live Colab missing {key}')
         self.assertIn('new Intl.DateTimeFormat(window.getLocale?.()', live)
+        self.assertIn("window.t('dialogueTrack')", (ROOT / 'web/review-cut.js').read_text(encoding='utf-8'))
         self.assertNotIn('takeLabelsEn', live)
 
     def test_dashboard_empty_states_have_bilingual_keys(self):

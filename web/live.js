@@ -80,7 +80,7 @@ function takeSignal(el,j,state,previousClip){
     const shotLabel=(liveShot?'':j.shot+' · ')+'เทค '+j.take;
     const play=ready?'<button class="take-cover" data-open-clip="'+esc(j.id)+'" data-shot="'+esc(j.shot)+'" title="เปิดคลิป" aria-label="เปิดคลิป '+esc(shotLabel)+'">'+image+'<i>'+takeIcon('play')+'</i></button>':
       '<div class="take-cover">'+image+'</div>';
-    el.innerHTML=play+'<div class="take-feature"><small class="feature-phase" role="status">'+esc(ready?takeLabel('done'):detail||label)+'</small><strong>'+esc(shotLabel)+' <em>'+(j.source?'2×':'ต้นฉบับ')+'</em></strong>'+
+    el.innerHTML=play+'<div class="take-feature"><small class="feature-phase" role="status">'+esc(ready?takeLabel('done'):detail||label)+'</small><strong>'+esc(shotLabel)+' <em>'+(j.source?'2×':tr('liveOriginal'))+'</em></strong>'+
       '<small>เวลารวม <b '+(inQueue(j)?'data-since="'+j.created+'"':'')+'>'+clock+'</b></small></div>';
     return;
   }
@@ -172,20 +172,20 @@ function paintConnection(state,label,detail=''){
 function updateConnection({session,pulse,jobs}){
   lastActivity={board:id,session,pulse,jobs};
   updateSignals({session,pulse,jobs});
-  if(!session){paintConnection('idle','Connect',tr('liveOpenToConnect'));return;}
+  if(!session){paintConnection('idle',tr('liveNotConnected'),tr('liveOpenToConnect'));return;}
   if(pulse)seenSession=session.id;
   if(!pulse){
-    if(session.worker||seenSession===session.id)paintConnection('disconnected','Disconnected',tr('liveDisconnected'));
-    else paintConnection('connecting','Connecting · รอ Notebook');
+    if(session.worker||seenSession===session.id)paintConnection('disconnected',tr('liveDisconnected'),tr('liveDisconnected'));
+    else paintConnection('connecting',tr('liveConnectingWait'));
     return;
   }
-  if(pulse.phase==='stopped'){paintConnection('disconnected','Disconnected',pulse.detail);return;}
-  if(pulse.phase==='setup'){paintConnection('connecting','Connecting · เตรียม '+gpuLabel(pulse),pulse.detail);return;}
+  if(pulse.phase==='stopped'){paintConnection('disconnected',tr('liveDisconnected'),pulse.detail);return;}
+  if(pulse.phase==='setup'){paintConnection('connecting',tr('livePreparing')+' '+gpuLabel(pulse),pulse.detail);return;}
   if(pulse.phase==='ready'||pulse.phase==='rendering'){
     const active=jobs.find(j=>j.session===session.id&&['running','sending','cancel_requested'].includes(j.status));
-    const activity=active?(active.status==='sending'?'กำลังส่ง ':'กำลังรัน ')+active.shot:
-      pulse.phase==='rendering'?'กำลังรันเทค':window.t('readyForTake');
-    paintConnection('connected','Connected · '+activity,pulse.detail);
+    const activity=active?(active.status==='sending'?tr('liveSendingShot')+' ':tr('liveRunning')+' ')+active.shot:
+      pulse.phase==='rendering'?tr('liveRunning')+' '+tr('liveTakePrefix'):window.t('readyForTake');
+    paintConnection('connected',tr('liveConnected')+' · '+activity,pulse.detail);
     return;
   }
   paintConnection('unknown',tr('liveCannotCheck'));
@@ -199,7 +199,7 @@ function applyTakeLabels(state){
     card.dataset.takePhase=latest?.status||'';
     if(!latest)continue;
     const chosen=jobs.find(j=>j.id===state.selected[shot]);
-    const label=chosen&&latest.status==='done'&&!latest.source?'ใช้เทค '+chosen.take:'เทค '+latest.take+jobMode(latest)+' · '+takeLabel(latest.status);
+    const label=chosen&&latest.status==='done'&&!latest.source?tr('liveUseTake')+' '+chosen.take:tr('liveTakePrefix')+' '+latest.take+jobMode(latest)+' · '+takeLabel(latest.status);
     status.textContent=label;
   }
 }
@@ -213,19 +213,19 @@ function livePanel(state) {
   liveSignature=signature;
   const preview=pulse?.gpu==='t4';
   const dual=ready && !preview && pulse.upscale===true;
-  const status = ready?(pulse.job?pulse.detail:'เชื่อมต่อ Notebook บน '+gpuLabel(pulse)+' แล้ว'):pulse?.detail || (session ? (session.worker?tr('liveWaitNotebookSync'):tr('liveWaitNotebookOpen')) : 'ยังไม่ได้เชื่อมต่อ');
+  const status = ready?(pulse.job?pulse.detail:tr('liveConnectedNotebook')+' '+gpuLabel(pulse)):pulse?.detail || (session ? (session.worker?tr('liveWaitNotebookSync'):tr('liveWaitNotebookOpen')) : tr('liveNotConnected'));
   const changed=session && (state.sessionRoute.local!==state.settings.local || state.sessionRoute.relative!==state.settings.relative);
   const settingLabel=state.configured?tr('liveDriveSettings'):tr('liveChooseDrive');
   const needsSetup=!session || (!ready&&!session.worker&&!pulse);
   const openBefore=new Map(Array.from($('liveBody').querySelectorAll('details[data-disclosure]'),d=>[d.dataset.disclosure,d.open]));
   const notebook='<details class="live-session" data-disclosure="notebook"'+((openBefore.get('notebook')??needsSetup)?' open':'')+'>'+
-    '<summary>'+takeIcon('notebook')+' Notebook &amp; Drive</summary><div class="session-content">'+
+    '<summary>'+takeIcon('notebook')+' '+tr('liveNotebookDrive')+'</summary><div class="session-content">'+
     '<div class="drive-summary"><small>'+ (state.configured?'My Drive / '+esc(state.settings.relative):tr('liveChooseDriveHint'))+'</small><button data-op="settings">'+settingLabel+'</button></div>'+
-    (changed?'<p>เซสชันเดิม · My Drive / '+esc(state.sessionRoute.relative)+'</p>':'')+
-    (session?'<p>'+esc(status)+'</p><p>อัปโหลด Notebook ใน Colab → เลือก L4 หรือ T4 → Run all</p><a download href="'+url()+'/live/notebook.ipynb">ดาวน์โหลด Notebook</a>'+
-      (ready&&!dual?'<p>'+(preview?'T4 · พรีวิวทดลอง 4–5 วินาที · ใช้ L4 สำหรับ RelayVSR 2×':'เริ่มเซสชันใหม่เพื่อใช้ 2×')+'</p>':'')+
-      (state.drive && (!ready||changed||(!dual&&!sessionQueue(state).length))?'<button data-op="replace">เริ่มเซสชันใหม่</button>':''):
-      state.drive?'<button data-op="connect">เตรียม Notebook</button>':state.configured?'<p>เปิด Drive for desktop หรือตรวจโฟลเดอร์อีกครั้ง</p>':'')+'</div></details>';
+    (changed?'<p>'+tr('livePreviousSession')+' · My Drive / '+esc(state.sessionRoute.relative)+'</p>':'')+
+    (session?'<p>'+esc(status)+'</p><p>'+tr('liveUploadNotebook')+'</p><a download href="'+url()+'/live/notebook.ipynb">'+tr('liveDownloadNotebook')+'</a>'+
+      (ready&&!dual?'<p>'+(preview?tr('liveT4Preview'):tr('liveNewSession2x'))+'</p>':'')+
+      (state.drive && (!ready||changed||(!dual&&!sessionQueue(state).length))?'<button data-op="replace">'+tr('liveStartNewSession')+'</button>':''):
+      state.drive?'<button data-op="connect">'+tr('livePrepareNotebook')+'</button>':state.configured?'<p>'+tr('liveOpenDriveDesktop')+'</p>':'')+'</div></details>';
   let html=needsSetup?notebook:'';
   if(shot){
     const takes=state.jobs.filter(j=>!j.source && j.shot===shot.id && j.session===session?.id);
@@ -235,13 +235,13 @@ function livePanel(state) {
     const active=takes.find(inQueue),latest=takes.at(-1);
     const activity=active && (!ready && active.status!=='queued'?tr('liveWaitColab'):takeLabel(active.status));
     const longPreview=preview && Number(shot.seconds)>5;
-    const reason=active?'เทค '+active.take+' · '+activity:past?tr('liveReturnCurrent'):event.review.status!=='approved'?tr('liveApproveFirst'):!ready?tr('liveWaitNotebook'):longPreview?tr('liveT4Limit'):'';
+    const reason=active?tr('liveTakePrefix')+' '+active.take+' · '+activity:past?tr('liveReturnCurrent'):event.review.status!=='approved'?tr('liveApproveFirst'):!ready?tr('liveWaitNotebook'):longPreview?tr('liveT4Limit'):'';
     const caption=activity || (latest?tr('liveRunAgain'):tr('liveRunTake'));
-    html += '<section class="live-run"><div><label class="upscale-option"><input type="checkbox" id="thenUpscale" '+(dual&&thenUpscale?'checked ':'')+(dual&&!reason?'':'disabled')+'>อัปสเกล 2× หลังรัน</label>'+
+    html += '<section class="live-run"><div><label class="upscale-option"><input type="checkbox" id="thenUpscale" '+(dual&&thenUpscale?'checked ':'')+(dual&&!reason?'':'disabled')+'>'+tr('liveUpscaleAfter')+'</label>'+
       (reason?'<small>'+esc(reason)+'</small>':'')+'</div><button class="primary" data-op="enqueue" data-phase="'+esc(active?.status||'')+'" '+(reason?'disabled':'')+'>'+esc(caption)+'</button></section>';
   }
   const pending = sessionQueue(state);
-  if(pending.length)html+='<h3>คิวของกระดาน <small>'+pending.length+'</small></h3><ol class="queue-list" aria-label="ลำดับคิวเรนเดอร์">'+queueItems(state,true)+'</ol>';
+  if(pending.length)html+='<h3>'+tr('liveQueueOrder')+' <small>'+pending.length+'</small></h3><ol class="queue-list" aria-label="ลำดับคิวเรนเดอร์">'+queueItems(state,true)+'</ol>';
   function row(j) {
     const chosen = state.selected[j.shot]===j.id;
     let label = takeLabel(j.status);
@@ -253,21 +253,21 @@ function livePanel(state) {
       actions+=takeAction('play',j.id,tr('liveViewClip'));
       if(j.manifest_available)actions+=takeAction('manifest',j.id,'Generation Manifest');
       if(j.source||child?.status==='done')actions+=takeAction('compare',j.source?j.id:child.id,tr('liveCompare'));
-      else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabel(child.status):'อัปสเกล 2×',!dual||Boolean(child));
+      else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabel(child.status):tr('liveUpscaleAfter'),!dual||Boolean(child));
       if(!j.source&&!chosen)actions+=takeAction('select',j.id,tr('liveSelectTake'));
     }
     const retryExists=state.jobs.some(row=>row.retry_of===j.id&&['queued','sending','running','cancel_requested','done'].includes(row.status));
-    if(j.status==='failed'&&!retryExists)actions+=takeAction('retry',j.id,'Retry ด้วย Input เดิม',pulse?.phase!=='ready'||!session||j.session!==session.id);
-    const name=(shot?'':j.shot+' · ')+'เทค '+j.take;
-    return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':j.gpu==='t4'?'พรีวิว T4':'ต้นฉบับ')+'</em></div>'+
-      '<small class="take-meta">'+esc('ฉบับ '+j.version+' · '+label+(j.attempt>1?' · ครั้งที่ '+j.attempt:'')+(chosen?' · เลือกใช้แล้ว':''))+'</small>'+
+    if(j.status==='failed'&&!retryExists)actions+=takeAction('retry',j.id,tr('liveRetryOriginal'),pulse?.phase!=='ready'||!session||j.session!==session.id);
+    const name=(shot?'':j.shot+' · ')+tr('liveTakePrefix')+' '+j.take;
+    return '<article class="take-row"><div class="take-version"><strong>'+esc(name)+'</strong><em>'+(j.source?'2×':j.gpu==='t4'?tr('liveT4Preview'):tr('liveOriginal'))+'</em></div>'+
+      '<small class="take-meta">'+esc(tr('version')+' '+j.version+' · '+label+(j.attempt>1?' · '+tr('liveAttempt')+' '+j.attempt:'')+(chosen?' · '+tr('liveSelected'):''))+'</small>'+
       '<div class="take-actions">'+actions+'</div>'+timing(j)+
-      (j.status==='done'&&!j.source?'<div class="take-review"><label>Review Note<textarea data-review-note maxlength="4000" placeholder="ข้อสังเกตเรื่องภาพ การแสดง ความต่อเนื่อง หรือเสียง">'+esc(j.review_note||'')+'</textarea></label><div><label>ผลการตรวจ<select data-review-status><option value="pending" '+((j.review_status||'pending')==='pending'?'selected':'')+'>รอตรวจ</option><option value="approved" '+(j.review_status==='approved'?'selected':'')+'>ผ่าน</option><option value="rejected" '+(j.review_status==='rejected'?'selected':'')+'>ไม่ผ่าน</option></select></label><button type="button" data-op="review" data-job="'+esc(j.id)+'">บันทึก Review</button></div></div>':'')+
+      (j.status==='done'&&!j.source?'<div class="take-review"><label>'+tr('liveReviewNote')+'<textarea data-review-note maxlength="4000" placeholder="'+tr('liveReviewHint')+'">'+esc(j.review_note||'')+'</textarea></label><div><label>'+tr('liveReviewResult')+'<select data-review-status><option value="pending" '+((j.review_status||'pending')==='pending'?'selected':'')+'>'+tr('pending')+'</option><option value="approved" '+(j.review_status==='approved'?'selected':'')+'>'+tr('approved')+'</option><option value="rejected" '+(j.review_status==='rejected'?'selected':'')+'>'+tr('changes')+'</option></select></label><button type="button" data-op="review" data-job="'+esc(j.id)+'">'+tr('liveSaveReview')+'</button></div></div>':'')+
       (j.error?'<p class="take-error">'+esc(j.error)+'</p>':'')+'</article>';
   }
   const takes=state.jobs.filter(j=>(!shot||j.shot===shot.id)&&!pending.includes(j)).reverse();
-  if(takes.length)html+='<h3>ประวัติเทค <small>'+takes.length+'</small></h3>'+takes.map(row).join('');
-  if(!takes.length&&!pending.length)html+='<p class="no-takes">ยังไม่มีเทค</p>';
+  if(takes.length)html+='<h3>'+tr('liveHistory')+' <small>'+takes.length+'</small></h3>'+takes.map(row).join('');
+  if(!takes.length&&!pending.length)html+='<p class="no-takes">'+tr('liveNoTakes')+'</p>';
   $('liveBody').innerHTML=html+(needsSetup?'':notebook);
   for(const d of $('liveBody').querySelectorAll('.take-timing'))d.open=openBefore.get(d.dataset.disclosure)??false;
 
@@ -291,7 +291,7 @@ async function refreshLive(){
 async function showLive(shot=''){
   if(!event || past)return;
   thenUpscale=false;liveShot=shot;liveBoard=id;liveSignature='';liveState=null;$('dialogTake').hidden=true;
-  $('liveTitle').textContent=shot?'เทคของ '+shot:'Live Colab';
+  $('liveTitle').textContent=shot?tr('liveShotTake')+' '+shot:tr('liveTitle');
   $('liveSubtitle').textContent=shot?event.plan.shots.find(s=>s.id===shot)?.title||'':'Colab L4 / T4';
   $('liveBody').textContent=tr('liveReadingQueue');$('takePlayer').replaceChildren();$('liveError').textContent='';
   liveDialog.showModal();
@@ -311,7 +311,7 @@ function compareTake(job){
   let original=false;
   video.controls=true;
   video.src=url()+'/takes/'+job.id;
-  toggle.textContent='กำลังดู 2× · ดูต้นฉบับ';
+  toggle.textContent=tr('liveView2x');
   toggle.onclick=()=>{
     const time=video.currentTime,playing=!video.paused;
     original=!original;
@@ -323,7 +323,7 @@ function compareTake(job){
     };
     video.onerror=()=>{toggle.disabled=false;};
     video.src=url()+'/takes/'+(original?job.source:job.id);
-    toggle.textContent=original?'กำลังดูต้นฉบับ · ดู 2×':'กำลังดู 2× · ดูต้นฉบับ';
+    toggle.textContent=original?tr('liveViewOriginal'):tr('liveView2x');
   };
   holder.replaceChildren(toggle,video);video.scrollIntoView({block:'nearest'});
 }
