@@ -20,6 +20,21 @@ class LocalizationContractTests(unittest.TestCase):
         self.assertIn("localStorage.getItem('dwb-ui-language'", source)
         self.assertIn("window.dispatchEvent(new CustomEvent('localechange'", source)
 
+    def test_all_static_html_translation_keys_exist_in_both_locales(self):
+        html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        keys = set(re.findall(r'data-i18n(?:-placeholder|-aria-label)?=[\"\']([^\"\']+)', html))
+        for language in ('th', 'en'):
+            block = re.search(rf'{language}:\s*\{{(.*?)\n    \}}', locale, re.S)
+            self.assertIsNotNone(block, f'missing {language} dictionary')
+            available = set(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", block.group(1)))
+            self.assertFalse(keys - available, f'{language} missing keys: {sorted(keys - available)}')
+
+    def test_dashboard_card_counts_use_locale_dictionary(self):
+        dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')
+        self.assertIn("window.t('shots')", dashboard)
+        self.assertIn("window.t('minutes')", dashboard)
+
     def test_dashboard_empty_states_have_bilingual_keys(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')

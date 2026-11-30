@@ -33,7 +33,7 @@ function projectCard(p) {
   return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'" aria-label="เปิดกระดาน '+name+'">'+
     '<div class="contact-sheet covers-'+p.covers.length+'">'+(cover||'<span class="empty-cover">ยังไม่มีภาพบนกระดาน</span>')+'</div>'+
     '<span class="project-status" data-state="'+esc(p.status)+'">'+esc(status)+'</span>'+
-    '<div class="poster-copy"><p class="tile-meta"><span>'+p.shots+' '+(window.getLocale?.()==='en'?'shots':'ช็อต')+'</span><span>'+duration+' '+(window.getLocale?.()==='en'?'min':'นาที')+'</span></p>'+
+    '<div class="poster-copy"><p class="tile-meta"><span>'+p.shots+' '+(window.t?window.t('shots'):'ช็อต')+'</span><span>'+duration+' '+(window.t?window.t('minutes'):'นาที')+'</span></p>'+
     '<h2>'+name+'</h2><span class="open-caption">'+(window.t?window.t('openBoard'):'เปิดกระดาน')+' <b aria-hidden="true">↗</b></span></div></a>'+
     '<div class="tile-foot">'+frames+'<span>'+(window.t?window.t('modified'):'แก้ไข')+' '+esc(when)+'</span><button type="button" data-manage="'+esc(p.id)+'" aria-label="'+(window.t?window.t('manage'):'จัดการ')+' '+name+'">'+(window.t?window.t('manage'):'จัดการ')+' <b aria-hidden="true">···</b></button></div></article>';
 }
