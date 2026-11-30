@@ -64,6 +64,19 @@ class LocalizationContractTests(unittest.TestCase):
                 self.assertIn(f"window.t('{key}')", source, f'{filename} missing {key}')
                 self.assertRegex(locale, rf"{key}:\s*'[^']+'")
 
+    def test_live_colab_and_drive_picker_use_bilingual_ui_labels(self):
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        live = (ROOT / 'web/live.js').read_text(encoding='utf-8')
+        for key in ('liveQueued', 'liveSending', 'liveRendering', 'liveDone',
+                    'liveWaitColab', 'liveQueueCount', 'timeDetails',
+                    'liveRestartConfirm', 'liveDriveNewSession', 'liveSavedLocally',
+                    'folderReading', 'folderNoChildren', 'folderNoResponse',
+                    'folderChooseDriveFirst', 'liveConnectionFailed',
+                    'liveWaitNotebook', 'liveT4Limit', 'liveRunTake'):
+            self.assertRegex(locale, rf"{key}:\s*'[^']+'"); self.assertIn(key, live, f'Live Colab missing {key}')
+        self.assertIn('new Intl.DateTimeFormat(window.getLocale?.()', live)
+        self.assertNotIn('takeLabelsEn', live)
+
     def test_dashboard_empty_states_have_bilingual_keys(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')
