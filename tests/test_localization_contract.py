@@ -35,6 +35,16 @@ class LocalizationContractTests(unittest.TestCase):
         self.assertIn("window.t('shots')", dashboard)
         self.assertIn("window.t('minutes')", dashboard)
 
+    def test_dashboard_actions_use_localized_labels(self):
+        dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')
+        for key in ('emptyCover', 'manageProject', 'projectName', 'scriptSummary',
+                    'saveChanges', 'restoreProject', 'archiveProject', 'backupRestore',
+                    'verify', 'download', 'restoreAsNew', 'backupEmpty', 'backupProgress',
+                    'backupSuccess', 'verifying', 'verified', 'hashValid', 'restoreConfirm',
+                    'restoreQuestion', 'restoreProgress', 'restoreSuccess', 'restoreWarning',
+                    'openRestored'):
+            self.assertIn(f"window.t('{key}')", dashboard, f'dashboard missing {key}')
+
     def test_dashboard_empty_states_have_bilingual_keys(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')
