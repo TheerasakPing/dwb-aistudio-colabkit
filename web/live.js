@@ -138,7 +138,7 @@ function queueItems(state,detail=false){
     const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · เทค '+job.take+jobMode(job)+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(state.pulse?.job===job.id?state.pulse.detail:status)+'</span></span>';
     const card=detail?'<div class="queue-card">'+photo+'<div class="queue-detail">'+info+timing(job)+'</div></div>':'<button class="queue-card" data-queue-shot="'+esc(job.shot)+'">'+photo+info+'</button>';
     const actions=detail?'<div class="queue-tools">'+takeAction('snapshot',job.id,tr('liveInputTake'))+''+
-      (!active?takeAction('cancel',job.id,'นำออกจากคิว'):['sending','running'].includes(job.status)&&job.published_at?takeAction('cancel',job.id,tr('liveCancelTake')): '')+'</div>':'';
+      (!active?takeAction('cancel',job.id,tr('liveRemoveQueue')):['sending','running'].includes(job.status)&&job.published_at?takeAction('cancel',job.id,tr('liveCancelTake')): '')+'</div>':'';
     return '<li data-phase="'+phase+'" data-queue-id="'+esc(job.id)+'">'+card+actions+'</li>';
   }).join('');
 }
@@ -199,7 +199,7 @@ function applyTakeLabels(state){
     card.dataset.takePhase=latest?.status||'';
     if(!latest)continue;
     const chosen=jobs.find(j=>j.id===state.selected[shot]);
-    const label=chosen&&latest.status==='done'&&!latest.source?'ใช้เทค '+chosen.take:'เทค '+latest.take+jobMode(latest)+' · '+takeLabels[latest.status];
+    const label=chosen&&latest.status==='done'&&!latest.source?'ใช้เทค '+chosen.take:'เทค '+latest.take+jobMode(latest)+' · '+takeLabel(latest.status);
     status.textContent=label;
   }
 }
@@ -233,7 +233,7 @@ function livePanel(state) {
     const pendingId=sessionStorage.getItem(key);
     if(pendingId&&takes.some(j=>j.id===pendingId))sessionStorage.removeItem(key);
     const active=takes.find(inQueue),latest=takes.at(-1);
-    const activity=active && (!ready && active.status!=='queued'?'รอยืนยันผลจาก Colab':takeLabels[active.status]);
+    const activity=active && (!ready && active.status!=='queued'?tr('liveWaitColab'):takeLabel(active.status));
     const longPreview=preview && Number(shot.seconds)>5;
     const reason=active?'เทค '+active.take+' · '+activity:past?tr('liveReturnCurrent'):event.review.status!=='approved'?tr('liveApproveFirst'):!ready?tr('liveWaitNotebook'):longPreview?tr('liveT4Limit'):'';
     const caption=activity || (latest?tr('liveRunAgain'):tr('liveRunTake'));
@@ -253,7 +253,7 @@ function livePanel(state) {
       actions+=takeAction('play',j.id,tr('liveViewClip'));
       if(j.manifest_available)actions+=takeAction('manifest',j.id,'Generation Manifest');
       if(j.source||child?.status==='done')actions+=takeAction('compare',j.source?j.id:child.id,tr('liveCompare'));
-      else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabels[child.status]:'อัปสเกล 2×',!dual||Boolean(child));
+      else actions+=takeAction('upscale',j.id,child?'2× · '+takeLabel(child.status):'อัปสเกล 2×',!dual||Boolean(child));
       if(!j.source&&!chosen)actions+=takeAction('select',j.id,tr('liveSelectTake'));
     }
     const retryExists=state.jobs.some(row=>row.retry_of===j.id&&['queued','sending','running','cancel_requested','done'].includes(row.status));
