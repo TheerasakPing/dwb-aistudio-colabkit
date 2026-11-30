@@ -45,6 +45,25 @@ class LocalizationContractTests(unittest.TestCase):
                     'openRestored'):
             self.assertIn(f"window.t('{key}')", dashboard, f'dashboard missing {key}')
 
+    def test_story_and_cut_workspaces_use_localized_ui_labels(self):
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        for filename, keys in {
+            'app.js': ('confirmDelete', 'confirmDeleteScene', 'chooseFountainFile',
+                       'fileTooLarge24', 'buildingAnimatic', 'buildAnimatic',
+                       'copyPromptDone', 'selectPromptCopy', 'requestChanges',
+                       'renderReview', 'acceptPlan', 'secondsUnit', 'versionReadOnly'),
+            'review-cut.js': ('installing', 'installFfmpegMerge', 'gain',
+                              'offsetSeconds', 'audioStartSeconds', 'audioEndSeconds',
+                              'removeTimeline', 'checkingAddingAudio', 'splitAt',
+                              'splitInsideRange', 'readyContinuous', 'readyToMerge',
+                              'buildingLocal', 'checkingTakes', 'take', 'waitingTake'),
+            'graph.js': ('copyRaw',),
+        }.items():
+            source = (ROOT / 'web' / filename).read_text(encoding='utf-8')
+            for key in keys:
+                self.assertIn(f"window.t('{key}')", source, f'{filename} missing {key}')
+                self.assertRegex(locale, rf"{key}:\s*'[^']+'")
+
     def test_dashboard_empty_states_have_bilingual_keys(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')

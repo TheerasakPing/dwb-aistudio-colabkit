@@ -166,7 +166,7 @@ function rawDialog(key){
     '<button id="copyRaw" type="button">คัดลอก JSON</button><h3>เส้นที่ผูกไว้</h3>'+
     edges.map((e,i)=>'<button type="button" class="histrow" data-edge="'+i+'">'+esc(event.graph.nodes[e.source].label)+' · '+(e.kind==='input'?'ส่ง H3':'ความต่อเนื่อง')+'</button>').join(''),'',null);
   $('editor').classList.add('wide');
-  $('copyRaw').onclick=async()=>{const json=JSON.stringify(data,null,2);try{await navigator.clipboard.writeText(json);$('copyRaw').textContent='คัดลอกแล้ว';}catch{let box=$('copySource');if(!box){box=document.createElement('textarea');box.id='copySource';box.readOnly=true;$('copyRaw').after(box);}box.value=json;box.focus();box.select();}};
+  $('copyRaw').onclick=async()=>{const json=JSON.stringify(data,null,2);try{await navigator.clipboard.writeText(json);$('copyRaw').textContent=window.t('copyRaw');}catch{let box=$('copySource');if(!box){box=document.createElement('textarea');box.id='copySource';box.readOnly=true;$('copyRaw').after(box);}box.value=json;box.focus();box.select();}};
   $('fields').onclick=e=>{const n=e.target.closest('[data-edge]');if(n)edgeDialog(edges[Number(n.dataset.edge)]);};
 }
 function setupGraph(){

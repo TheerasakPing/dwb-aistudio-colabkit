@@ -99,7 +99,7 @@ function render(){
   const {plan,script,review,number}=event;
   $('title').textContent=plan.title; $('status').textContent=labels[review.status]; $('status').dataset.state=review.status;
   const total=plan.shots.reduce((t,s)=>t+s.seconds,0);
-  $('meta').textContent=plan.shots.length+' ช็อต · '+total+' วินาที · ฉบับ '+number;
+  $('meta').textContent=plan.shots.length+' '+window.t('shots')+' · '+total+' '+window.t('secondsUnit')+' · '+window.t('version')+' '+number;
   let at=0;
   $('sequence').hidden=!plan.shots.length; $('connections').hidden=!plan.shots.length;
   $('shotCount').textContent=plan.shots.length;
@@ -109,7 +109,7 @@ function render(){
     return '<button data-jump="'+esc(s.id)+'">'+(pic?'<img src="'+esc(thumbUrl(pic))+'" alt="">':'<i></i>')+
       '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
-  $('past').querySelector('span').textContent='กำลังดูฉบับ '+number+' · อ่านอย่างเดียว';
+  $('past').querySelector('span').textContent=window.t('versionReadOnly')+' '+number+' · '+window.t('readOnly');
   for(const b of ['add','script','story','bible','continuity','agentReview','storyboard','storyAssistant','export','screenplay','review','newAsset','assetBrowser','openLive','openCut']) $(b).disabled=past;
   $('history').disabled=false; $('agent').disabled=false;
   $('world').innerHTML=graphMarkup();frame();markSequence();
@@ -367,13 +367,13 @@ function storyWorkspace(){
     const sceneDelete=e.target.closest('[data-scene-delete]')?.dataset.sceneDelete;
     if(actDelete||beatDelete){
       const collection=actDelete?'acts':'beats',target=actDelete||beatDelete;
-      if(!confirm('ยืนยันลบ '+target+'?'))return;
+      if(!confirm(window.t('confirmDelete')+' '+target+'?'))return;
       try{await mutate({op:'delete_story_structure',collection,id:target},live);storyWorkspace();}catch(err){error(err);}
       return;
     }
     if(sceneEdit){sceneForm(sceneEdit);return;}
     if(sceneDelete){
-      if(!confirm('ยืนยันลบฉาก '+sceneDelete+'?'))return;
+      if(!confirm(window.t('confirmDeleteScene')+' '+sceneDelete+'?'))return;
       try{await mutate({op:'delete_scene',id:sceneDelete},live);storyWorkspace();}catch(err){error(err);}
     }
   };
@@ -458,8 +458,8 @@ async function screenplayWorkspace(){
       (past?'':'<label for="fountainFile">นำเข้าไฟล์ Fountain (.fountain / .txt)</label><input id="fountainFile" type="file" accept=".fountain,.txt,text/plain"><button type="button" id="importFountain" class="primary">นำเข้าและบันทึกเป็นฉบับใหม่</button>'),'',null);
     if(!past)$('importFountain').onclick=async()=>{
       const file=$('fountainFile').files[0];
-      if(!file){$('error').textContent='เลือกไฟล์ Fountain ก่อน';return;}
-      if(file.size>24*1024*1024){$('error').textContent='ไฟล์ต้องมีขนาดไม่เกิน 24 MB';return;}
+      if(!file){$('error').textContent=window.t('chooseFountainFile');return;}
+      if(file.size>24*1024*1024){$('error').textContent=window.t('fileTooLarge24');return;}
       try{const bytes=await file.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);await mutate({op:'fountain_import',text},live);$('editor').close();}
       catch(err){error(err);}
     };
@@ -489,7 +489,7 @@ function bibleWorkspace(collection='characters'){
     if(tab){bibleWorkspace(tab);return;}
     if(edit){bibleEntityForm(collection,edit);return;}
     if(remove){
-      if(!confirm('ยืนยันลบ '+remove+'?'))return;
+      if(!confirm(window.t('deleteConfirm')+' '+remove+'?'))return;
       try{await mutate({op:'delete_story_entity',collection,id:remove},live);bibleWorkspace(collection);}catch(err){error(err);}
     }
   };
@@ -576,14 +576,14 @@ async function storyboardWorkspace(){
     if(e.target.closest('#renderAnimatic')){
       const renderButton=$('renderAnimatic'),file=$('animaticAudio').files[0];
       if(file&&file.size>20*1024*1024){error(Error('Scratch audio ต้องมีขนาดไม่เกิน 20 MB'));return;}
-      renderButton.disabled=true;renderButton.textContent='กำลังสร้าง Animatic…';
+      renderButton.disabled=true;renderButton.textContent=window.t('buildingAnimatic');
       try{
         const result=await api(url()+'/animatic',{version:live,aspect:$('animaticAspect').value,
           audio:file?await readUpload(file):null,audio_name:file?file.name:''});
         await select(id);
         await storyboardWorkspace();
         message(result.stale?'สร้าง Animatic จาก Revision ก่อนหน้า เนื่องจากมีการแก้ไขโปรเจกต์ระหว่างเรนเดอร์':'สร้าง Animatic เรียบร้อยแล้ว');
-      }catch(err){error(err);renderButton.disabled=false;renderButton.textContent='สร้าง / อัปเดต Animatic';}
+      }catch(err){error(err);renderButton.disabled=false;renderButton.textContent=window.t('buildAnimatic');}
     }
   };
 }
@@ -658,8 +658,8 @@ function storyProposalForm(){
   $('copyStoryPrompt').onclick=async()=>{
     const selected=$('proposalTarget').value;
     const prompt='คุณเป็นผู้ช่วยพัฒนาบทภาพยนตร์ โปรดเสนอการปรับปรุงเฉพาะ '+selected+' โดยรักษาข้อเท็จจริงและความต่อเนื่องของเรื่อง ห้ามสมมติว่ามีการบันทึกข้อมูลแล้ว\n\nข้อมูลปัจจุบัน:\n'+JSON.stringify(proposalCurrent(selected),null,2)+'\n\nส่งกลับเฉพาะค่าที่เสนอใหม่เท่านั้น ไม่ต้องมี JSON wrapper หรือคำอธิบาย หาก target เป็น Array ให้ส่ง JSON array ที่ถูกต้อง ห้ามเปลี่ยน target อื่น';
-    try{await navigator.clipboard.writeText(prompt);$('copyStoryPrompt').textContent='คัดลอก Prompt แล้ว';}
-    catch(_){$('storyPromptFallback').hidden=false;$('storyPromptFallback').value=prompt;$('storyPromptFallback').focus();$('storyPromptFallback').select();$('copyStoryPrompt').textContent='เลือก Prompt ด้านล่างเพื่อคัดลอก';}
+    try{await navigator.clipboard.writeText(prompt);$('copyStoryPrompt').textContent=window.t('copyPromptDone');}
+    catch(_){$('storyPromptFallback').hidden=false;$('storyPromptFallback').value=prompt;$('storyPromptFallback').focus();$('storyPromptFallback').select();$('copyStoryPrompt').textContent=window.t('selectPromptCopy');}
   };
 }
 async function storyProposalDetail(pid){
@@ -725,10 +725,10 @@ async function agentReviewWorkspace(){
 $('agentReview').onclick=agentReviewWorkspace;
 $('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('export').onclick=()=>exportWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
-  const v=live; modal('ตรวจแผนก่อนเรนเดอร์','<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
+  const v=live; modal(window.t('renderReview'),'<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+
-  '<label for="note">ข้อแก้ไข</label><textarea id="note"></textarea>','รับแผนฉบับนี้',()=>mutate({op:'approve'},v));
-  const b=document.createElement('button');b.type='button';b.textContent='ขอแก้ไข';b.onclick=async()=>{try{await mutate({op:'changes',note:$('note').value},v);$('editor').close();}catch(e){error(e);}};
+  '<label for="note">ข้อแก้ไข</label><textarea id="note"></textarea>',window.t('acceptPlan'),()=>mutate({op:'approve'},v));
+  const b=document.createElement('button');b.type='button';b.textContent=window.t('requestChanges');b.onclick=async()=>{try{await mutate({op:'changes',note:$('note').value},v);$('editor').close();}catch(e){error(e);}};
   $('formActions').prepend(b);
 };
 $('history').onclick=async()=>{

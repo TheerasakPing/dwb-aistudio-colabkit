@@ -17,16 +17,16 @@
     build.disabled = building;
     install.hidden = !['missing','error','installing','unavailable'].includes(tools.state);
     install.disabled = tools.state === 'installing';
-    if (install.disabled) install.textContent = 'กำลังติดตั้ง…';
-    else if (tools.state === 'unavailable') install.textContent = 'ตรวจอีกครั้ง';
-    else install.textContent = spec?.key && !spec.ready ? 'ติดตั้ง FFmpeg และรวมคลิป' : 'ติดตั้ง FFmpeg';
+    if (install.disabled) install.textContent = window.t('installing');
+    else if (tools.state === 'unavailable') install.textContent = window.t('retry');
+    else install.textContent = spec?.key && !spec.ready ? window.t('installFfmpegMerge') : window.t('installFfmpeg');
   }
   async function checkTools(start = false) {
     const token = ++toolRequest;
     clearTimeout(poll);
     if (start) {
       tools = {state:'installing'};
-      toolStatus.textContent = 'กำลังเริ่มดาวน์โหลด…';
+      toolStatus.textContent = window.t('startingDownload');
       actions();
     }
     try {
@@ -35,12 +35,12 @@
       tools = data;
       $('ffmpegTools').dataset.state = data.state;
       if (data.state === 'ready') {
-        toolStatus.textContent = 'พร้อมใช้ · ' + data.version + (data.source === 'kit' ? ' · ติดตั้งโดย Kit' : ' · พบในเครื่อง');
+        toolStatus.textContent = window.t('ready')+' · ' + data.version + (data.source === 'kit' ? ' · '+window.t('installedByKit') : ' · '+window.t('foundLocally'));
       } else if (data.state === 'installing') {
-        toolStatus.textContent = data.phase === 'download' ? 'กำลังดาวน์โหลด · ' + data.percent + '%' : 'กำลังตรวจไฟล์และติดตั้ง…';
+        toolStatus.textContent = data.phase === 'download' ? window.t('downloading')+' · ' + data.percent + '%' : window.t('checkingInstalling');
         poll = setTimeout(checkTools, 900);
       } else {
-        toolStatus.textContent = data.message || 'ยังขาดเครื่องมือรวมคลิป · ดาวน์โหลด 119 MB';
+        toolStatus.textContent = data.message || window.t('missingFfmpeg');
       }
       actions();
       if (mergeAfterInstall && data.state === 'ready') {
@@ -50,7 +50,7 @@
     } catch (err) {
       if (token !== toolRequest || !dialog.open) return;
       tools = {state:'unavailable'};
-      toolStatus.textContent = 'อ่านสถานะ FFmpeg ไม่ได้ · ' + err.message;
+      toolStatus.textContent = window.t('ffmpegStatusError')+' · ' + err.message;
       actions();
     }
   }
@@ -63,15 +63,15 @@
       const role = document.createElement('select');
       for(const [value,label] of [['dialogue','Dialogue'],['ambience','Ambience'],['music','Music']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; role.append(option); }
       role.value=track.role;
-      const gainLabel = document.createElement('label'); gainLabel.textContent = 'Gain (0–2) ';
+      const gainLabel = document.createElement('label'); gainLabel.textContent = window.t('gain')+' ';
       const gain = document.createElement('input'); gain.type='number'; gain.min='0'; gain.max='2'; gain.step='0.05'; gain.value=String(track.gain ?? 1);
-      const offsetLabel = document.createElement('label'); offsetLabel.textContent = 'Offset (วินาที) ';
+      const offsetLabel = document.createElement('label'); offsetLabel.textContent = window.t('offsetSeconds')+' ';
       const offset = document.createElement('input'); offset.type='number'; offset.min='0'; offset.max='86400'; offset.step='0.05'; offset.value=String(track.offset ?? 0);
-      const startLabel = document.createElement('label'); startLabel.textContent = 'เริ่มเสียง (วินาที) ';
+      const startLabel = document.createElement('label'); startLabel.textContent = window.t('audioStartSeconds')+' ';
       const start = document.createElement('input'); start.type='number'; start.min='0'; start.max=String(track.duration); start.step='0.05'; start.value=String(track.start ?? 0);
-      const endLabel = document.createElement('label'); endLabel.textContent = 'จบเสียง (วินาที) ';
+      const endLabel = document.createElement('label'); endLabel.textContent = window.t('audioEndSeconds')+' ';
       const end = document.createElement('input'); end.type='number'; end.min='0.05'; end.max=String(track.duration); end.step='0.05'; end.value=String(track.end ?? track.duration);
-      const remove = document.createElement('button'); remove.type='button'; remove.textContent='นำออกจาก Timeline';
+      const remove = document.createElement('button'); remove.type='button'; remove.textContent=window.t('removeTimeline');
       const update = () => { track.role=role.value; track.gain=Number(gain.value); track.offset=Number(offset.value); track.start=Number(start.value); track.end=Number(end.value); fetchCut(false); };
       role.onchange=gain.onchange=offset.onchange=start.onchange=end.onchange=update;
       remove.onclick=()=>{ audioTracks=audioTracks.filter(item=>item.track_id!==track.track_id); renderAudioTracks(); fetchCut(false); };
@@ -86,30 +86,30 @@
       list.replaceChildren(...assets.map(asset=>{
         const item=document.createElement('li');
         const label=document.createElement('span'); label.textContent=asset.name+' · '+asset.role+' · '+Number(asset.duration).toFixed(1)+'s';
-        const add=document.createElement('button'); add.type='button'; add.textContent=audioTracks.some(t=>t.track_id===asset.track_id)?'เพิ่มแล้ว':'ใช้ใน Timeline';
+        const add=document.createElement('button'); add.type='button'; add.textContent=audioTracks.some(t=>t.track_id===asset.track_id)?window.t('added'):window.t('useTimeline');
         add.disabled=audioTracks.some(t=>t.track_id===asset.track_id);
-        add.onclick=()=>{audioTracks.push({...asset,gain:1,offset:0,start:0,end:asset.duration});renderAudioTracks();fetchCut(false);add.disabled=true;add.textContent='เพิ่มแล้ว';};
+        add.onclick=()=>{audioTracks.push({...asset,gain:1,offset:0,start:0,end:asset.duration});renderAudioTracks();fetchCut(false);add.disabled=true;add.textContent=window.t('added');};
         item.append(label,add); return item;
       }));
-    } catch(err) { $('cutAudioStatus').textContent='โหลดคลังเสียงไม่ได้ · '+err.message; }
+    } catch(err) { $('cutAudioStatus').textContent=window.t('audioLibraryLoadError')+' · '+err.message; }
   }
   $('uploadCutAudio').onclick = async () => {
     const file=$('cutAudioFile').files?.[0];
-    if(!file){ $('cutAudioStatus').textContent='เลือกไฟล์เสียงก่อน'; return; }
-    if(file.size>50*1024*1024){ $('cutAudioStatus').textContent='ไฟล์เสียงเกิน 50 MiB'; return; }
+    if(!file){ $('cutAudioStatus').textContent=window.t('chooseAudioFirst'); return; }
+    if(file.size>50*1024*1024){ $('cutAudioStatus').textContent=window.t('audioTooLarge'); return; }
     try {
-      $('cutAudioStatus').textContent='กำลังตรวจและเพิ่มไฟล์เสียง…';
+      $('cutAudioStatus').textContent=window.t('checkingAddingAudio');
       const bytes=new Uint8Array(await file.arrayBuffer());
       let binary=''; for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
       const data=await api(url()+'/audio-tracks',{filename:file.name,role:$('cutAudioRole').value,data:btoa(binary)});
       if(!audioTracks.some(track=>track.track_id===data.track_id)) audioTracks.push({...data,gain:1,offset:0});
-      renderAudioTracks(); await fetchCut(false); $('cutAudioStatus').textContent='เพิ่มแทร็กเสียงแล้ว · '+data.name;
+      renderAudioTracks(); await fetchCut(false); $('cutAudioStatus').textContent=window.t('audioAdded')+' · '+data.name;
     } catch(err){ $('cutAudioStatus').textContent=err.message; }
   };
   function show(data) {
     spec = data;
     let historyBar=$('cutHistory');
-    if(!historyBar){ historyBar=document.createElement('div'); historyBar.id='cutHistory'; historyBar.className='cut-history'; const undo=document.createElement('button'); undo.type='button'; undo.id='cutUndo'; undo.textContent='↶ เลิกทำ'; const redo=document.createElement('button'); redo.type='button'; redo.id='cutRedo'; redo.textContent='↷ ทำซ้ำ'; undo.onclick=()=>restoreHistory(undoStack,redoStack); redo.onclick=()=>restoreHistory(redoStack,undoStack); historyBar.append(undo,redo); $('cutList').before(historyBar); }
+    if(!historyBar){ historyBar=document.createElement('div'); historyBar.id='cutHistory'; historyBar.className='cut-history'; const undo=document.createElement('button'); undo.type='button'; undo.id='cutUndo'; undo.textContent=window.t('undo'); const redo=document.createElement('button'); redo.type='button'; redo.id='cutRedo'; redo.textContent=window.t('redo'); undo.onclick=()=>restoreHistory(undoStack,redoStack); redo.onclick=()=>restoreHistory(redoStack,undoStack); historyBar.append(undo,redo); $('cutList').before(historyBar); }
     $('cutUndo').disabled=!undoStack.length; $('cutRedo').disabled=!redoStack.length;
     if (timelineSegments === null && data.rows.length && data.rows.every(row => row.id && Number.isFinite(row.trim_end))) {
       timelineSegments = data.rows.map(row => ({segment_id:row.segment_id, shot:row.shot,
@@ -130,8 +130,8 @@
       item.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect='move'; });
       item.addEventListener('drop', event => { event.preventDefault(); const from=event.dataTransfer.getData('text/plain'); if(timelineSegments && timelineSegments.some(x=>x.segment_id!==('segment-'+x.shot))) reorderSegments(from,row.segment_id); else { const fromShot=timelineSegments?.find(x=>x.segment_id===from)?.shot; if(fromShot && fromShot!==row.shot){ const next=shotOrder.filter(id=>id!==fromShot); next.splice(next.indexOf(row.shot),0,fromShot); shotOrder=next; fetchCut(false); } } });
       const name = document.createElement('strong'), take = document.createElement('span');
-      name.textContent = row.shot + ' · ' + row.title + (hasSplit ? ' · ส่วนคลิป' : '');
-      take.textContent = row.id ? 'เทค ' + row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · เลือกไว้' : ' · ล่าสุด') + ' · Review: ' + ({approved:'ผ่าน',rejected:'ไม่ผ่าน',pending:'รอตรวจ'}[row.review_status||'pending']) : row.native?'รอ 2×':'รอเทค';
+      name.textContent = row.shot + ' · ' + row.title + (hasSplit ? ' · '+window.t('partClip') : '');
+      take.textContent = row.id ? window.t('take')+' '+row.take + (quality.value==='2x'?' · 2×':'') + (row.selected ? ' · '+window.t('selected') : ' · '+window.t('latest')) + ' · Review: ' + ({approved:window.t('approved'),rejected:window.t('rejected'),pending:window.t('pending')}[row.review_status||'pending']) : row.native?window.t('waiting2x'):window.t('waitingTake');
       const reorder=document.createElement('div'); reorder.className='cut-reorder';
       const up=document.createElement('button'), down=document.createElement('button');
       up.type=down.type='button'; up.textContent='↑'; down.textContent='↓';
@@ -155,7 +155,7 @@
         const update = () => {
           const a = Number(start.value), b = Number(end.value);
           if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b <= a || b > row.duration + 0.05) {
-            status.textContent = 'ช่วงตัดของ ' + row.shot + ' ไม่ถูกต้อง'; return;
+            status.textContent = window.t('invalidTrimRange')+' · '+row.shot; return;
           }
           if(hasSplit){ const part=timelineSegments.find(x=>x.segment_id===row.segment_id); if(!part)return; remember(); part.start=a; part.end=b; } else trims[row.shot] = {start:a, end:b};
           fetchCut(false);
@@ -166,12 +166,12 @@
       }
       if (row.id && Number.isFinite(row.duration) && row.trim_end - row.trim_start > 0.2) {
         const split = document.createElement('button');
-        split.type = 'button'; split.textContent = '✂ แยกที่ตำแหน่ง…';
+        split.type = 'button'; split.textContent = window.t('splitAt');
         split.setAttribute('aria-label', 'แยกคลิป ' + row.shot + ' เป็นสองส่วน');
         split.onclick = () => {
-          const raw = window.prompt('ระบุตำแหน่ง Split เป็นวินาที ('+row.trim_start+'–'+row.trim_end+')', String(Math.round(((row.trim_start + row.trim_end) / 2)*1000)/1000));
+          const raw = window.prompt(window.t('splitPrompt')+' ('+row.trim_start+'–'+row.trim_end+')', String(Math.round(((row.trim_start + row.trim_end) / 2)*1000)/1000));
           if(raw===null)return; const midpoint=Number(raw);
-          if (!Number.isFinite(midpoint) || midpoint <= row.trim_start || midpoint >= row.trim_end) { status.textContent='ตำแหน่ง Split ต้องอยู่ภายในช่วงคลิป'; return; }
+          if (!Number.isFinite(midpoint) || midpoint <= row.trim_start || midpoint >= row.trim_end) { status.textContent=window.t('splitInsideRange'); return; }
           const index = timelineSegments.findIndex(part => part.segment_id === row.segment_id);
           if (index < 0) return;
           remember();
@@ -186,7 +186,7 @@
       }
       if(row.native){
         const btn=document.createElement('button');
-        btn.textContent='ดูเทค / อัปสเกล';
+        btn.textContent=window.t('viewTakeUpscale');
         btn.onclick=()=>{dialog.close();showLive(row.shot);};
         item.append(btn);
       }
@@ -194,9 +194,9 @@
       if (index < data.rows.length - 1) {
         const transition = transitions[index] || {type:'cut',duration:0};
         const gap = document.createElement('li'); gap.className = 'cut-transition';
-        const label = document.createElement('label'); label.textContent = 'รอยต่อ ' + row.shot + ' → ' + data.rows[index+1].shot + ' ';
+        const label = document.createElement('label'); label.textContent = window.t('transition')+' '+row.shot + ' → ' + data.rows[index+1].shot + ' ';
         const select = document.createElement('select');
-        for (const [value, text] of [['cut','ตัดตรง'],['crossfade','Crossfade / Dissolve']]) {
+        for (const [value, text] of [['cut',window.t('cut')],['crossfade','Crossfade / Dissolve']]) {
           const option = document.createElement('option'); option.value=value; option.textContent=text; select.append(option);
         }
         select.value = transition.type;
@@ -217,11 +217,11 @@
       manifestLink.hidden = false;
       save.download = id.split('/').pop() + '-review-' + quality.value + '-' + data.key.slice(0, 8) + '.mp4';
       player.hidden = save.hidden = false;
-      status.textContent = 'พร้อมดูต่อเนื่อง · ' + data.rows.length + ' ช็อต';
+      status.textContent = window.t('readyContinuous')+' · ' + data.rows.length + ' ช็อต';
     } else if (data.key) {
-      status.textContent = 'พร้อมรวม ' + data.rows.length + ' ช็อต พร้อมเสียงของแต่ละเทค';
+      status.textContent = window.t('readyToMerge')+' ' + data.rows.length + ' ช็อต พร้อมเสียงของแต่ละเทค';
     } else {
-      status.textContent = data.rows.length ? (quality.value==='2x'?'รอไฟล์ 2× ของเทคที่เลือกให้ครบทุกช็อต':'ต้องมีเทคที่เสร็จแล้วครบทุกช็อตจึงจะรวมคลิปได้') : 'เพิ่มช็อตบนกระดานก่อนรวมคลิป';
+      status.textContent = data.rows.length ? (quality.value==='2x'?window.t('waitUpscale'):window.t('needCompletedTakes')) : window.t('addShotsFirst');
     }
   }
   function moveShot(index, delta) {
@@ -234,7 +234,7 @@
     const token = ++request, base = url();
     building = create;
     actions();
-    status.textContent = create ? 'กำลังรวมภาพและเสียงบนเครื่อง…' : 'กำลังตรวจเทค…';
+    status.textContent = create ? window.t('buildingLocal') : window.t('checkingTakes');
     try {
       const payload = {trims, order:shotOrder, profile:profile.value, audio_tracks:audioTracks.map(({track_id,role,gain,offset,start,end})=>({track_id,role,gain,offset,...(start===undefined?{}:{start}),...(end===undefined?{}:{end})}))};
       if (timelineSegments) payload.segments = timelineSegments;
@@ -261,7 +261,7 @@
     undoStack = []; redoStack = [];
     tools = {};
     building = mergeAfterInstall = false;
-    toolStatus.textContent = 'กำลังตรวจเครื่อง…';
+    toolStatus.textContent = window.t('readyMachine');
     $('ffmpegTools').dataset.state = '';
     actions();
     $('cutList').replaceChildren();
