@@ -263,6 +263,8 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
             self.assertEqual(response.status, 206)
             self.assertEqual(response.getheader("Content-Range"), "bytes 2-5/10")
             self.assertEqual(response.getheader("Accept-Ranges"), "bytes")
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
             self.assertEqual(content, b"2345")
             connection.close()
 
@@ -271,6 +273,8 @@ class LocalHTTPIntegrationTests(unittest.TestCase):
             response = connection.getresponse()
             self.assertEqual(response.status, 416)
             self.assertEqual(response.getheader("Content-Range"), "bytes */10")
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
             response.read()
             connection.close()
 

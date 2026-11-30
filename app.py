@@ -734,12 +734,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not match or start > end:
                     self.send_response(416)
                     self.send_header("Content-Range",f"bytes */{size}")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("X-Content-Type-Options", "nosniff")
                     self.end_headers()
                     return
             self.send_response(206 if header else 200)
             self.send_header("Content-Type","video/mp4")
             self.send_header("Accept-Ranges","bytes")
             self.send_header("Content-Length",str(end-start+1))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
             if header:
                 self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
             self.end_headers()
