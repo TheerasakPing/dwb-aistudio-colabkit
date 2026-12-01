@@ -354,6 +354,43 @@ class Phase6BrowserAcceptance(unittest.TestCase):
                         self.page.locator("#close").click(force=True)
                         self.page.locator("#editor[open]").wait_for(state="hidden", timeout=7000)
 
+    def test_story_proposal_and_scene_forms_follow_locale(self):
+        cases = {
+            "en": {
+                "proposal": ("Create Story proposal", "Story section to propose", "Current value (read-only)", "Proposed value"),
+                "scene": ("Add scene", "Scene summary"),
+            },
+            "th": {
+                "proposal": ("สร้างข้อเสนอ Story", "ส่วนของ Story ที่ต้องการเสนอ", "ข้อมูลปัจจุบัน (อ่านอย่างเดียว)", "ข้อมูลที่เสนอใหม่"),
+                "scene": ("เพิ่มฉาก", "สรุปเหตุการณ์ในฉาก"),
+            },
+        }
+        for language, expected in cases.items():
+            with self.subTest(language=language):
+                self.page.goto(self.base + "/", wait_until="networkidle")
+                self.page.locator("#uiLanguage").select_option(language)
+                self.page.goto(self.base + "/#examples/second-verse", wait_until="networkidle")
+                self.page.locator("body:not(.at-home)").wait_for(state="attached", timeout=10000)
+
+                self.page.locator("#storyAssistant").click()
+                self.page.locator("#editor[open]").wait_for(state="visible", timeout=7000)
+                self.page.locator("#newStoryProposal").click()
+                self.page.locator("#editor[open]").wait_for(state="visible", timeout=7000)
+                proposal = self.page.locator("#dialogTitle").inner_text() + "\n" + self.page.locator("#fields").inner_text()
+                for phrase in expected["proposal"]:
+                    self.assertIn(phrase, proposal)
+                self.page.locator("#close").click(force=True)
+
+                self.page.locator("#story").click()
+                self.page.locator("#editor[open]").wait_for(state="visible", timeout=7000)
+                self.page.locator("#addScene").click()
+                self.page.locator("#editor[open]").wait_for(state="visible", timeout=7000)
+                scene = self.page.locator("#dialogTitle").inner_text() + "\n" + self.page.locator("#fields").inner_text()
+                for phrase in expected["scene"]:
+                    self.assertIn(phrase, scene)
+                self.page.locator("#close").click(force=True)
+        self.assertEqual(self.page_errors, [])
+
     def test_interactive_controls_have_accessible_names_on_home_and_board(self):
         for route in ("/", "/#examples/second-verse"):
             self.page.goto(self.base + route, wait_until="networkidle")

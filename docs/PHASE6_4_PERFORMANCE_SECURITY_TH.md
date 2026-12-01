@@ -19,7 +19,7 @@
 - `npm audit --audit-level=high`: **0 vulnerabilities**
 - Bandit `-ll -ii`: **0 medium/high findings**; network URL suppressions are documented with fixed-URL/hash rationale
 - Phase 6 security contract tests: **8/8 PASS**
-- Full unit regression: **291/291 PASS** on Python 3.11 and 3.12
+- Full unit regression: **292/292 PASS** on Python 3.11 and 3.12
 - UTF-8 scan of frontend sources: no replacement character / common mojibake markers
 
 ## Performance baseline

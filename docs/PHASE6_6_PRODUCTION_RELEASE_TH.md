@@ -11,8 +11,8 @@
 - Branch ทำงานแยก: `feature/phase6-completion`; ห้ามแก้ `main` โดยตรง
 
 ## Release checklist
-- [x] Local regression 291/291 บน Python 3.11 และ 3.12
-- [x] Browser E2E 15/15 บน Chromium
+- [x] Local regression 292/292 บน Python 3.11 และ 3.12
+- [x] Browser E2E 16/16 บน Chromium
 - [x] axe automated accessibility checks ผ่านใน Project Library, Board fit view และ dialogs
 - [x] pip-audit, npm audit และ Bandit local audit ผ่าน
 - [x] Backup/Restore และ Migration/Rollback lifecycle tests ผ่าน

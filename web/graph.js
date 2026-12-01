@@ -76,12 +76,12 @@ function graphMarkup(){
     const imageLabel=(input.first_frame?window.t('uiOpenFirstFrame'):window.t('uiOpenReferenceImage'))+' · '+s.id;
     const poster=pic?'<button type="button" class="shot-poster" data-ref="'+esc(pic)+'" aria-label="'+esc(imageLabel)+'" title="'+esc(imageLabel)+'"><img src="'+esc(thumbUrl(pic))+'" alt=""></button>':'<div class="shot-poster no-picture">'+window.t('uiNoImageLinked')+'</div>';
     const header='<div class="shot-visual">'+poster+(pic?expandPhotoButton(pic,s.id+' · '+s.title):'')+'<span class="shot-state" hidden></span></div>'+
-      '<div class="shot-name"><h2>'+esc(s.title)+'</h2><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
+      '<div class="shot-name"><h2>'+esc(s.title)+'</h2><small>'+esc(s.seconds)+' '+window.t('secondsUnit')+' · '+esc(s.aspect)+'</small></div>';
     const chips=edges.map(e=>{
       const node=graph.nodes[e.source],type=e.kind==='input'?window.t('uiSendToH3'):window.t('uiContinuity');
       const kindLabel=e.kind==='input'?'H3':'Context';
       const label=esc(kindLabel+' · '+type+' · '+node.label);
-      return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" data-edge-kind="'+e.kind+'" aria-label="'+label+' · ไปที่การ์ดต้นทาง" title="'+label+'"><img src="'+esc(thumbUrl(node.image))+'" alt=""><span>'+kindLabel+'</span></button>';
+      return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" data-edge-kind="'+e.kind+'" aria-label="'+label+' · '+window.t('p6JumpToSourceCard')+'" title="'+label+'"><img src="'+esc(thumbUrl(node.image))+'" alt=""><span>'+kindLabel+'</span></button>';
     }).join('');
     const actions='<div class="shot-tools"><div class="source-chips">'+chips+'</div><div class="shot-actions">'+
       shotAction('raw','data-raw',s.id,'Raw prompt / ref ('+refCount+')')+

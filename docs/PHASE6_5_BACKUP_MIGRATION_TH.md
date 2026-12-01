@@ -14,7 +14,7 @@
 - `test_real_examples_backup_restore_preserves_every_archived_file`: PASS
 - `test_real_second_verse_manifest_upgrade_and_rollback_are_non_destructive`: PASS
 - Backup/Restore และ Migration suite รวม symlink, ZIP Slip, duplicate/case-collision paths, checksum mismatch, overwrite guard, Windows ADS path และ rollback guard
-- Full regression: **291/291 PASS** บน Python 3.11 และ 3.12
+- Full regression: **292/292 PASS** บน Python 3.11 และ 3.12
 - Clean Python environments 3.11/3.12 ติดตั้ง requirements ใหม่และรัน regression ผ่าน
 ## คำสั่งที่ใช้ได้
 ```bash

@@ -44,6 +44,30 @@ class LocalizationContractTests(unittest.TestCase):
                 available.update(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", assigned))
             self.assertFalse(used - available, f'{language} missing runtime keys: {sorted(used - available)}')
 
+    def test_phase6_story_workspace_dynamic_labels_use_locale_keys(self):
+        app = (ROOT / 'web/app.js').read_text(encoding='utf-8')
+        graph = (ROOT / 'web/graph.js').read_text(encoding='utf-8')
+        for key in (
+            'p6ImagesUsed', 'p6BoardReferences', 'p6ShotImage', 'p6AssetRegistryNote',
+            'p6ImageReadError', 'p6ActLabel', 'p6BeatCount', 'p6Logline',
+            'p6GenreAudience', 'p6Synopsis', 'p6Premise', 'p6Conflict', 'p6Stakes',
+            'p6Themes', 'p6EditScene', 'p6AddScene', 'p6AnimaticPreview', 'p6NoFrame',
+            'p6AudioAttached', 'p6NoAudio', 'p6CreateAiProposal', 'p6AiProposalInfo',
+            'p6TargetToDevelop', 'p6NoWriteUntilApproved', 'p6ProposalCreated',
+            'p6ProposalCompareNote', 'p6StoryProposalTarget', 'p6ProposalValuePlaceholder',
+            'p6CreateStoryProposal', 'p6Before', 'p6RejectReasonPlaceholder',
+            'p6HashInvalid', 'p6ReviewNotes', 'p6RestoreRevision',
+            'p6RestoreRevisionDescription', 'p6AgentCollaborationDescription',
+            'p6ProjectFolderLabel', 'p6JumpToSourceCard', 'p6ErrorOpeningData',
+        ):
+            self.assertIn(f"window.t('{key}')", app + graph, f'missing runtime translation {key}')
+        for untranslated in (
+            'ภาพที่ใช้', 'ภาพบนกระดานกับช็อต', 'สร้างข้อเสนอด้วย AI Provider',
+            'ส่วนของ Story ที่ต้องการเสนอ', 'ข้อมูลปัจจุบัน (อ่านอย่างเดียว)',
+            'เอาภาพอ้างอิงเดิมออก', 'ไปที่การ์ดต้นทาง',
+        ):
+            self.assertNotIn(untranslated, app + graph, f'untranslated UI literal remains: {untranslated}')
+
     def test_dashboard_card_counts_use_locale_dictionary(self):
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')
         self.assertIn("window.t('shots')", dashboard)

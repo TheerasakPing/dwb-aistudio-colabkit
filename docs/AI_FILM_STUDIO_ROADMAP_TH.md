@@ -131,9 +131,9 @@
 
 ### Phase 6 — UX, Reliability & Release
 
-- [x] 6.1 Runtime Diagnostics & Actionable Errors — diagnostics, safe logs, 291/291 regression
+- [x] 6.1 Runtime Diagnostics & Actionable Errors — diagnostics and safe logs; full suite now 292/292
 - [x] 6.2 Accessibility — keyboard, reduced motion, axe/Chromium E2E; manual VoiceOver/NVDA remains a human sign-off
-- [x] 6.3 Thai / English Localization — runtime/static key coverage and major-workspace bilingual E2E
+- [x] 6.3 Thai / English Localization — static/runtime keys, dynamic Story/Scene/Animatic/Proposal labels and bilingual browser E2E
 - [x] 6.4 Performance & Security — pip-audit, npm audit, Bandit and small/medium/large-stress profiling
 - [x] 6.5 Backup / Migration — local real-example lifecycle tests; cross-platform CI still pending
 - [~] 6.6 Production Release — docs/changelog/recovery guide prepared; final CI and human sign-offs pending
@@ -141,18 +141,18 @@
 **Phase 6.1 — Runtime Diagnostics & Actionable Errors**
 - [x] Read-only `/api/diagnostics` ตรวจ runtime/workspace/FFmpeg/loopback โดยไม่เปิดเผย path หรือ secrets
 - [x] Server-side request/error logging ไม่บันทึก payload และ generic HTTP 500 ไม่เผย internal details
-- [x] Full regression 291/291 บน Python 3.11 และ 3.12; diagnostics performance profile 7 iterations
+- [x] Full regression 292/292 บน Python 3.11 และ 3.12; diagnostics performance profile 7 iterations
 - รายละเอียด: [Phase 6.1 Diagnostics](PHASE6_1_DIAGNOSTICS_TH.md)
 
 **Phase 6.2 — Accessibility**
 - [x] Skip links, focus targets, accessible landmarks และ global reduced-motion
 - [x] axe-core WCAG 2.2 AA/best-practice scan ผ่าน Project Library, Board fit view และ dialogs
-- [x] Browser E2E 15/15; visible Board targets ≥24 CSS px ที่ normal zoom; mobile overflow ผ่าน
+- [x] Browser E2E 16/16; visible Board targets ≥24 CSS px ที่ normal zoom; mobile overflow ผ่าน
 - [ ] Manual VoiceOver/NVDA screen-reader review ก่อน release
 - รายละเอียด: [Phase 6.2 Accessibility](PHASE6_2_ACCESSIBILITY_TH.md)
 
 **Phase 6.3 — Thai / English Localization**
-- [x] Static HTML/runtime translation keys ครบทั้งสองภาษา รวม keys ที่เพิ่มผ่าน Object.assign()
+- [x] Static HTML/runtime translation keys ครบทั้งสองภาษา รวม dynamic Story/Scene/Animatic/Proposal/Asset Registry labels และ keys ที่เพิ่มผ่าน Object.assign()
 - [x] Story, Bible, Continuity, Screenplay, Storyboard, Assistant, Export, Agent Review, Asset Browser, Cut, Backup และ Live UI
 - [x] Locale persistence, document title, dynamic labels, UTF-8/mojibake scan และ desktop/mobile E2E
 - รายละเอียด: [Phase 6.3 Localization](PHASE6_3_LOCALIZATION_TH.md)
@@ -165,7 +165,7 @@
 
 **Phase 6.5 — Backup / Migration / Upgrade**
 - [x] Backup verify/restore and manifest migration plan/apply/rollback lifecycle tests
-- [x] Full regression 291/291 on Python 3.11 and 3.12; clean virtualenv installs verified
+- [x] Full regression 292/292 on Python 3.11 and 3.12; clean virtualenv installs verified
 - [ ] Final GitHub Actions OS/Python matrix on pushed commit
 - รายละเอียด: [Phase 6.5 Backup & Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)
 

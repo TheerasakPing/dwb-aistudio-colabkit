@@ -8,7 +8,7 @@ let id='', event=null, live=0, past=false, zoom=1, dragging=false, saving=false,
 const url = () => '/api/boards/'+id.split('/').map(encodeURIComponent).join('/');
 async function api(path, body) {
   const r = await fetch(path, body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const data=await r.json(); if(!r.ok) throw Error(data.error || 'เปิดข้อมูลไม่ได้'); return data;
+  const data=await r.json(); if(!r.ok) throw Error(data.error || window.t('p6ErrorOpeningData')); return data;
 }
 function message(s=''){ $('message').textContent=s; $('message').hidden=!s; }
 function error(e){if($('editor').open) $('error').textContent=e.message; else if(document.body.classList.contains('at-home')) $('catalogMessage').textContent=e.message; else message(e.message);}
@@ -115,7 +115,7 @@ function render(){
     const start=at;at+=s.seconds;
     const pic=shotPicture(event.raw[s.id]);
     return '<button data-jump="'+esc(s.id)+'">'+(pic?'<img src="'+esc(thumbUrl(pic))+'" alt="">':'<i></i>')+
-      '<span><small>'+esc(s.scene_id||'ยังไม่ผูกฉาก')+' · '+esc(s.id)+' · '+start+'–'+at+' วิ</small><strong>'+esc(s.title)+'</strong></span></button>';
+      '<span><small>'+esc(s.scene_id||window.t('uiUnlinkedScene'))+' · '+esc(s.id)+' · '+start+'–'+at+' '+window.t('secondsUnit')+'</small><strong>'+esc(s.title)+'</strong></span></button>';
   }).join(''); $('past').hidden=!past;
   $('past').querySelector('span').textContent=window.t('versionReadOnly')+' '+number+' · '+window.t('readOnly');
   for(const b of ['add','script','story','bible','continuity','agentReview','storyboard','storyAssistant','export','screenplay','review','newAsset','assetBrowser','openLive','openCut']) $(b).disabled=past;
@@ -138,12 +138,12 @@ $('connections').onclick=()=>{
     refs.get(k).shots.add(s.id);
   }
   const openShot=s=>'<button data-jump="'+esc(s.id)+'" type="button">'+esc(s.id)+'</button>';
-  const header='<tr><th>ภาพที่ใช้</th>'+shots.map(s=>'<th>'+openShot(s)+'</th>').join('')+'</tr>';
+  const header='<tr><th>'+window.t('p6ImagesUsed')+'</th>'+shots.map(s=>'<th>'+openShot(s)+'</th>').join('')+'</tr>';
   const first=s=>s.role==='first_frame'?s.image:(s.references||[]).find(r=>r.role==='first_frame')?.image;
-  const openings='<tr><th>First Frame</th>'+shots.map(s=>'<td>'+(first(s)?'<button data-jump="'+esc(s.id)+'" type="button"><img src="'+url()+'/'+esc(first(s))+'" alt="First Frame '+esc(s.id)+'"></button>':'—')+'</td>').join('')+'</tr>';
+  const openings='<tr><th>'+window.t('uiFirstFrame')+'</th>'+shots.map(s=>'<td>'+(first(s)?'<button data-jump="'+esc(s.id)+'" type="button"><img src="'+url()+'/'+esc(first(s))+'" alt="First Frame '+esc(s.id)+'"></button>':'—')+'</td>').join('')+'</tr>';
   const rows=[...refs.values()].filter(r=>r.role!=='first_frame').map(r=>'<tr><th><button type="button" data-ref="'+esc(r.image)+'"><img src="'+url()+'/'+esc(r.image)+'" alt="">'+esc(r.label)+'<small>'+esc(refRoles[r.role])+'</small></button></th>'+
-    shots.map(s=>'<td>'+(r.shots.has(s.id)?'<button class="bound" type="button" data-jump="'+esc(s.id)+'" aria-label="'+esc(r.label+' ใช้ใน '+s.id)+'">●</button>':'—')+'</td>').join('')+'</tr>').join('');
-  modal('ภาพบนกระดานกับช็อต','<div class="refmatrix"><table><thead>'+header+'</thead><tbody>'+openings+rows+'</tbody></table></div>','',null);
+    shots.map(s=>'<td>'+(r.shots.has(s.id)?'<button class="bound" type="button" data-jump="'+esc(s.id)+'" aria-label="'+esc(r.label+' '+window.t('uiUseInShots')+' '+s.id)+'">●</button>':'—')+'</td>').join('')+'</tr>').join('');
+  modal(window.t('p6BoardReferences'),'<div class="refmatrix"><table><thead>'+header+'</thead><tbody>'+openings+rows+'</tbody></table></div>','',null);
   $('editor').classList.add('wide');
   $('fields').onclick=e=>{const r=e.target.closest('[data-ref]')?.dataset.ref,k=e.target.closest('[data-jump]')?.dataset.jump;
     if(r)photoUses(r);else if(k){$('editor').close();jump(k);shotForm(k);}
@@ -152,8 +152,8 @@ $('connections').onclick=()=>{
 function photoUses(path){
   const uses=event.plan.shots.filter(s=>s.image===path||[...(s.references||[]),...(s.context||[])].some(r=>r.image===path));
   const ref=Object.values(event.graph.nodes).find(r=>r.image===path);
-  const label=ref?.label||'ภาพของช็อต';
-  modal(label,'<div class="photo-wrap"><img class="fullref" src="'+url()+'/'+esc(path)+'" alt="'+esc(label)+'">'+expandPhotoButton(path,label)+'</div><h3>ใช้ในช็อต</h3>'+
+  const label=ref?.label||window.t('p6ShotImage');
+  modal(label,'<div class="photo-wrap"><img class="fullref" src="'+url()+'/'+esc(path)+'" alt="'+esc(label)+'">'+expandPhotoButton(path,label)+'</div><h3>'+window.t('uiUseInShots')+'</h3>'+
     uses.map(s=>'<button type="button" class="histrow" data-jump="'+esc(s.id)+'">'+esc(s.id+' · '+s.title)+'</button>').join(''),'',null);
   $('fields').onclick=e=>{const k=e.target.closest('[data-jump]')?.dataset.jump;if(k){$('editor').close();jump(k);}};
 }
@@ -226,7 +226,7 @@ async function openAssetBrowser(){
     const preview=item.exists?'<button type="button" class="asset-browser-preview" data-asset-preview="'+esc(item.path)+'" data-asset-label="'+esc(label)+'"><img loading="lazy" src="'+url()+'/cover/'+encodeURIComponent(item.path.split('/').pop())+'" alt="'+esc(label)+'"></button>':'<div class="asset-browser-missing">'+window.t('uiAssetNoFile')+'</div>';
     return '<article class="asset-browser-item" data-status="'+esc(item.status)+'" data-search="'+esc(searchable)+'">'+preview+'<div class="asset-browser-info"><strong>'+esc(label)+'</strong><small>'+esc(item.path)+'</small><div class="asset-browser-tags"><span>'+esc(statusLabels[item.status]||item.status)+'</span>'+(roles?'<span>'+esc(roles)+'</span>':'')+'</div><small>'+Number(item.size_bytes||0).toLocaleString('th-TH')+' bytes · '+esc((item.extension||'').toUpperCase()||'—')+'</small>'+(item.sha256?'<code>'+esc(item.sha256)+'</code>':'')+(uses.length?'<small>'+window.t('uiAssetUsedIn')+' '+esc(uses.join(', '))+'</small>':'<small>'+window.t('uiAssetUnusedInShots')+'</small>')+'</div></article>';
   }).join('');
-  const content=header+'<div id="assetBrowserList" class="asset-browser-list">'+(rows||'<p class="note">'+window.t('uiAssetProjectEmpty')+'</p>')+'</div><p id="assetBrowserEmpty" class="note" hidden>'+window.t('uiAssetFilterEmpty')+'</p><p class="note">คลังนี้อ่านจาก Asset Registry จริง ไม่แก้ไขหรือลบไฟล์อัตโนมัติ · '+(registry.ok?window.t('uiAssetIntegrityOk'):window.t('uiAssetIntegrityWarning'))+'</p>';
+  const content=header+'<div id="assetBrowserList" class="asset-browser-list">'+(rows||'<p class="note">'+window.t('uiAssetProjectEmpty')+'</p>')+'</div><p id="assetBrowserEmpty" class="note" hidden>'+window.t('uiAssetFilterEmpty')+'</p><p class="note">'+window.t('p6AssetRegistryNote')+' · '+(registry.ok?window.t('uiAssetIntegrityOk'):window.t('uiAssetIntegrityWarning'))+'</p>';
   modal(window.t('uiAssetBrowser'),content,'',null);
   $('editor').classList.add('wide');
   const filter=()=>{
@@ -256,7 +256,7 @@ function field(name,title,value='',area=false,type='text'){
 const val=k=>$('f-'+k).value;
 function scriptForm(create=false){
   const v=live;
-  modal(create?'สร้างโปรเจกต์':window.t('uiProjectScript'),field('title',window.t('uiProjectName'),create?'':event.plan.title)+field('script',create?window.t('uiScriptOrSynopsis'):'บท',create?'':event.script,true),
+  modal(create?window.t('createProject'):window.t('uiProjectScript'),field('title',window.t('uiProjectName'),create?'':event.plan.title)+field('script',create?window.t('uiScriptOrSynopsis'):window.t('uiProjectScript'),create?'':event.script,true),
     create?window.t('uiCreateBoard'):past?'':window.t('uiSaveScript'),async()=>{
     const body={title:val('title'),script:val('script')};
     if(create){const p=await api('/api/boards',body);await select(p.id);}
@@ -270,7 +270,7 @@ function options(name,label,items,current){return '<label for="f-'+name+'">'+lab
 function multiOptions(name,label,items,selected=[]){const chosen=new Set(selected);return '<label for="f-'+name+'">'+label+'</label><select id="f-'+name+'" multiple size="4">'+Object.entries(items).map(([v,k])=>'<option value="'+esc(v)+'" '+(chosen.has(v)?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select>';}
 function optionalField(name,label,value='',area=false){return '<label for="f-'+name+'">'+label+'</label>'+(area?'<textarea id="f-'+name+'">'+esc(value)+'</textarea>':'<input id="f-'+name+'" value="'+esc(value)+'">');}
 function nextId(){let i=1;while(event.plan.shots.some(s=>s.id==='S'+String(i).padStart(2,'0')))i++;return 'S'+String(i).padStart(2,'0');}
-function readUpload(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('อ่านรูปไม่ได้'));r.readAsDataURL(file);});}
+function readUpload(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error(window.t('p6ImageReadError')));r.readAsDataURL(file);});}
 function shotForm(key){
   const s=event.plan.shots.find(row=>row.id===key)||{id:nextId(),seconds:5,aspect:'16:9',role:'character_reference'};
   const v=live, assets=Object.fromEntries(Object.values(event.graph.nodes).map(ref=>[ref.image,ref.label]));
@@ -279,7 +279,7 @@ function shotForm(key){
     for(const ref of row.references||[]) assets[ref.image]=ref.label;
   }
   const structured=s.prompt_format==='structured_v1'?s.prompt||{}:{positive:s.action||'',negative:'',camera:s.camera||'',motion:'',dialogue:'',sound:s.sound||''};
-  const preview='<img id="imgpreview" class="preview" '+(s.image?'src="'+url()+'/'+esc(s.image)+'"':'hidden')+' alt="ภาพของช็อต">';
+  const preview='<img id="imgpreview" class="preview" '+(s.image?'src="'+url()+'/'+esc(s.image)+'"':'hidden')+' alt="'+window.t('p6ShotImage')+'">';
   const scenes=event.plan.story?.scenes||[];
   const sceneChoices={'':window.t('uiUnlinkedScene'),...Object.fromEntries(scenes.map(scene=>[scene.id,scene.id+' · '+scene.heading]))};
   modal((key?window.t('uiShot')+' ':window.t('uiAddShotTitle')+' ')+s.id,
@@ -314,7 +314,7 @@ function shotForm(key){
     const row=document.createElement('div');row.className='refedit';
     const choices=(items,sel)=>Object.entries(items).map(([k,v])=>'<option value="'+esc(k)+'" '+(sel===k?'selected':'')+'>'+esc(v)+'</option>').join('');
     row.innerHTML='<img alt="" class="preview" '+(ref.image?'src="'+url()+'/'+esc(ref.image)+'"':'hidden')+'>'+
-      '<label>บทบาท<select data-role>'+choices(refRoles,ref.role||'character_reference')+'</select></label>'+
+      '<label>'+window.t('uiRole')+'<select data-role>'+choices(refRoles,ref.role||'character_reference')+'</select></label>'+
       '<label>'+window.t('uiReferenceName')+'<input required data-label value="'+esc(ref.label)+'"></label>'+
       '<label>'+window.t('uiBoardUseImage')+'<select data-image>'+choices({'':window.t('uiChooseImage'),...assets},ref.image)+'</select></label>'+
       (past?'':'<label>'+window.t('uiOrChooseFile')+'<input type="file" data-file accept="image/png,image/jpeg,image/webp"></label><button type="button" data-remove>'+window.t('uiRemoveReference')+'</button>');
@@ -351,9 +351,9 @@ function storyWorkspace(){
   const actRows=acts.map(act=>{
     const rows=beats.filter(beat=>beat.act_id===act.id).sort((a,b)=>a.order-b.order).map(beat=>
       '<article class="structure-row"><div><strong>'+esc(beat.id)+' · '+esc(beat.title)+'</strong><small>'+esc(beat.description||'')+'</small></div><div class="scene-actions"><button type="button" data-beat-edit="'+esc(beat.id)+'">'+window.t('uiEdit')+'</button><button type="button" data-beat-delete="'+esc(beat.id)+'">'+window.t('uiDelete')+'</button></div></article>').join('');
-    return '<section class="act-block"><div class="act-heading"><div><strong>'+esc(act.id)+' · '+esc(act.title)+'</strong><small>Act '+act.order+' · '+beats.filter(beat=>beat.act_id===act.id).length+' Beats</small></div><div class="scene-actions"><button type="button" data-act-edit="'+esc(act.id)+'">'+window.t('uiEdit')+'</button><button type="button" data-act-delete="'+esc(act.id)+'">'+window.t('uiDelete')+'</button><button type="button" data-beat-add="'+esc(act.id)+'">'+window.t('uiActBeatAdd')+'</button></div></div><p>'+esc(act.summary||'')+'</p>'+(rows||'<small class="note" data-i18n="uiNoBeat">ยังไม่มี Beat ในองก์นี้</small>')+'</section>';
+    return '<section class="act-block"><div class="act-heading"><div><strong>'+esc(act.id)+' · '+esc(act.title)+'</strong><small>'+window.t('p6ActLabel')+' '+act.order+' · '+beats.filter(beat=>beat.act_id===act.id).length+' '+window.t('p6BeatCount')+'</small></div><div class="scene-actions"><button type="button" data-act-edit="'+esc(act.id)+'">'+window.t('uiEdit')+'</button><button type="button" data-act-delete="'+esc(act.id)+'">'+window.t('uiDelete')+'</button><button type="button" data-beat-add="'+esc(act.id)+'">'+window.t('uiActBeatAdd')+'</button></div></div><p>'+esc(act.summary||'')+'</p>'+(rows||'<small class="note" data-i18n="uiNoBeat">ยังไม่มี Beat ในองก์นี้</small>')+'</section>';
   }).join('');
-  const overview='<section class="story-overview"><div><small>LOGLINE</small><p>'+esc(story.logline||window.t('uiStoryLoglineEmpty'))+'</p></div><div><small>GENRE / TARGET AUDIENCE</small><p>'+esc(story.genre||window.t('uiStoryGenreEmpty'))+' · '+esc(story.target_audience||window.t('uiAudienceEmpty'))+'</p></div><div><small>SYNOPSIS</small><p>'+esc(story.synopsis||window.t('uiSynopsisEmpty'))+'</p></div><div><small>PREMISE</small><p>'+esc(story.premise||window.t('uiPremiseEmpty'))+'</p></div><div><small>CENTRAL CONFLICT</small><p>'+esc(story.central_conflict||window.t('uiConflictEmpty'))+'</p></div><div><small>STAKES</small><p>'+esc(story.stakes||window.t('uiStakesEmpty'))+'</p></div><div><small>THEMES</small><p>'+esc((story.themes||[]).join(' · ')||window.t('uiThemesEmpty'))+'</p></div><button type="button" id="editStoryMetadata" data-i18n="uiEditStoryOverviewButton">แก้ไข Story Overview</button></section>';
+  const overview='<section class="story-overview"><div><small>'+window.t('p6Logline')+'</small><p>'+esc(story.logline||window.t('uiStoryLoglineEmpty'))+'</p></div><div><small>'+window.t('p6GenreAudience')+'</small><p>'+esc(story.genre||window.t('uiStoryGenreEmpty'))+' · '+esc(story.target_audience||window.t('uiAudienceEmpty'))+'</p></div><div><small>'+window.t('p6Synopsis')+'</small><p>'+esc(story.synopsis||window.t('uiSynopsisEmpty'))+'</p></div><div><small>'+window.t('p6Premise')+'</small><p>'+esc(story.premise||window.t('uiPremiseEmpty'))+'</p></div><div><small>'+window.t('p6Conflict')+'</small><p>'+esc(story.central_conflict||window.t('uiConflictEmpty'))+'</p></div><div><small>'+window.t('p6Stakes')+'</small><p>'+esc(story.stakes||window.t('uiStakesEmpty'))+'</p></div><div><small>'+window.t('p6Themes')+'</small><p>'+esc((story.themes||[]).join(' · ')||window.t('uiThemesEmpty'))+'</p></div><button type="button" id="editStoryMetadata" data-i18n="uiEditStoryOverviewButton">แก้ไข Story Overview</button></section>';
   modal(window.t('uiStoryWorkspace'),overview+'<h3 data-i18n="uiActBeatStructure">โครงสร้างองก์และบีต</h3>'+(actRows||'<p class="note" data-i18n="uiNoActs">ยังไม่มี Act เริ่มจากกำหนดโครงสร้างเรื่อง</p>')+
     (past?'':'<button type="button" id="addAct" class="primary" data-i18n="uiAddAct">＋ เพิ่ม Act</button>')+
     '<h3>'+window.t('uiSceneBreakdown')+'</h3>'+(sceneRows||'<p class="note" data-i18n="uiNoScenes">ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง</p>')+
@@ -393,7 +393,7 @@ function storyMetadataForm(){
     optionalField('target_audience','Target Audience',story.target_audience)+
     optionalField('premise','Premise',story.premise,true)+optionalField('central_conflict','Central Conflict',story.central_conflict,true)+
     optionalField('stakes','Stakes',story.stakes,true)+
-    optionalField('themes','Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)',(story.themes||[]).join(', ')),past?'':window.t('uiStoryMetadataSave'),async()=>{
+    optionalField('themes',window.t('p6ThemesInputLabel'),(story.themes||[]).join(', ')),past?'':window.t('uiStoryMetadataSave'),async()=>{
       const themes=val('themes').split(',').map(item=>item.trim()).filter(Boolean);
       await mutate({op:'story_metadata',logline:val('logline'),synopsis:val('synopsis'),genre:val('genre'),target_audience:val('target_audience'),premise:val('premise'),central_conflict:val('central_conflict'),stakes:val('stakes'),themes},v);
     });
@@ -433,9 +433,9 @@ function sceneForm(key){
   const propChoices=Object.fromEntries((bible.props||[]).map(item=>[item.id,item.id+' · '+item.name]));
   const wardrobeChoices=Object.fromEntries((bible.wardrobe||[]).map(item=>[item.id,item.id+' · '+item.name]));
   const actChoices={'':window.t('uiNoAct'),...Object.fromEntries((bible.acts||[]).map(item=>[item.id,item.id+' · '+item.title]))};
-  modal((key?'แก้ไขฉาก ':'เพิ่มฉาก ')+scene.id,
+  modal((key?window.t('p6EditScene'):window.t('p6AddScene'))+' '+scene.id,
     field('heading',window.t('uiSceneHeading'),scene.heading)+
-    '<label for="f-summary">สรุปเหตุการณ์ในฉาก</label><textarea id="f-summary">'+esc(scene.summary||'')+'</textarea>'+
+    '<label for="f-summary">'+window.t('uiSceneSummary')+'</label><textarea id="f-summary">'+esc(scene.summary||'')+'</textarea>'+
     '<div class="pair"><div>'+field('order',window.t('uiSceneOrder'),scene.order,false,'number')+'</div><div>'+options('scene_status',window.t('uiSceneStatus'),{planned:window.t('uiPlanned'),ready:window.t('uiReadyShoot'),shot:window.t('uiShotStatus'),reviewed:window.t('uiReviewed')},scene.status||'planned')+'</div></div>'+
     options('act_id',window.t('uiAct'),actChoices,scene.act_id||'')+options('location_id',window.t('uiLocation'),locationChoices,scene.location_id||'')+
     multiOptions('character_ids',window.t('uiCharactersScene'),characterChoices,scene.character_ids||[])+
@@ -456,7 +456,7 @@ async function screenplayWorkspace(){
   try{
     const outline=await api(url()+'/screenplay/outline');
     const stats=outline.stats;
-    const sceneRows=outline.scenes.map(scene=>'<li><span>'+esc(String(scene.number).padStart(2,'0'))+'</span><strong>'+esc(scene.heading)+'</strong><small>บรรทัด '+scene.line+'</small></li>').join('');
+    const sceneRows=outline.scenes.map(scene=>'<li><span>'+esc(String(scene.number).padStart(2,'0'))+'</span><strong>'+esc(scene.heading)+'</strong><small>'+window.t('uiLine')+' '+scene.line+'</small></li>').join('');
     const characters=outline.characters.length?outline.characters.map(name=>'<span class="fountain-character">'+esc(name)+'</span>').join(''):'<span class="note" data-i18n="uiNoCharacterCue">ยังไม่พบ Character Cue</span>';
     modal(window.t('uiScreenplay'),
       '<div class="fountain-stats"><div><strong>'+stats.scenes+'</strong><small>'+window.t('uiSceneLabel')+'</small></div><div><strong>'+stats.characters+'</strong><small>'+window.t('uiCharactersLabel')+'</small></div><div><strong>'+stats.dialogue_blocks+'</strong><small>'+window.t('uiDialogueLabel')+'</small></div><div><strong>'+stats.words+'</strong><small>'+window.t('uiWordsLabel')+'</small></div></div>'+
@@ -532,9 +532,9 @@ function bibleEntityForm(collection,key){
     fields=field('name',window.t('uiWardrobeName'),entity.name)+options('character_id',window.t('uiWornBy'),characters,entity.character_id||'')+
       optionalField('description',window.t('uiDescription'),entity.description,true)+optionalField('state',window.t('uiState'),entity.state)+optionalField('continuity_notes',window.t('uiContinuityNotes'),entity.continuity_notes,true);
   }
-  fields+='<section class="bible-image-field"><label for="bibleImageFile">ภาพอ้างอิง</label><img id="bibleImagePreview" alt="ภาพอ้างอิง" '+(entity.image?'src="'+url()+'/'+esc(entity.image)+'"':'hidden')+'>'+
+  fields+='<section class="bible-image-field"><label for="bibleImageFile">'+window.t('uiReferenceImage')+'</label><img id="bibleImagePreview" alt="'+window.t('uiReferenceImage')+'" '+(entity.image?'src="'+url()+'/'+esc(entity.image)+'"':'hidden')+'>'+
     '<input id="bibleImageFile" type="file" accept="image/png,image/jpeg,image/webp">'+
-    (entity.image?'<label class="bible-remove-image"><input id="removeBibleImage" type="checkbox"> เอาภาพอ้างอิงเดิมออก</label>':'')+'</section>';
+    (entity.image?'<label class="bible-remove-image"><input id="removeBibleImage" type="checkbox">'+window.t('uiRemoveOldReference')+'</label>':'')+'</section>';
   modal((key?window.t('uiEdit'):window.t('uiAdd'))+bibleDefinitions[collection].label+' · '+entity.id,fields,past?'':window.t('uiSaveData'),async()=>{
     const value={id:entity.id,name:val('name')};let upload=null;
     if(collection==='characters'){
@@ -589,12 +589,12 @@ async function storyboardWorkspace(){
   if(unassigned.length)groups.push({id:'',title:window.t('uiUnassignedScene'),shots:unassigned});
   let animaticState={ready:false,ffmpeg_available:false};
   try{animaticState=await api(url()+'/animatic');}catch(err){error(err);}
-  const player=animaticState.ready?'<video class="animatic-preview" controls preload="metadata" src="'+url()+'/animatic/'+esc(animaticState.key)+'"></video><small class="continuity-foot">Revision '+esc(animaticState.revision_number)+' · '+animaticState.duration_seconds+' วินาที · '+(animaticState.audio_attached?'มี Scratch audio':'ไม่มีเสียงประกอบ')+'</small>':'<p class="note">'+(animaticState.ffmpeg_available?window.t('uiAnimaticEmpty'):window.t('uiNoAnimaticFfmpeg'))+'</p>';
-  const animaticPanel='<section class="animatic-panel"><h3>Animatic Preview</h3><p class="note">'+window.t('uiAnimaticDescription')+'</p>'+player+
+  const player=animaticState.ready?'<video class="animatic-preview" controls preload="metadata" src="'+url()+'/animatic/'+esc(animaticState.key)+'"></video><small class="continuity-foot">Revision '+esc(animaticState.revision_number)+' · '+animaticState.duration_seconds+' '+window.t('secondsUnit')+' · '+(animaticState.audio_attached?window.t('p6AudioAttached'):window.t('p6NoAudio'))+'</small>':'<p class="note">'+(animaticState.ffmpeg_available?window.t('uiAnimaticEmpty'):window.t('uiNoAnimaticFfmpeg'))+'</p>';
+  const animaticPanel='<section class="animatic-panel"><h3>'+window.t('p6AnimaticPreview')+'</h3><p class="note">'+window.t('uiAnimaticDescription')+'</p>'+player+
     (past?'':'<div class="animatic-controls"><label for="animaticAspect">'+window.t('uiVideoAspect')+'</label><select id="animaticAspect"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Vertical</option><option value="1:1">1:1 Square</option></select><label for="animaticAudio">'+window.t('uiAnimaticAudioOptional')+'</label><input id="animaticAudio" type="file" accept="audio/wav,audio/mpeg,audio/mp4,audio/aac,audio/ogg,.wav,.mp3,.m4a,.aac,.ogg"><button type="button" id="renderAnimatic" class="primary" '+(!animaticState.ffmpeg_available?'disabled':'')+'>'+window.t('uiCreateUpdateAnimatic')+'</button></div>')+
     '<small class="continuity-foot">'+window.t('uiAnimaticRenderInclude')+'</small></section>';
   const content=groups.map(group=>'<section class="storyboard-group"><h3>'+esc(group.title)+'</h3>'+
-    (group.shots.map(({shot,index})=>'<article class="frame-row"><div class="frame-thumb">'+(shot.image?'<img src="'+url()+'/'+esc(shot.image)+'" alt="">':'<span>NO FRAME</span>')+'</div><div class="frame-copy"><strong>'+esc(shot.id)+' · '+esc(shot.title)+'</strong><small>'+shot.seconds+' วินาที · '+esc(shot.aspect)+'</small><p>'+esc(shot.storyboard_note||shot.action)+'</p></div><div class="frame-order"><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index-1)+'" '+(index===0||past?'disabled':'')+' aria-label="เลื่อนขึ้น">↑</button><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index+1)+'" '+(index===shots.length-1||past?'disabled':'')+' aria-label="เลื่อนลง">↓</button></div></article>').join('')||'<p class="note" data-i18n="uiNoFrames">ยังไม่มีเฟรมในฉากนี้</p>')+'</section>').join('');
+    (group.shots.map(({shot,index})=>'<article class="frame-row"><div class="frame-thumb">'+(shot.image?'<img src="'+url()+'/'+esc(shot.image)+'" alt="">':'<span>'+window.t('p6NoFrame')+'</span>')+'</div><div class="frame-copy"><strong>'+esc(shot.id)+' · '+esc(shot.title)+'</strong><small>'+shot.seconds+' '+window.t('secondsUnit')+' · '+esc(shot.aspect)+'</small><p>'+esc(shot.storyboard_note||shot.action)+'</p></div><div class="frame-order"><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index-1)+'" '+(index===0||past?'disabled':'')+' aria-label="'+window.t('uiMoveUp')+'">↑</button><button type="button" data-frame-move="'+esc(shot.id)+'" data-target="'+(index+1)+'" '+(index===shots.length-1||past?'disabled':'')+' aria-label="'+window.t('uiMoveDown')+'">↓</button></div></article>').join('')||'<p class="note" data-i18n="uiNoFrames">ยังไม่มีเฟรมในฉากนี้</p>')+'</section>').join('');
   modal(window.t('uiStoryboard'),animaticPanel+'<p class="note">'+window.t('uiFrameOrderDescription')+'</p>'+(content||'<p class="note">'+window.t('uiAddSceneShotBeforeStoryboard')+'</p>'),'',null);
   $('editor').classList.add('wide');
   $('fields').onclick=async e=>{
@@ -632,8 +632,8 @@ function proposalCurrent(target){
 }
 function storyAssistantWorkspace(){
   Promise.all([api(url()+'/proposals'),api(url()+'/assistant/status')]).then(([rows,provider])=>{
-    const status={pending:'รอตรวจ',approved:window.t('uiAssistantStatusApproved'),rejected:window.t('uiReject')};
-    const providerPanel=provider.configured?'<div class="provider-ready"><strong>AI Provider พร้อมใช้งาน</strong><small>'+esc(provider.provider)+' · '+esc(provider.model)+' · '+esc(provider.endpoint_host)+'</small><button type="button" id="generateStoryWithAI">'+window.t('uiAssistantGenerate')+'</button></div>':'<p class="note">'+window.t('uiProviderNotConfiguredNote')+'</p>';
+    const status={pending:window.t('pending'),approved:window.t('uiAssistantStatusApproved'),rejected:window.t('uiReject')};
+    const providerPanel=provider.configured?'<div class="provider-ready"><strong>'+window.t('uiAiProviderReady')+'</strong><small>'+esc(provider.provider)+' · '+esc(provider.model)+' · '+esc(provider.endpoint_host)+'</small><button type="button" id="generateStoryWithAI">'+window.t('uiAssistantGenerate')+'</button></div>':'<p class="note">'+window.t('uiProviderNotConfiguredNote')+'</p>';
     const content='<p class="note">'+window.t('uiProposalSafetyNote')+'</p>'+providerPanel+
       '<button type="button" class="primary" id="newStoryProposal">'+window.t('uiAssistantNewProposal')+'</button>'+
       (rows.length?rows.map(row=>'<button type="button" class="proposal-row" data-proposal="'+esc(row.id)+'"><span><strong>'+esc(row.title)+'</strong><small>'+esc(row.source)+' · '+esc(new Date(row.created_at).toLocaleString(window.getLocale()==='en'?'en-US':'th-TH'))+'</small></span><span class="proposal-status" data-status="'+esc(row.status)+'">'+esc(status[row.status]||row.status)+'</span><small>'+row.patches.length+' patch</small></button>').join(''):'<p class="continuity-clean">'+window.t('uiAssistantProposalEmpty')+'</p>')+
@@ -650,26 +650,26 @@ function storyAssistantWorkspace(){
 }
 function storyAIGenerateForm(provider){
   const opts=Object.entries(proposalTargets).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
-  modal('สร้างข้อเสนอด้วย AI Provider','<p class="note">ระบบจะส่ง Target ที่เลือก พร้อม Logline/Synopsis และข้อมูลปัจจุบันของ Target ไปยัง '+esc(provider.endpoint_host)+' · '+esc(provider.model)+' ข้อมูลจะยังไม่ถูกเขียนลง Story</p>'+
-    '<label for="aiProposalTarget">ส่วนที่ต้องการพัฒนา</label><select id="aiProposalTarget">'+opts+'</select>'+optionalField('aiProposalInstructions',window.t('uiExtraInstructions'),'',true),
+  modal(window.t('p6CreateAiProposal'),'<p class="note">'+window.t('p6AiProposalInfo')+' '+esc(provider.endpoint_host)+' · '+esc(provider.model)+' '+window.t('p6NoWriteUntilApproved')+'</p>'+
+    '<label for="aiProposalTarget">'+window.t('p6TargetToDevelop')+'</label><select id="aiProposalTarget">'+opts+'</select>'+optionalField('aiProposalInstructions',window.t('uiExtraInstructions'),'',true),
     window.t('uiCreateProposalReview'),async()=>{
       const proposal=await api(url()+'/assistant/generate',{target:$('aiProposalTarget').value,instructions:$('f-aiProposalInstructions').value});
-      message('AI สร้างข้อเสนอ '+proposal.id+' แล้ว — ยังไม่แก้ Story จนกว่าจะอนุมัติ');
+      message(window.t('p6ProposalCreated')+' '+proposal.id+' · '+window.t('p6NoWriteUntilApproved'));
     });
 }
 function storyProposalForm(){
   const target='story.logline';
   const opts=Object.entries(proposalTargets).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
   const current=JSON.stringify(proposalCurrent(target),null,2);
-  const content='<p class="note">เลือกส่วนที่จะเสนอแก้ไข ระบบเก็บค่าปัจจุบันและค่าที่เสนอเพื่อให้เปรียบเทียบก่อนอนุมัติ</p>'+
+  const content='<p class="note">'+window.t('p6ProposalCompareNote')+'</p>'+
     field('proposalTitle',window.t('uiProposalName'),window.t('uiAdjustLogline'))+
     field('proposalRationale',window.t('uiRationale'),'',true)+
-    '<label for="proposalTarget">ส่วนของ Story ที่ต้องการเสนอ</label><select id="proposalTarget">'+opts+'</select>'+
-    '<label for="proposalCurrent">ข้อมูลปัจจุบัน (อ่านอย่างเดียว)</label><textarea id="proposalCurrent" disabled>'+esc(current)+'</textarea>'+
-    '<label for="proposalValue">ข้อมูลที่เสนอใหม่'+ '</label><textarea id="proposalValue" required placeholder="วางผลลัพธ์จาก AI หรือเขียนข้อเสนอที่นี่"></textarea>'+
+    '<label for="proposalTarget">'+window.t('p6StoryProposalTarget')+'</label><select id="proposalTarget">'+opts+'</select>'+
+    '<label for="proposalCurrent">'+window.t('uiCurrentReadOnly')+'</label><textarea id="proposalCurrent" disabled>'+esc(current)+'</textarea>'+
+    '<label for="proposalValue">'+window.t('uiProposedValue')+'</label><textarea id="proposalValue" required placeholder="'+window.t('p6ProposalValuePlaceholder')+'"></textarea>'+
     '<button type="button" id="copyStoryPrompt">'+window.t('uiAssistantCopyPrompt')+'</button><textarea id="storyPromptFallback" hidden readonly></textarea>'+
-    '<p class="continuity-foot">ฟิลด์ประเภท Array ต้องใส่ JSON array ที่ถูกต้อง ระบบจะตรวจ Schema และความสัมพันธ์ก่อนบันทึกข้อเสนอ</p>';
-  modal('สร้างข้อเสนอ Story',content,window.t('uiSaveProposalNoChange'),async()=>{
+    '<p class="continuity-foot">'+window.t('uiArrayJsonHint')+'</p>';
+  modal(window.t('p6CreateStoryProposal'),content,window.t('uiSaveProposalNoChange'),async()=>{
     const selected=$('proposalTarget').value;
     let value=$('proposalValue').value;
     if(!value.trim())throw Error(window.t('uiEnterProposal'));
@@ -695,11 +695,11 @@ function storyProposalForm(){
 async function storyProposalDetail(pid){
   try{
     const data=await api(url()+'/proposals/'+pid),p=data.proposal;
-    const states={pending:'รอตรวจ',approved:window.t('uiAssistantStatusApproved'),rejected:window.t('uiReject')};
-    const patches=p.patches.map((patch,i)=>'<section class="proposal-diff"><strong>'+esc(proposalTargets[patch.target]||patch.target)+'</strong><div><small>ก่อนแก้</small><pre>'+esc(JSON.stringify(patch.before,null,2))+'</pre></div><div><small>ข้อเสนอ</small><pre>'+esc(JSON.stringify(patch.after,null,2))+'</pre></div></section>').join('');
+    const states={pending:window.t('pending'),approved:window.t('uiAssistantStatusApproved'),rejected:window.t('uiReject')};
+    const patches=p.patches.map((patch,i)=>'<section class="proposal-diff"><strong>'+esc(proposalTargets[patch.target]||patch.target)+'</strong><div><small>'+window.t('p6Before')+'</small><pre>'+esc(JSON.stringify(patch.before,null,2))+'</pre></div><div><small>'+window.t('uiProposedValue')+'</small><pre>'+esc(JSON.stringify(patch.after,null,2))+'</pre></div></section>').join('');
     const audit=data.audit.map(row=>'<li><strong>'+esc(row.action)+'</strong><small>'+esc(new Date(row.time).toLocaleString(window.getLocale()==='en'?'en-US':'th-TH'))+' · '+esc(row.actor)+'</small></li>').join('');
-    const actions=p.status==='pending'?'<button type="button" class="primary" id="approveStoryProposal">อนุมัติและเขียนลง Story</button><label for="proposalRejectReason">'+window.t('uiAssistantRejectReason')+'</label><input id="proposalRejectReason" value="ไม่ตรงกับทิศทางของเรื่อง"><button type="button" id="rejectStoryProposal">ปฏิเสธข้อเสนอ</button>':'<p class="note">'+window.t('uiAssistantProposalState')+' '+esc(states[p.status]||p.status)+'</p>';
-    modal(p.title,'<p>'+esc(p.rationale)+'</p><p class="note">'+window.t('uiAssistantRevisionRef')+' '+esc(p.base_revision_number)+' · '+esc(p.base_revision)+'</p>'+patches+actions+'<h3>Audit Trail</h3><ol class="proposal-audit">'+audit+'</ol>','',null);
+    const actions=p.status==='pending'?'<button type="button" class="primary" id="approveStoryProposal">'+window.t('uiApproveAndWrite')+'</button><label for="proposalRejectReason">'+window.t('uiAssistantRejectReason')+'</label><input id="proposalRejectReason" placeholder="'+window.t('p6RejectReasonPlaceholder')+'"><button type="button" id="rejectStoryProposal">'+window.t('uiRejectProposal')+'</button>':'<p class="note">'+window.t('uiAssistantProposalState')+' '+esc(states[p.status]||p.status)+'</p>';
+    modal(p.title,'<p>'+esc(p.rationale)+'</p><p class="note">'+window.t('uiAssistantRevisionRef')+' '+esc(p.base_revision_number)+' · '+esc(p.base_revision)+'</p>'+patches+actions+'<h3>'+window.t('uiAuditTrail')+'</h3><ol class="proposal-audit">'+audit+'</ol>','',null);
     $('editor').classList.add('wide');
     $('fields').onclick=async e=>{
       if(e.target.closest('#approveStoryProposal')){
@@ -735,7 +735,7 @@ async function agentReviewWorkspace(){
       '<p class="note">'+window.t('uiAgentDescription')+'</p>'+
       '<div class="tool-group"><button type="button" data-agent-create="continuity_reviewer">'+window.t('uiAgentContinuityTaskButton')+'</button><button type="button" data-agent-create="media_qc">'+window.t('uiAgentMediaTaskButton')+'</button></div>'+
       (rows||'<p class="continuity-clean" data-i18n="uiAgentTasksEmpty">ยังไม่มี Agent Task ในโปรเจกต์นี้</p>')+
-      '<h3>Audit Trail</h3><div class="continuity-paths">'+(data.audit||[]).map(a=>'<p><code>#'+a.seq+' '+esc(a.event.type)+' · '+(a.valid?window.t('uiAuditHashValid'):'HASH INVALID')+'</code></p>').join('')+'</div>', '', null);
+      '<h3>'+window.t('uiAuditTrail')+'</h3><div class="continuity-paths">'+(data.audit||[]).map(a=>'<p><code>#'+a.seq+' '+esc(a.event.type)+' · '+(a.valid?window.t('uiAuditHashValid'):window.t('p6HashInvalid'))+'</code></p>').join('')+'</div>', '', null);
     $('fields').onclick=async e=>{
       const create=e.target.closest('[data-agent-create]')?.dataset.agentCreate;
       const run=e.target.closest('[data-agent-run]')?.dataset.agentRun;
@@ -755,24 +755,24 @@ async function agentReviewWorkspace(){
 $('agentReview').onclick=agentReviewWorkspace;
 $('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('export').onclick=()=>exportWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
-  const v=live; modal(window.t('renderReview'),'<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
+  const v=live; modal(window.t('renderReview'),'<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' '+window.t('shots')+'</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+
-  '<label for="note">ข้อแก้ไข</label><textarea id="note"></textarea>',window.t('acceptPlan'),()=>mutate({op:'approve'},v));
+  '<label for="note">'+window.t('p6ReviewNotes')+'</label><textarea id="note"></textarea>',window.t('acceptPlan'),()=>mutate({op:'approve'},v));
   const b=document.createElement('button');b.type='button';b.textContent=window.t('requestChanges');b.onclick=async()=>{try{await mutate({op:'changes',note:$('note').value},v);$('editor').close();}catch(e){error(e);}};
   $('formActions').prepend(b);
 };
 $('history').onclick=async()=>{
   try{const rows=await api(url()+'/history');const authors={user:window.t('uiUser'),agent:'Agent',file:window.t('uiProjectFile')};
-  modal(window.t('uiHistory'),rows.map(r=>'<button class="histrow" type="button" data-rev="'+r.number+'"><strong>ฉบับ '+r.number+' · '+esc(r.action)+'</strong><small>'+esc(authors[r.author]||r.author)+' · '+esc(new Date(r.time).toLocaleString('th-TH'))+'</small></button>').join(''),'',null);
+  modal(window.t('uiHistory'),rows.map(r=>'<button class="histrow" type="button" data-rev="'+r.number+'"><strong>'+window.t('version')+' '+r.number+' · '+esc(r.action)+'</strong><small>'+esc(authors[r.author]||r.author)+' · '+esc(new Date(r.time).toLocaleString(window.getLocale()==='en'?'en-US':'th-TH'))+'</small></button>').join(''),'',null);
   $('fields').onclick=async e=>{const n=e.target.closest('[data-rev]')?.dataset.rev;if(!n)return;
     try{event=await api(url()+'/history/'+n);past=true;$('editor').close();render();}catch(err){error(err);}};
   }catch(e){error(e);}
 };
 $('back').onclick=()=>select(id).catch(error);
-$('restore').onclick=()=>{const old=event.number, v=live;modal('นำฉบับ '+old+' กลับมา','<p>บันทึกบทและการ์ดชุดนี้เป็นฉบับใหม่ ประวัติเดิมยังเปิดดูได้</p>',window.t('uiRestoreVersion'),()=>mutate({op:'restore',number:old},v));};
+$('restore').onclick=()=>{const old=event.number, v=live;modal(window.t('p6RestoreRevision')+' '+old,'<p>'+window.t('p6RestoreRevisionDescription')+'</p>',window.t('uiRestoreVersion'),()=>mutate({op:'restore',number:old},v));};
 $('agent').onclick=()=>{
-  modal(window.t('uiAgentCollaboration'),'<p>เปิดโฟลเดอร์ dwb-colab-kit ใน coding agent แล้วระบุกระดานนี้</p>'+
-    '<label for="agentpath">โฟลเดอร์โปรเจกต์</label><input id="agentpath" readonly value="'+esc(id)+'">'+
+  modal(window.t('uiAgentCollaboration'),'<p>'+window.t('p6AgentCollaborationDescription')+'</p>'+
+    '<label for="agentpath">'+window.t('p6ProjectFolderLabel')+'</label><input id="agentpath" readonly value="'+esc(id)+'">'+
     '<p class="note">'+window.t('uiAgentInstructionsLabel')+'</p>','',null);
 };
 pane.addEventListener('wheel',e=>{

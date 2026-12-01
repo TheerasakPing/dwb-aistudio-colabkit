@@ -12,9 +12,9 @@
 
 ## หลักฐานทดสอบ
 - Chromium 148 + Playwright 1.60 + axe-core 4.14.1
-- Browser E2E: **15/15 PASS**
+- Browser E2E: **16/16 PASS**
 - axe WCAG 2.2 AA / best-practice: 0 violations บน Project Library, Board fit view และ core dialogs
-- ตรวจ Story, Bible, Continuity, Screenplay, Storyboard, Story Assistant, Export, Agent Review, Asset Browser, Cut, Backup และ Live dialogs
+- ตรวจ Story, Bible, Continuity, Screenplay, Storyboard, Story Assistant proposal form, Scene form, Export, Agent Review, Asset Browser, Cut, Backup และ Live dialogs
 - Keyboard skip-link focus, named controls, reduced motion และ mobile overflow ผ่าน
 ## ข้อจำกัดที่เปิดเผย
 - ยังไม่ได้ทำ manual VoiceOver screen-reader session หรือ NVDA บน Windows
