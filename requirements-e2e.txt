@@ -1,0 +1,2 @@
+# Optional browser E2E dependencies; not required to run the offline application.
+playwright==1.60.0

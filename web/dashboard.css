@@ -131,3 +131,18 @@
 .language-picker select { min-width:82px; color:var(--ice); background:var(--panel); border:1px solid var(--rule); border-radius:18px; padding:5px 9px; font:inherit; }
 .language-picker select:focus-visible { outline:2px solid var(--signal); outline-offset:2px; }
 @media(max-width:620px) { .language-picker select { min-width:68px; padding:4px 6px; } }
+
+
+/* Compact mobile masthead: keep language and diagnostics controls inside the viewport. */
+@media(max-width:620px) {
+  .mast { padding-inline:12px; gap:8px; min-width:0; }
+  .mast .wordmark { min-width:0; flex:0 1 auto; }
+  .mast .studio-logo { width:108px; }
+  .mast .wordmark span { display:none; }
+  .mast-status { min-width:0; flex:0 1 auto; gap:5px; }
+  .mast-status .local-status { display:none; }
+  .diagnostics-link { display:grid; place-items:center; width:30px; height:30px; padding:0; font-size:0; flex:none; }
+  .diagnostics-link [aria-hidden="true"] { font-size:14px; }
+  .language-picker { flex:none; }
+  .language-picker select { min-width:64px; }
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-01T16:05:03.961862+00:00",
+  "source": "bundled real example project; read-only GET requests; no mock data",
+  "project": "examples/second-verse",
+  "project_shape": {
+    "shots": 6,
+    "assets": 13,
+    "asset_bytes": 25348641,
+    "history_revisions": 10
+  },
+  "iterations": 7,
+  "environment": {
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "architecture": "arm64",
+    "python": "3.11.18",
+    "cpu_count": 10,
+    "max_rss_bytes": 64782336
+  },
+  "server_startup_ms": 106.715,
+  "first_diagnostics_ms": 99.649,
+  "routes": {
+    "diagnostics": {
+      "samples_ms": [
+        79.678,
+        81.068,
+        103.747,
+        81.925,
+        77.948,
+        94.639,
+        77.59
+      ],
+      "median_ms": 81.068,
+      "p95_ms": 103.747,
+      "response_bytes": 386,
+      "http_status": 200
+    },
+    "project_catalog": {
+      "samples_ms": [
+        2.897,
+        1.653,
+        0.823,
+        0.688,
+        0.639,
+        0.76,
+        0.624
+      ],
+      "median_ms": 0.76,
+      "p95_ms": 2.897,
+      "response_bytes": 845,
+      "http_status": 200
+    },
+    "board_graph": {
+      "samples_ms": [
+        30.883,
+        8.942,
+        11.531,
+        26.551,
+        12.05,
+        15.26,
+        18.869
+      ],
+      "median_ms": 15.26,
+      "p95_ms": 30.883,
+      "response_bytes": 26932,
+      "http_status": 200
+    },
+    "continuity": {
+      "samples_ms": [
+        14.583,
+        13.678,
+        14.797,
+        8.915,
+        9.824,
+        12.612,
+        10.313
+      ],
+      "median_ms": 12.612,
+      "p95_ms": 14.797,
+      "response_bytes": 3014,
+      "http_status": 200
+    },
+    "screenplay_outline": {
+      "samples_ms": [
+        16.269,
+        19.824,
+        11.906,
+        13.1,
+        13.519,
+        12.284,
+        12.394
+      ],
+      "median_ms": 13.1,
+      "p95_ms": 19.824,
+      "response_bytes": 418,
+      "http_status": 200
+    },
+    "asset_registry": {
+      "samples_ms": [
+        173.658,
+        286.486,
+        114.036,
+        110.372,
+        118.358,
+        130.559,
+        105.642
+      ],
+      "median_ms": 118.358,
+      "p95_ms": 286.486,
+      "response_bytes": 9432,
+      "http_status": 200
+    },
+    "agent_tasks": {
+      "samples_ms": [
+        3.452,
+        3.096,
+        2.529,
+        1.591,
+        2.546,
+        2.38,
+        2.309
+      ],
+      "median_ms": 2.529,
+      "p95_ms": 3.452,
+      "response_bytes": 33,
+      "http_status": 200
+    },
+    "history": {
+      "samples_ms": [
+        1.401,
+        1.155,
+        1.332,
+        1.763,
+        2.544,
+        1.211,
+        1.161
+      ],
+      "median_ms": 1.332,
+      "p95_ms": 2.544,
+      "response_bytes": 1443,
+      "http_status": 200
+    }
+  }
+}

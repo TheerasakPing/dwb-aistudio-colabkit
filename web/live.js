@@ -135,7 +135,7 @@ function queueItems(state,detail=false){
     const phase=active&&(!state.pulse||state.pulse.phase==='stopped')?'waiting':job.status;
     const status=active?(phase==='waiting'?tr('liveQueueWait'):job.status==='cancel_requested'?tr('liveCancelConfirm'):job.status==='running'?tr('liveColabAccepted'):job.published_at?tr('liveWaitAccept'):tr('liveSendingNow')):window.t('queuePosition')+' '+(++waiting);
     const photo='<span class="queue-frame">'+(pic?'<img alt="" src="'+esc(thumbUrl(pic))+'">':'')+'</span>';
-    const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · เทค '+job.take+jobMode(job)+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(state.pulse?.job===job.id?state.pulse.detail:status)+'</span></span>';
+    const info='<span class="queue-info"><span class="queue-meta"><b>'+esc(job.shot)+'</b> · '+window.t('take')+' '+job.take+jobMode(job)+'</span><strong>'+esc(title)+'</strong><span class="queue-phase">'+esc(state.pulse?.job===job.id?state.pulse.detail:status)+'</span></span>';
     const card=detail?'<div class="queue-card">'+photo+'<div class="queue-detail">'+info+timing(job)+'</div></div>':'<button class="queue-card" data-queue-shot="'+esc(job.shot)+'">'+photo+info+'</button>';
     const actions=detail?'<div class="queue-tools">'+takeAction('snapshot',job.id,tr('liveInputTake'))+''+
       (!active?takeAction('cancel',job.id,tr('liveRemoveQueue')):['sending','running'].includes(job.status)&&job.published_at?takeAction('cancel',job.id,tr('liveCancelTake')): '')+'</div>':'';

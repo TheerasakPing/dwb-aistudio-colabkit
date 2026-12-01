@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="homeTitle">คลังโปรเจกต์ · DWB Colab Kit</title><link rel="icon" type="image/svg+xml" href="/dwb-icon.svg"><meta name="theme-color" content="#0A1428"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard.css"><script defer src="/locale.js"></script><script defer src="/graph.js"></script><script defer src="/dashboard.js"></script><script defer src="/app.js"></script></head>
-<body class="at-home"><a class="skip-link skip-dashboard" href="#projectGrid">ข้ามไปยังรายการโปรเจกต์</a><a class="skip-link skip-board" href="#canvas">ข้ามไปยังพื้นที่กระดาน</a><section id="dashboard" aria-labelledby="catalogTitle">
+<body class="at-home"><a class="skip-link skip-dashboard" href="#projectGrid">ข้ามไปยังรายการโปรเจกต์</a><a class="skip-link skip-board" href="#canvas">ข้ามไปยังพื้นที่กระดาน</a><main id="dashboard" aria-labelledby="catalogTitle">
 <div class="mast"><a class="wordmark" href="#" aria-label="DWB Colab Kit หน้าหลัก"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><div class="mast-status"><label class="language-picker"><span class="sr-only">Language</span><select id="uiLanguage" aria-label="Language"><option value="th">ไทย</option><option value="en">English</option></select></label><span class="local-status" data-i18n="localWorkspace">พื้นที่ทำงานในเครื่อง</span><a class="diagnostics-link" href="/api/diagnostics" target="_blank" rel="noopener"><span data-i18n="diagnostics">ตรวจสุขภาพระบบ</span> <span aria-hidden="true">↗</span></a></div></div>
 <div class="shelf"><div class="shelf-title"><h1 id="catalogTitle" data-i18n="catalog">คลังโปรเจกต์</h1><div class="shelf-actions"><button id="manageBackups" type="button" class="backup-open" data-i18n="backups">สำรอง / กู้คืน</button><button id="createProject" class="new-project"><b aria-hidden="true">＋</b> <span data-i18n="createProject">สร้างโปรเจกต์</span></button></div></div>
 <div class="catalog-tools"><nav aria-label="สถานะโปรเจกต์"><a id="activeTab" href="#"><span data-i18n="active">กำลังใช้งาน</span> <span></span></a><a id="archiveTab" href="#archive"><span data-i18n="archived">เก็บถาวร</span> <span></span></a></nav>
 <div class="catalog-filters"><label class="search-project"><i aria-hidden="true"></i><input type="search" id="searchProject" aria-label="ค้นหาชื่อโปรเจกต์" data-i18n-aria-label="searchLabel" placeholder="ค้นหาโปรเจกต์" data-i18n-placeholder="search"></label>
 <select id="projectOrder" aria-label="เรียงโปรเจกต์"><option value="recent" data-i18n="recent">แก้ไขล่าสุด</option><option value="name" data-i18n="byName">ตามชื่อ</option></select></div></div>
-<div id="catalogMessage" role="status"></div><div id="projectGrid" class="project-grid" tabindex="-1" aria-label="รายการโปรเจกต์" data-i18n-aria-label="projectList"></div></div></section>
-<aside class="library"><div class="board-brand"><a class="wordmark" href="#" aria-label="กลับคลังโปรเจกต์"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><a class="home-link" href="#">← คลังโปรเจกต์</a></div>
-<div class="library-head"><h2>ลำดับช็อต</h2><span id="shotCount"></span></div>
-<nav id="sequence" aria-label="ลำดับช็อต" hidden></nav><p class="local">● &nbsp; พื้นที่ทำงานในเครื่อง</p></aside>
+<div id="catalogMessage" role="status"></div><div id="projectGrid" class="project-grid" tabindex="-1" aria-label="รายการโปรเจกต์" data-i18n-aria-label="projectList"></div></div></main>
+<aside class="library"><div class="board-brand"><a class="wordmark" href="#"><img class="studio-logo" src="/dwb-ai-studio.svg" alt="DWB AI Studio" width="200" height="50"><span>Colab Kit</span></a><a class="home-link" href="#" data-i18n="home">คลังโปรเจกต์</a></div>
+<div class="library-head"><h2 data-i18n="shotOrder">ลำดับช็อต</h2><span id="shotCount"></span></div>
+<nav id="sequence" aria-label="ลำดับช็อต" hidden></nav><p class="local" data-i18n="local">● &nbsp; พื้นที่ทำงานในเครื่อง</p></aside>
 <main id="boardMain"><header class="board-toolbar">
 <div class="board-heading"><h1 id="title">เลือกโปรเจกต์</h1><div class="board-metadata"><span class="pill" id="status"></span><span id="meta"></span></div></div>
-<button type="button" id="openLive"><span>Live Colab</span><span class="connection" role="status" id="boardConnection">ตรวจสถานะ…</span></button>
+<button type="button" id="openLive"><span>Live Colab</span><span class="connection" role="status" id="boardConnection" data-i18n="uiCheckingStatus">ตรวจสถานะ…</span></button>
 <div class="board-commands">
 <div class="tool-group" role="group" aria-label="เครื่องมือโปรเจกต์">
 <button type="button" id="openCut" aria-label="รวมคลิป" title="รวมคลิป"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 5l3 5m3-5 3 5"/></svg></button>
@@ -23,68 +23,68 @@
 <div class="tool-group" role="group" aria-label="จัดกระดาน">
 <button type="button" id="connections" aria-label="ภาพกับช็อต" title="ภาพกับช็อต" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v6a3 3 0 0 0 3 3H14"/></svg></button>
 <button type="button" id="script" aria-label="แก้บท" title="แก้บท"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 4H5v16h14v-6M10 15l1-4 7-7 3 3-7 7z"/></svg></button>
-<button type="button" id="story" aria-label="จัดการฉาก" title="จัดการฉาก"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5V21m5-13h7m-7 4h7"/></svg><span>ฉาก</span></button>
+<button type="button" id="story" title="จัดการฉาก"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5V21m5-13h7m-7 4h7"/></svg><span data-i18n="scenes">ฉาก</span></button>
 <button type="button" id="bible" aria-label="Story Bible" title="Story Bible"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 1-2-2zM4 5v13m4-10h7m-7 4h7m-7 4h5"/></svg><span>Bible</span></button>
-<button type="button" id="agentReview" aria-label="Agent ตรวจคุณภาพ" title="Agent ตรวจคุณภาพ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M7 7l2 2m6 6 2 2m0-10-2 2m-6 6-2 2"/></svg><span>Agent QC</span></button>
-<button type="button" id="continuity" aria-label="ตรวจความต่อเนื่อง" title="ตรวจความต่อเนื่อง"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3l9 17H3zM12 9v5m0 3h.01"/></svg><span>ตรวจบท</span></button>
+<button type="button" id="agentReview" title="Agent ตรวจคุณภาพ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M7 7l2 2m6 6 2 2m0-10-2 2m-6 6-2 2"/></svg><span>Agent QC</span></button>
+<button type="button" id="continuity" title="ตรวจความต่อเนื่อง"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3l9 17H3zM12 9v5m0 3h.01"/></svg><span data-i18n="continuity">ตรวจบท</span></button>
 <button type="button" id="storyboard" aria-label="จัดลำดับ Storyboard" title="จัดลำดับ Storyboard"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Storyboard</span></button>
 <button type="button" id="storyAssistant" aria-label="AI Story Assistant" title="AI Story Assistant"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M9 9l6 6m0-6-6 6"/></svg><span>AI Story</span></button>
-<button type="button" id="export" aria-label="ส่งออกโปรเจกต์" title="ส่งออกโปรเจกต์"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg><span>Export</span></button>
+<button type="button" id="export" title="ส่งออกโปรเจกต์"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg><span>Export</span></button>
 <button type="button" id="screenplay" aria-label="Fountain screenplay" title="Fountain screenplay"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8"/></svg><span>Fountain</span></button>
-<button type="button" id="assetBrowser" aria-label="คลังภาพ" title="คลังภาพ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span>คลังภาพ</span></button>
+<button type="button" id="assetBrowser" title="คลังภาพ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span data-i18n="assetLibrary">คลังภาพ</span></button>
 <button type="button" id="newAsset" aria-label="เพิ่มการ์ดภาพ" title="เพิ่มการ์ดภาพ"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M3 16l5-5 4 4 3-3 5 5m-1-15v6m-3-3h6"/></svg></button>
-<button type="button" id="add" aria-label="เพิ่มช็อต" title="เพิ่มช็อต"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M3 9h9M6 4l3 5m9-7v6m-3-3h6"/></svg><span>ช็อต</span></button>
+<button type="button" id="add" title="เพิ่มช็อต"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M3 9h9M6 4l3 5m9-7v6m-3-3h6"/></svg><span data-i18n="shot">ช็อต</span></button>
 </div>
-<button type="button" id="review" aria-label="ตรวจแผน" title="ตรวจแผน" class="primary"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM7 5H5v16h14V5h-2m-9 9 3 3 5-6"/></svg><span>ตรวจแผน</span></button>
+<button type="button" id="review" aria-label="ตรวจแผน" title="ตรวจแผน" class="primary"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM7 5H5v16h14V5h-2m-9 9 3 3 5-6"/></svg><span data-i18n="review">ตรวจแผน</span></button>
 </div></header>
 <div id="message" role="status" hidden></div><div id="past" hidden><span></span><button id="back">กลับปัจจุบัน</button><button id="restore">นำฉบับนี้กลับมา</button></div>
 <section id="boardTake" class="take-signal" aria-label="สถานะเทคของกระดาน" hidden></section>
 <section id="boardQueue" aria-labelledby="queueHeading" hidden><div class="queue-heading"><strong id="queueHeading">คิวเรนเดอร์</strong><span id="queueCount"></span></div><ol id="queueTrack" aria-label="ลำดับคิวเรนเดอร์"></ol></section>
-<div class="wiring-key" role="note" aria-label="คำอธิบายเส้นเชื่อม"><span><b aria-hidden="true">━</b> <strong>Input / ส่งเข้า H3</strong> — ภาพที่ใช้เป็นอินพุตสร้างวิดีโอ</span><span><b aria-hidden="true">┄</b> <strong>Context / ความต่อเนื่อง</strong> — ภาพอ้างอิงประกอบการตรวจบนกระดาน ไม่ส่งเข้า H3</span><small>ลากจุดจากการ์ดภาพไปยังช่องรับของช็อตเพื่อกำหนดชนิดความสัมพันธ์</small></div><div class="canvas" id="canvas" tabindex="-1" role="region" aria-label="พื้นที่กระดาน"><div id="bounds"><div id="world"></div></div></div>
-<div id="zoom"><button id="fitBoard" title="จัดทุกการ์ดให้อยู่ในมุมมอง">เห็นทั้งกระดาน</button><button id="minus" aria-label="ย่อ">−</button><button id="scale" title="กลับไปที่ 100%">100%</button><button id="plus" aria-label="ขยาย">＋</button></div>
-</main><dialog id="editor"><form id="form"><div class="dialoghead"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="ปิด">×</button></div>
+<div class="wiring-key" role="note" data-i18n-aria-label="uiConnectionLegend"><span><b aria-hidden="true">━</b> <strong>Input / ส่งเข้า H3</strong> — <span data-i18n="uiInputEdge">ภาพที่ใช้เป็นอินพุตสร้างวิดีโอ</span></span><span><b aria-hidden="true">┄</b> <strong>Context / ความต่อเนื่อง</strong> — <span data-i18n="uiContextEdge">ภาพอ้างอิงประกอบการตรวจบนกระดาน ไม่ส่งเข้า H3</span></span><small data-i18n="uiDragEdge">ลากจุดจากการ์ดภาพไปยังช่องรับของช็อตเพื่อกำหนดชนิดความสัมพันธ์</small></div><div class="canvas" id="canvas" tabindex="-1" role="region" data-i18n-aria-label="uiBoardArea"><div id="bounds"><div id="world"></div></div></div>
+<div id="zoom"><button id="fitBoard" data-i18n-title="uiFitBoard" data-i18n="uiFitBoard">เห็นทั้งกระดาน</button><button id="minus" data-i18n-aria-label="uiZoomOut">−</button><button id="scale" data-i18n-title="uiResetZoom">100%</button><button id="plus" data-i18n-aria-label="uiZoomIn">＋</button></div>
+</main><dialog id="editor"><form id="form"><div class="dialoghead"><h2 id="dialogTitle"></h2><button type="button" id="close" data-i18n-aria-label="uiClose">×</button></div>
 <div id="fields"></div><p id="error" role="alert"></p><div id="formActions"></div></form></dialog>
 <dialog id="cutDialog" aria-labelledby="cutTitle">
-<div class="live-head"><h2 id="cutTitle">รวมคลิป</h2><button id="closeCut" aria-label="ปิด">×</button></div>
+<div class="live-head"><h2 id="cutTitle" data-i18n="uiCutTitle">รวมคลิป</h2><button id="closeCut" data-i18n-aria-label="uiClose">×</button></div>
 <div id="ffmpegTools" class="cut-tools"><div><strong>FFmpeg</strong><span id="ffmpegStatus" role="status">กำลังตรวจเครื่อง…</span></div>
-<button type="button" id="installFFmpeg" hidden>ติดตั้ง FFmpeg</button></div>
+<button type="button" id="installFFmpeg" data-i18n="uiInstallFFmpeg" hidden>ติดตั้ง FFmpeg</button></div>
 <video id="cutVideo" controls playsinline preload="metadata" hidden></video>
-<label for="cutQuality">คุณภาพคลิปรวม</label>
-<select id="cutQuality"><option value="native">เทคต้นฉบับ</option><option value="2x">เทคอัปสเกล 2×</option></select>
-<label for="cutProfile">โปรไฟล์ส่งออก</label>
+<label for="cutQuality" data-i18n="uiCutQuality">คุณภาพคลิปรวม</label>
+<select id="cutQuality"><option value="native" data-i18n="uiOriginalTake">เทคต้นฉบับ</option><option value="2x" data-i18n="uiUpscaledTake">เทคอัปสเกล 2×</option></select>
+<label for="cutProfile" data-i18n="uiExportProfile">โปรไฟล์ส่งออก</label>
 <select id="cutProfile"><option value="preview">Preview · 720p / 24 fps</option><option value="social_vertical">Social Vertical · 1080×1920 / 30 fps</option><option value="landscape_master" selected>Landscape Master · 1920×1080 / 24 fps</option></select>
-<section class="cut-audio" aria-labelledby="cutAudioTitle"><h3 id="cutAudioTitle">มิกเซอร์เสียงหลายแทร็ก</h3>
-<label for="cutAudioFile">เพิ่มไฟล์เสียง (สูงสุด 20 MiB)</label><input id="cutAudioFile" type="file" accept=".wav,.mp3,.m4a,.aac,.ogg,.flac,.opus,audio/*">
-<label for="cutAudioRole">ประเภทแทร็ก</label><select id="cutAudioRole"><option value="dialogue">Dialogue · บทสนทนา</option><option value="ambience">Ambience · บรรยากาศ</option><option value="music" selected>Music · ดนตรี</option></select>
-<button type="button" id="uploadCutAudio">เพิ่มแทร็กเสียง</button><h4>คลังไฟล์เสียงในโปรเจกต์</h4><ol id="cutAudioLibrary" aria-label="คลังไฟล์เสียงที่บันทึก"></ol><ol id="cutAudioList" aria-label="รายการแทร็กเสียง"></ol><p id="cutAudioStatus" role="status"></p></section>
-<p id="cutStatus" role="status"></p><ol id="cutList" aria-label="ลำดับเทคในคลิป"></ol>
-<button class="primary" id="buildCut" hidden>สร้างคลิปรวม</button>
-<a id="saveCut" hidden>ดาวน์โหลด MP4</a>
-<a id="cutManifest" hidden>ดาวน์โหลด Export Manifest (JSON)</a>
+<section class="cut-audio" aria-labelledby="cutAudioTitle"><h3 id="cutAudioTitle" data-i18n="uiAudioMixer">มิกเซอร์เสียงหลายแทร็ก</h3>
+<label for="cutAudioFile" data-i18n="uiAddAudioFile">เพิ่มไฟล์เสียง (สูงสุด 20 MiB)</label><input id="cutAudioFile" type="file" accept=".wav,.mp3,.m4a,.aac,.ogg,.flac,.opus,audio/*">
+<label for="cutAudioRole" data-i18n="uiTrackType">ประเภทแทร็ก</label><select id="cutAudioRole"><option value="dialogue" data-i18n="uiDialogueTrack">Dialogue · บทสนทนา</option><option value="ambience" data-i18n="uiAmbienceTrack">Ambience · บรรยากาศ</option><option value="music" selected data-i18n="uiMusicTrack">Music · ดนตรี</option></select>
+<button type="button" id="uploadCutAudio" data-i18n="uiAddAudioTrack">เพิ่มแทร็กเสียง</button><h4 data-i18n="uiAudioLibrary">คลังไฟล์เสียงในโปรเจกต์</h4><ol id="cutAudioLibrary" data-i18n-aria-label="uiAudioLibrary"><li class="note" data-i18n="uiNoSavedAudio">ยังไม่มีไฟล์เสียงที่บันทึกไว้</li></ol><ol id="cutAudioList" data-i18n-aria-label="uiAudioTrackList"></ol><p id="cutAudioStatus" role="status"></p></section>
+<p id="cutStatus" role="status"></p><ol id="cutList" data-i18n-aria-label="uiCutQuality"></ol>
+<button class="primary" id="buildCut" data-i18n="uiBuildCut" hidden>สร้างคลิปรวม</button>
+<a id="saveCut" data-i18n="uiDownloadMp4" hidden>ดาวน์โหลด MP4</a>
+<a id="cutManifest" data-i18n="uiDownloadManifest" hidden>ดาวน์โหลด Export Manifest (JSON)</a>
 </dialog>
 <dialog id="photoLightbox" aria-labelledby="photoTitle">
-<div class="photo-toolbar"><h2 id="photoTitle"></h2><button id="photoScale" type="button" aria-pressed="false" aria-label="ดูภาพที่ขนาดจริง" title="ดูภาพที่ขนาดจริง">1:1</button><button id="closePhoto" type="button" autofocus aria-label="ปิดภาพขยาย" title="ปิดภาพขยาย">×</button></div>
+<div class="photo-toolbar"><h2 id="photoTitle"></h2><button id="photoScale" type="button" aria-pressed="false" data-i18n-aria-label="uiPhotoActualSize" data-i18n-title="uiPhotoActualSize">1:1</button><button id="closePhoto" type="button" autofocus data-i18n-aria-label="uiClosePhoto" data-i18n-title="uiClosePhoto">×</button></div>
 <div id="photoStage"><img id="lightboxImage" alt=""></div>
 </dialog>
 <dialog id="liveDialog" aria-labelledby="liveTitle">
-<div class="live-head"><div><h2 id="liveTitle">Live Colab</h2><p id="liveSubtitle"></p></div><div class="live-head-tools"><span class="connection" role="status" id="dialogConnection">ตรวจสถานะ…</span><button id="closeLive" aria-label="ปิด" title="ปิด">×</button></div></div>
-<section id="dialogTake" class="take-signal" aria-label="สถานะเทค" hidden></section><div id="liveBody"></div><p id="liveError" role="alert"></p><div id="takePlayer"></div>
+<div class="live-head"><div><h2 id="liveTitle">Live Colab</h2><p id="liveSubtitle"></p></div><div class="live-head-tools"><span class="connection" role="status" id="dialogConnection" data-i18n="uiCheckingStatus">ตรวจสถานะ…</span><button id="closeLive" data-i18n-aria-label="uiClose" data-i18n-title="uiClose">×</button></div></div>
+<section id="dialogTake" class="take-signal" data-i18n-aria-label="uiLiveTakeStatus" hidden></section><div id="liveBody"></div><p id="liveError" role="alert"></p><div id="takePlayer"></div>
 </dialog>
 <dialog id="driveDialog" aria-labelledby="driveTitle"><form id="driveForm">
-<div class="dialoghead"><h2 id="driveTitle">ตั้งค่า Drive ของโปรเจกต์</h2><button type="button" id="closeDrive" aria-label="ปิด">×</button></div>
+<div class="dialoghead"><h2 id="driveTitle" data-i18n="uiDriveSettings">ตั้งค่า Drive ของโปรเจกต์</h2><button type="button" id="closeDrive" data-i18n-aria-label="uiClose">×</button></div>
 <p id="driveProject"></p>
-<label for="driveLocal">1. เลือก My Drive ที่ซิงก์บนเครื่องนี้</label>
-<p>เปิด Google Drive for desktop แล้วเลือกโฟลเดอร์หลักของ My Drive ในบัญชีที่จะใช้กับ Colab</p>
-<div class="drive-field"><input id="driveLocal" placeholder="เลือกโฟลเดอร์หรือวางพาธจากเครื่องนี้" required><button type="button" data-pick="root">เลือก My Drive…</button></div>
-<label for="driveRelative">2. โฟลเดอร์งานของโปรเจกต์ภายใน My Drive</label>
-<p>ใช้ชื่อที่แนะนำ พิมพ์ชื่อใหม่ หรือเลือกโฟลเดอร์เดิม เว็บสร้างโฟลเดอร์งานเมื่อกดเตรียม Notebook</p>
-<div class="drive-field"><input id="driveRelative" required><button type="button" data-pick="project">เลือกโฟลเดอร์งาน…</button></div>
-<dl class="drive-preview"><dt>คิวบนเครื่อง</dt><dd id="driveLocalPreview"></dd><dt>คิวใน Notebook</dt><dd id="driveRemotePreview"></dd></dl>
-<p id="driveNote"></p><p id="driveError" role="alert"></p><button class="primary" type="submit">บันทึกการตั้งค่า Drive</button>
+<label for="driveLocal" data-i18n="uiSelectMyDrive">1. เลือก My Drive ที่ซิงก์บนเครื่องนี้</label>
+<p data-i18n="uiDriveDesktopDesc">เปิด Google Drive for desktop แล้วเลือกโฟลเดอร์หลักของ My Drive ในบัญชีที่จะใช้กับ Colab</p>
+<div class="drive-field"><input id="driveLocal" data-i18n-placeholder="uiDriveLocalPlaceholder" required><button type="button" data-pick="root" data-i18n="uiChooseMyDrive">เลือก My Drive…</button></div>
+<label for="driveRelative" data-i18n="uiProjectWorkFolder">2. โฟลเดอร์งานของโปรเจกต์ภายใน My Drive</label>
+<p data-i18n="uiProjectWorkDesc">ใช้ชื่อที่แนะนำ พิมพ์ชื่อใหม่ หรือเลือกโฟลเดอร์เดิม เว็บสร้างโฟลเดอร์งานเมื่อกดเตรียม Notebook</p>
+<div class="drive-field"><input id="driveRelative" required><button type="button" data-pick="project" data-i18n="uiChooseWorkFolder">เลือกโฟลเดอร์งาน…</button></div>
+<dl class="drive-preview"><dt data-i18n="uiLocalQueue">คิวบนเครื่อง</dt><dd id="driveLocalPreview"></dd><dt data-i18n="uiNotebookQueue">คิวใน Notebook</dt><dd id="driveRemotePreview"></dd></dl>
+<p id="driveNote"></p><p id="driveError" role="alert"></p><button class="primary" type="submit" data-i18n="uiSaveDrive">บันทึกการตั้งค่า Drive</button>
 </form></dialog>
-<dialog id="backupDialog" aria-labelledby="backupTitle"><form id="backupForm"><div class="dialoghead"><h2 id="backupTitle">สำรอง / กู้คืนโปรเจกต์</h2><button type="button" id="closeBackup" aria-label="ปิด">×</button></div><label for="backupProject">โปรเจกต์</label><select id="backupProject" required></select><label class="backup-check"><input type="checkbox" id="backupRenders"> รวมไฟล์ renders และวิดีโอ</label><button type="submit" class="primary" id="createBackup">สร้างไฟล์สำรอง</button><p id="backupMessage" role="status"></p><section class="backup-library"><h3>ไฟล์สำรองในเครื่อง</h3><div id="backupList"></div></section></form></dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle"><form id="backupForm"><div class="dialoghead"><h2 id="backupTitle" data-i18n="uiBackupTitle">สำรอง / กู้คืนโปรเจกต์</h2><button type="button" id="closeBackup" data-i18n-aria-label="uiClose">×</button></div><label for="backupProject" data-i18n="uiProjectLabel">โปรเจกต์</label><select id="backupProject" required></select><label class="backup-check"><input type="checkbox" id="backupRenders"> <span data-i18n="uiIncludeRenders">รวมไฟล์ renders และวิดีโอ</span></label><button type="submit" class="primary" id="createBackup" data-i18n="uiCreateBackup">สร้างไฟล์สำรอง</button><p id="backupMessage" role="status"></p><section class="backup-library"><h3 data-i18n="uiBackupLibrary">ไฟล์สำรองในเครื่อง</h3><div id="backupList"></div></section></form></dialog>
 <dialog id="folderDialog" aria-labelledby="folderTitle"><div class="folder-content">
-<div class="dialoghead"><h2 id="folderTitle">เลือกโฟลเดอร์</h2><button type="button" id="cancelFolder" aria-label="ยกเลิก">×</button></div>
+<div class="dialoghead"><h2 id="folderTitle" data-i18n="uiChooseFolder">เลือกโฟลเดอร์</h2><button type="button" id="cancelFolder" data-i18n-aria-label="uiCancel">×</button></div>
 <form id="folderPathForm"><label for="folderPath">ตำแหน่งบนเครื่อง</label>
 <div class="drive-field"><input id="folderPath" placeholder="เลือกจากรายการ หรือวางพาธเต็ม"><button type="submit">ไปที่โฟลเดอร์</button></div></form>
 <nav class="folder-nav"><button id="folderHome">ตำแหน่งเริ่มต้น</button><button id="folderUp">ขึ้นหนึ่งระดับ</button></nav>

@@ -2,7 +2,7 @@
 
 ก่อนสร้างหรือแก้ prompt วิดีโอ ให้อ่าน [วิธีเขียน MiniMax H3](H3_PROMPT_TH.md) แล้วเปิดดู First Frame จริงของช็อต หลังบันทึกให้รัน `python dwb.py check-h3 <project>` และอ่าน raw จากกระดานเพื่อตรวจผู้พูดกับภาพ
 
-ใช้ CLI ในโฟลเดอร์นี้กับ Python 3.10+ และ Pillow สำหรับนำรูปเข้า ทุกคำสั่งทำงานในเครื่องและคืนสถานะ JSON ทาง stdout เมื่อสำเร็จ ถ้าผิดพลาดจะคืน exit code ที่ไม่ใช่ศูนย์ ใช้ `python dwb.py --help` และ `python dwb.py shot --help` ดูตัวเลือก
+ใช้ CLI ในโฟลเดอร์นี้กับ Python 3.11+ และ Pillow สำหรับนำรูปเข้า ทุกคำสั่งทำงานในเครื่องและคืนสถานะ JSON ทาง stdout เมื่อสำเร็จ ถ้าผิดพลาดจะคืน exit code ที่ไม่ใช่ศูนย์ ใช้ `python dwb.py --help` และ `python dwb.py shot --help` ดูตัวเลือก
 
 เปิดเว็บกระดานด้วย `python app.py --open` ผู้ใช้เลือกงานจากรายการแล้วกด “ใช้กับ Agent” เพื่อระบุโฟลเดอร์ ทำงานใน projects/<slug> หรือ examples/yuna ภายใต้ workspace เดียวกับเว็บ ทุกการแก้ใช้ CLI และให้ลิงก์เว็บรูปแบบ http://127.0.0.1:4197/#projects/<slug> (ตัวอย่างยูนะใช้ #examples/yuna)
 

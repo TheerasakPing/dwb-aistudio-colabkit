@@ -83,14 +83,16 @@
     if(!list) return;
     try {
       const assets=await api(url()+'/audio-tracks');
-      list.replaceChildren(...assets.map(asset=>{
+      const items=assets.map(asset=>{
         const item=document.createElement('li');
         const label=document.createElement('span'); label.textContent=asset.name+' · '+asset.role+' · '+Number(asset.duration).toFixed(1)+'s';
         const add=document.createElement('button'); add.type='button'; add.textContent=audioTracks.some(t=>t.track_id===asset.track_id)?window.t('added'):window.t('useTimeline');
         add.disabled=audioTracks.some(t=>t.track_id===asset.track_id);
         add.onclick=()=>{audioTracks.push({...asset,gain:1,offset:0,start:0,end:asset.duration});renderAudioTracks();fetchCut(false);add.disabled=true;add.textContent=window.t('added');};
         item.append(label,add); return item;
-      }));
+      });
+      if(!items.length){const empty=document.createElement('li');empty.className='note';empty.textContent=window.t('uiNoSavedAudio');items.push(empty);}
+      list.replaceChildren(...items);
     } catch(err) { $('cutAudioStatus').textContent=window.t('audioLibraryLoadError')+' · '+err.message; }
   }
   $('uploadCutAudio').onclick = async () => {
@@ -136,7 +138,7 @@
       const up=document.createElement('button'), down=document.createElement('button');
       up.type=down.type='button'; up.textContent='↑'; down.textContent='↓';
       up.disabled=index===0 && !hasSplit; down.disabled=index===data.rows.length-1 && !hasSplit;
-      up.setAttribute('aria-label','เลื่อน '+row.shot+' ขึ้น'); down.setAttribute('aria-label','เลื่อน '+row.shot+' ลง');
+      up.setAttribute('aria-label',window.t('uiMoveUp')+' '+row.shot); down.setAttribute('aria-label',window.t('uiMoveDown')+' '+row.shot);
       up.onclick=()=>hasSplit?reorderSegments(row.segment_id,data.rows[index-1]?.segment_id):moveShot(index,-1); down.onclick=()=>hasSplit?reorderSegments(row.segment_id,data.rows[index+1]?.segment_id):moveShot(index,1);
       reorder.append(up,down); item.append(name,take,reorder);
       if (row.id && Number.isFinite(row.duration) && row.duration > 0) {
@@ -145,13 +147,13 @@
         const startLabel = document.createElement('label');
         const start = document.createElement('input');
         start.type = 'number'; start.min = '0'; start.max = String(row.duration); start.step = '0.1';
-        start.value = String(row.trim_start); start.setAttribute('aria-label', 'จุดเริ่มตัดวินาที ' + row.shot);
-        startLabel.append('เริ่ม (วินาที) ', start);
+        start.value = String(row.trim_start); start.setAttribute('aria-label', window.t('uiTrimStart')+' '+row.shot);
+        startLabel.append(window.t('uiTrimStart')+' ', start);
         const endLabel = document.createElement('label');
         const end = document.createElement('input');
         end.type = 'number'; end.min = '0.1'; end.max = String(row.duration); end.step = '0.1';
-        end.value = String(row.trim_end); end.setAttribute('aria-label', 'จุดจบตัดวินาที ' + row.shot);
-        endLabel.append('จบ (วินาที) ', end);
+        end.value = String(row.trim_end); end.setAttribute('aria-label', window.t('uiTrimEnd')+' '+row.shot);
+        endLabel.append(window.t('uiTrimEnd')+' ', end);
         const update = () => {
           const a = Number(start.value), b = Number(end.value);
           if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b <= a || b > row.duration + 0.05) {
@@ -167,7 +169,7 @@
       if (row.id && Number.isFinite(row.duration) && row.trim_end - row.trim_start > 0.2) {
         const split = document.createElement('button');
         split.type = 'button'; split.textContent = window.t('splitAt');
-        split.setAttribute('aria-label', 'แยกคลิป ' + row.shot + ' เป็นสองส่วน');
+        split.setAttribute('aria-label', window.t('uiSplitClip')+' '+row.shot+' '+window.t('uiIntoTwoParts'));
         split.onclick = () => {
           const raw = window.prompt(window.t('splitPrompt')+' ('+row.trim_start+'–'+row.trim_end+')', String(Math.round(((row.trim_start + row.trim_end) / 2)*1000)/1000));
           if(raw===null)return; const midpoint=Number(raw);

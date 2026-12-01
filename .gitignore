@@ -14,7 +14,14 @@ reviewed-*.zip
 *.p12
 *.pfx
 
-# Local Python environment and caches
+# Local Python environments and caches
 __pycache__/
 *.py[cod]
-.venv/
+.venv*/
+
+# Node-only browser audit dependencies
+node_modules/
+
+# Local agent state and temporary performance fixtures
+**/.agents/
+/examples/phase6-large-fixture/

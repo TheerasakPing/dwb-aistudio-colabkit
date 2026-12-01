@@ -64,7 +64,8 @@ def install():
             archive = work / "build.zip"
             sha = hashlib.sha256()
             received = 0
-            with urlopen(URL, timeout=60) as response, archive.open("wb") as output:
+            # B310 is suppressed: fixed HTTPS release URL; archive size and SHA-256 are verified.
+            with urlopen(URL, timeout=60) as response, archive.open("wb") as output:  # nosec B310
                 while block := response.read(1024 * 1024):
                     received += len(block)
                     if received > SIZE:

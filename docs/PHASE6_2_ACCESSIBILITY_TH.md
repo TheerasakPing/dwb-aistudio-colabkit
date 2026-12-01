@@ -1,24 +1,22 @@
-# Phase 6.2 — Keyboard Navigation & Reduced Motion
+# Phase 6.2 — Keyboard Navigation, Responsive UI & Accessibility
 
-สถานะ: **Implemented — static/HTTP accessibility smoke checks passed**
+สถานะ: **AUTOMATED ACCEPTANCE VERIFIED**
 
 ## สิ่งที่ส่งมอบ
+- Skip Link สำหรับ Project Library และ Board พร้อม focus target ที่ระบุชื่อและ landmark
+- Focus outline ที่มองเห็นได้เมื่อใช้ keyboard navigation
+- รองรับ `prefers-reduced-motion: reduce` โดยลด transition/animation และปิด smooth scrolling
+- ปุ่มบน Board มี hit area อย่างน้อย 24 CSS px เมื่ออยู่ในระดับ zoom ที่ใช้งานได้
+- เมื่อ zoom ต่ำกว่า 90% จะปิดการกด controls ภายใน canvas และแจ้งให้ซูมเข้า เพื่อไม่ให้ผู้ใช้กด target ที่เล็กเกินไป
+- รองรับ viewport มือถือโดยไม่มี document-level horizontal overflow
 
-- เพิ่ม Skip Link แยกตามหน้าคลังโปรเจกต์และหน้ากระดาน เพื่อข้าม navigation ซ้ำ
-- เพิ่ม focus target ที่ Project Grid และ Canvas; Canvas ระบุเป็น region พร้อม accessible name
-- เพิ่ม focus outline สำหรับ target ที่ถูกข้ามไป
-- รองรับ `prefers-reduced-motion: reduce` ระดับ global โดยลด animation/transition และปิด smooth scrolling
-- คง responsive breakpoints เดิม ไม่เปลี่ยน workflow ของ pointer/touch
-
-## การทดสอบ
-
-- `tests.test_http_integration.LocalHTTPIntegrationTests.test_workspace_pages_expose_keyboard_skip_links_and_landmarks` PASS
-- `node --check web/app.js` PASS
-- `node --check web/dashboard.js` PASS
-- `git diff --check` PASS
-
-## Known limitations
-
-- ยังไม่ได้รับรอง WCAG 2.2 AA ทั้งระบบ
-- ยังไม่มี screen-reader audit, automated axe scan หรือการทดสอบ keyboard interaction ด้วย browser จริงใน environment นี้
-- Dynamic controls ที่สร้างจาก JavaScript ต้องผ่าน audit แยกตาม workflow
+## หลักฐานทดสอบ
+- Chromium 148 + Playwright 1.60 + axe-core 4.14.1
+- Browser E2E: **15/15 PASS**
+- axe WCAG 2.2 AA / best-practice: 0 violations บน Project Library, Board fit view และ core dialogs
+- ตรวจ Story, Bible, Continuity, Screenplay, Storyboard, Story Assistant, Export, Agent Review, Asset Browser, Cut, Backup และ Live dialogs
+- Keyboard skip-link focus, named controls, reduced motion และ mobile overflow ผ่าน
+## ข้อจำกัดที่เปิดเผย
+- ยังไม่ได้ทำ manual VoiceOver screen-reader session หรือ NVDA บน Windows
+- axe เป็น automated audit ไม่ใช่ WCAG certification หรือการทดสอบ usability กับผู้พิการ
+- ก่อนประกาศรับรอง accessibility อย่างเป็นทางการ ควรให้ผู้ใช้ VoiceOver/NVDA ตรวจ workflow หลักอีกครั้ง

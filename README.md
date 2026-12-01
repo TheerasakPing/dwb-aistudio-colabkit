@@ -4,11 +4,18 @@
 
 เปิดกระดานและลองตัวอย่างได้บนเครื่องที่ไม่มีการ์ดจอ ตัว Kit ไม่ต้องใช้ AI API key ส่วนการเรนเดอร์ใช้ GPU ในบัญชี Colab ของคุณ
 
+## คู่มือและสถานะการตรวจรับ
+- [ติดตั้ง / สำรอง / กู้คืน](docs/INSTALLATION_RECOVERY_TH.md)
+- [Phase 6 Release Checklist](docs/PHASE6_6_PRODUCTION_RELEASE_TH.md)
+- [Roadmap และหลักฐาน Phase 6](docs/AI_FILM_STUDIO_ROADMAP_TH.md)
+- [Changelog](CHANGELOG.md)
+
+
 ![กระดานทีเซอร์เว้นท่อนสองไว้ให้ฉัน แสดงลำดับช็อตด้านซ้าย และเส้นเชื่อมจาก First Frame ไปยังการ์ดช็อตพร้อมภาพตัวอย่าง](docs/board-preview.jpg)
 
 ## เปิดกระดานครั้งแรกบน Windows
 
-1. ติดตั้ง **Python 3.10 ขึ้นไป** ให้เรียกคำสั่ง `python` ได้
+1. ติดตั้ง **Python 3.11 ขึ้นไป** ให้เรียกคำสั่ง `python` ได้
 2. บน GitHub กด **Code → Download ZIP** แล้วแตกไฟล์ทั้งโฟลเดอร์ หรือใช้ `git clone` เปิด PowerShell ในโฟลเดอร์ที่มี `Open-Board.cmd`
 3. ติดตั้งตัวอ่านภาพครั้งแรก แล้วเปิดกระดานด้วยสองคำสั่งนี้
 

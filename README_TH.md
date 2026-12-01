@@ -1,6 +1,13 @@
 # DWB Colab Kit · เว็บกระดานเตรียมงาน
 
-บน Windows แตก ZIP ทั้งโฟลเดอร์ ติดตั้ง Python 3.10 ขึ้นไป แล้วรัน `python -m pip install -r requirements.txt` หนึ่งครั้งเพื่อติดตั้ง Pillow สำหรับภาพ, jsonschema สำหรับตรวจสอบ Project Manifest และ ReportLab สำหรับสร้าง PDF ดับเบิลคลิก **Open-Board.cmd** เพื่อเปิดเว็บแอปในเบราว์เซอร์ ให้หน้าต่างโปรแกรมทำงานไว้ระหว่างใช้ ถ้าเปิดไว้แล้ว เข้าสู่ [เว็บกระดาน](http://127.0.0.1:4197/) ได้เลย บนระบบอื่นใช้ `python app.py --open`
+บน Windows แตก ZIP ทั้งโฟลเดอร์ ติดตั้ง Python 3.11 ขึ้นไป แล้วรัน `python -m pip install -r requirements.txt` หนึ่งครั้งเพื่อติดตั้ง Pillow สำหรับภาพ, jsonschema สำหรับตรวจสอบ Project Manifest และ ReportLab สำหรับสร้าง PDF ดับเบิลคลิก **Open-Board.cmd** เพื่อเปิดเว็บแอปในเบราว์เซอร์ ให้หน้าต่างโปรแกรมทำงานไว้ระหว่างใช้ ถ้าเปิดไว้แล้ว เข้าสู่ [เว็บกระดาน](http://127.0.0.1:4197/) ได้เลย บนระบบอื่นใช้ `python app.py --open`
+
+## คู่มือและสถานะการตรวจรับ
+- [ติดตั้ง / สำรอง / กู้คืน](docs/INSTALLATION_RECOVERY_TH.md)
+- [Phase 6 Release Checklist](docs/PHASE6_6_PRODUCTION_RELEASE_TH.md)
+- [Roadmap และหลักฐาน Phase 6](docs/AI_FILM_STUDIO_ROADMAP_TH.md)
+- [Changelog](CHANGELOG.md)
+
 
 ## Story Workspace และ AI Story Assistant
 

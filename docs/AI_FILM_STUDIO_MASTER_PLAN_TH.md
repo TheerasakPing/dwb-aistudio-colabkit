@@ -206,12 +206,15 @@ Exit: project produces a validated final master with approved source takes and r
 Exit: local bounded agent tasks complete with revision-pinned evidence, human review and no unauthorized side effects. See [Phase 5 acceptance report](PHASE5_AI_DIRECTOR_MULTI_AGENT_TH.md).
 
 ### Phase 6 — Production Release
-- [ ] UX and localization polish
-- [ ] Performance and resource profiling
-- [ ] Security review and threat-model closure
-- [ ] Cross-platform install/upgrade/data-preservation tests
-- [ ] Release notes, checksums and recovery guide
-Exit: release candidate passes platform matrix and preserves user data during upgrade.
+- [x] UX/localization implementation and automated Thai/English browser coverage
+- [x] Performance profiling for small/medium/large-stress workloads on macOS ARM64
+- [x] Dependency/static security audits and documented local threat model
+- [x] Backup/restore and migration/rollback lifecycle tests on real bundled examples
+- [x] Release notes, changelog, installation and recovery guide
+- [ ] Final GitHub Actions matrix on pushed candidate (Ubuntu/Windows/macOS × Python 3.11/3.12; 6 jobs)
+- [ ] Manual VoiceOver/NVDA and Thai terminology sign-off
+- [ ] User approval before merge/tag/release
+Exit: final CI matrix passes, human accessibility/language sign-offs are recorded, and the user approves release. Real Colab GPU render remains a separate Phase 3 gate.
 
 ## 7. Architecture Principles
 - Local-first application; local project files are the source of truth.

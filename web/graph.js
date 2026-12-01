@@ -15,7 +15,7 @@ const shotPicture=input=>input.first_frame||input.references[0]?.image;
 const thumbUrl=path=>url()+'/cover/'+encodeURIComponent(path.split('/').pop());
 
 function expandPhotoButton(path,label){
-  const title=esc('ขยายภาพ · '+label);
+  const title=esc(window.t('uiExpandImage')+' · '+label);
   return '<button type="button" class="expand-photo" data-expand-photo="'+esc(path)+'" data-image-label="'+esc(label)+'" aria-label="'+title+'" title="'+title+'">'+
     '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>';
 }
@@ -43,7 +43,7 @@ function graphMarkup(){
   function port(attr,value,title,side){
     return '<button type="button" class="port '+side+'" '+attr+'="'+esc(value)+'" aria-label="'+esc(title)+'" title="'+esc(title)+'"></button>';
   }
-  let html='<svg id="cables" aria-label="เส้นเชื่อมบนกระดาน"></svg>';
+  let html='<svg id="cables" aria-label="'+window.t('uiCableAria')+'"></svg>';
   let mediaRow=0,frameRow=0;
   for(const [key,r] of nodes){
     const outgoing=graph.edges.filter(e=>e.source===key);
@@ -63,36 +63,36 @@ function graphMarkup(){
       pos=[746,26+frameRow++*420];
     }else pos=[22,26+mediaRow++*189];
     const side=horizontal?(ff?'south':'north'):(ff?'left':'right');
-    const image='<div class="photo-wrap"><button type="button" class="media-photo" data-ref="'+esc(r.image)+'" title="ดูภาพและช็อตที่ใช้"><img src="'+esc(thumbUrl(r.image))+'" alt="'+esc(r.label)+'"></button>'+expandPhotoButton(r.image,r.label)+'</div>';
-    const detail='<div class="media-info"><strong>'+esc(r.label)+'</strong><small>'+esc([...new Set(targets)].join(' · ')||'ยังไม่ได้ผูกช็อต')+'</small></div>';
+    const image='<div class="photo-wrap"><button type="button" class="media-photo" data-ref="'+esc(r.image)+'" title="'+window.t('uiViewImageShots')+'"><img src="'+esc(thumbUrl(r.image))+'" alt="'+esc(r.label)+'"></button>'+expandPhotoButton(r.image,r.label)+'</div>';
+    const detail='<div class="media-info"><strong>'+esc(r.label)+'</strong><small>'+esc([...new Set(targets)].join(' · ')||window.t('uiNotLinkedShot'))+'</small></div>';
     const kinds=new Set(outgoing.map(e=>e.kind));
     const pinStyle=kinds.size===2?'mixed-pin':kinds.has('context')?'context-pin':'';
-    html+=panel(key,pos,'media-card '+(ff?'ff-card':'source-card'),ff?'First Frame':refRoles[r.role],image+detail+port('data-out',key,'ลากเพื่อผูก '+r.label,side+' '+pinStyle));
+    html+=panel(key,pos,'media-card '+(ff?'ff-card':'source-card'),ff?'First Frame':refRoles[r.role],image+detail+port('data-out',key,window.t('uiDragToLink')+' '+r.label,side+' '+pinStyle));
   }
   shots.forEach((s,i)=>{
     const input=raw[s.id];
     const edges=graph.edges.filter(e=>e.target===s.id);
     const pic=shotPicture(input),refCount=Number(Boolean(input.first_frame))+input.references.length;
-    const imageLabel=(input.first_frame?'เปิด First Frame':'เปิดภาพอ้างอิง')+' · '+s.id;
-    const poster=pic?'<button type="button" class="shot-poster" data-ref="'+esc(pic)+'" aria-label="'+esc(imageLabel)+'" title="'+esc(imageLabel)+'"><img src="'+esc(thumbUrl(pic))+'" alt=""></button>':'<div class="shot-poster no-picture">ยังไม่ได้ผูกภาพ</div>';
+    const imageLabel=(input.first_frame?window.t('uiOpenFirstFrame'):window.t('uiOpenReferenceImage'))+' · '+s.id;
+    const poster=pic?'<button type="button" class="shot-poster" data-ref="'+esc(pic)+'" aria-label="'+esc(imageLabel)+'" title="'+esc(imageLabel)+'"><img src="'+esc(thumbUrl(pic))+'" alt=""></button>':'<div class="shot-poster no-picture">'+window.t('uiNoImageLinked')+'</div>';
     const header='<div class="shot-visual">'+poster+(pic?expandPhotoButton(pic,s.id+' · '+s.title):'')+'<span class="shot-state" hidden></span></div>'+
-      '<div class="shot-name"><h3>'+esc(s.title)+'</h3><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
+      '<div class="shot-name"><h2>'+esc(s.title)+'</h2><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
     const chips=edges.map(e=>{
-      const node=graph.nodes[e.source],type=e.kind==='input'?'ส่งเข้า H3':'ความต่อเนื่อง';
+      const node=graph.nodes[e.source],type=e.kind==='input'?window.t('uiSendToH3'):window.t('uiContinuity');
       const kindLabel=e.kind==='input'?'H3':'Context';
-      const label=esc(type+' · '+node.label);
+      const label=esc(kindLabel+' · '+type+' · '+node.label);
       return '<button type="button" class="edge-chip '+e.kind+'" data-source-jump="'+esc(e.source)+'" data-edge-kind="'+e.kind+'" aria-label="'+label+' · ไปที่การ์ดต้นทาง" title="'+label+'"><img src="'+esc(thumbUrl(node.image))+'" alt=""><span>'+kindLabel+'</span></button>';
     }).join('');
     const actions='<div class="shot-tools"><div class="source-chips">'+chips+'</div><div class="shot-actions">'+
       shotAction('raw','data-raw',s.id,'Raw prompt / ref ('+refCount+')')+
-      shotAction('takes','data-live-shot',s.id,'ดูเทค',past)+shotAction('edit','data-edit',s.id,'แก้ช็อต',past)+'</div></div>';
+      shotAction('takes','data-live-shot',s.id,window.t('uiViewTake'),past)+shotAction('edit','data-edit',s.id,window.t('uiEditShot'),past)+'</div></div>';
     html+=panel(s.id,horizontal?[shotX(i),246]:[295,26+i*420],'shot-node',s.id+' · MiniMax H3',
-      header+actions+port('data-in','context','อ้างอิงความต่อเนื่องบนกระดาน',horizontal?'south context':'left context')+
-      port('data-in','input','ส่งภาพเข้า H3',horizontal?'north':'right')+
-      port('data-in','input','ส่งภาพเข้า H3',horizontal?'south secondary':'left secondary'));
+      header+actions+port('data-in','context',window.t('uiBoardContinuityContext'),horizontal?'south context':'left context')+
+      port('data-in','input',window.t('uiSendImageH3'),horizontal?'north':'right')+
+      port('data-in','input',window.t('uiSendImageH3'),horizontal?'south secondary':'left secondary'));
   });
-  html+=panel('@script',horizontal?[-240,246]:[22,46+mediaRow*189],'script-card','บทของโปรเจกต์',
-    '<div class="content"><p class="excerpt">'+esc(event.script)+'</p><button data-edit="@script">เปิดบท</button></div>');
+  html+=panel('@script',horizontal?[-240,246]:[22,46+mediaRow*189],'script-card',window.t('uiProjectScript'),
+    '<div class="content"><p class="excerpt">'+esc(event.script)+'</p><button data-edit="@script">'+window.t('uiOpenScript')+'</button></div>');
   return html;
 }
 
@@ -129,6 +129,9 @@ function drawCables(){
     path.setAttribute('d',pathBetween(pinPoint(output),pinPoint(input),side));
     path.setAttribute('class','wire '+edge.kind);path.dataset.source=edge.source;path.dataset.target=edge.target;
     const hit=path.cloneNode();hit.setAttribute('class','wire-hit');
+    const length=path.getTotalLength(),trim=Math.min(18,length/3);
+    hit.setAttribute('stroke-dasharray',Math.max(1,length-2*trim)+' '+length);
+    hit.setAttribute('stroke-dashoffset',String(-trim));
     hit.addEventListener('click',()=>edgeDialog(edge));
     layer.append(path,hit);
   }
@@ -149,9 +152,9 @@ function paintLinks(key){
 }
 function edgeDialog(edge){
   const v=live, media=event.graph.nodes[edge.source];
-  modal('เส้นเชื่อม '+edge.target,'<p>'+esc(media.label)+' → '+esc(edge.target)+'</p><p>'+
-    (edge.kind==='input'?'ส่งภาพเข้า MiniMax H3':'ใช้ตรวจความต่อเนื่องบนกระดาน')+'</p>',
-    past?'':'ถอดเส้นนี้',()=>mutate({op:'disconnect',...edge},v));
+  modal(window.t('uiConnection')+' '+edge.target,'<p>'+esc(media.label)+' → '+esc(edge.target)+'</p><p>'+
+    (edge.kind==='input'?window.t('uiSendMiniMax'):window.t('uiUseContinuityReview'))+'</p>',
+    past?'':window.t('uiDisconnect'),()=>mutate({op:'disconnect',...edge},v));
 }
 function rawDialog(key){
   const data=event.raw[key];
@@ -163,8 +166,8 @@ function rawDialog(key){
   const photos=media.map(([label,path])=>'<figure><a href="'+esc(url()+'/'+path)+'" target="_blank" rel="noopener"><img class="preview" alt="'+esc(label)+'" src="'+esc(url()+'/'+path)+'"></a><figcaption>'+esc(label)+'</figcaption></figure>').join('');
   modal('MiniMax H3 · '+key,'<h3>Raw prompt</h3><pre class="raw-full">'+promptMarkup(prompt)+'</pre>'+
     '<h3>Raw ref</h3>'+photos+'<pre class="raw-full">'+esc(JSON.stringify(bindings,null,2))+'</pre>'+
-    '<button id="copyRaw" type="button">คัดลอก JSON</button><h3>เส้นที่ผูกไว้</h3>'+
-    edges.map((e,i)=>'<button type="button" class="histrow" data-edge="'+i+'">'+esc(event.graph.nodes[e.source].label)+' · '+(e.kind==='input'?'ส่ง H3':'ความต่อเนื่อง')+'</button>').join(''),'',null);
+    '<button id="copyRaw" type="button">'+window.t('uiCopyJson')+'</button><h3>'+window.t('uiLinkedEdges')+'</h3>'+
+    edges.map((e,i)=>'<button type="button" class="histrow" data-edge="'+i+'">'+esc(event.graph.nodes[e.source].label)+' · '+(e.kind==='input'?window.t('uiSendToH3'):window.t('uiContinuity'))+'</button>').join(''),'',null);
   $('editor').classList.add('wide');
   $('copyRaw').onclick=async()=>{const json=JSON.stringify(data,null,2);try{await navigator.clipboard.writeText(json);$('copyRaw').textContent=window.t('copyRaw');}catch{let box=$('copySource');if(!box){box=document.createElement('textarea');box.id='copySource';box.readOnly=true;$('copyRaw').after(box);}box.value=json;box.focus();box.select();}};
   $('fields').onclick=e=>{const n=e.target.closest('[data-edge]');if(n)edgeDialog(edges[Number(n.dataset.edge)]);};
@@ -212,10 +215,10 @@ function setupGraph(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')clear();});
   $('newAsset').onclick=()=>{
     const v=live;
-    modal('เพิ่มการ์ดภาพ',field('label','ชื่อการ์ด')+options('type','ประเภทภาพ',refRoles,'character_reference')+
-      '<label>ไฟล์ภาพ<input type="file" id="assetFile" required accept="image/png,image/jpeg,image/webp"></label>',
-      'เพิ่มบนกระดาน',async()=>{
-        const f=$('assetFile').files[0];if(f.size>22*1024*1024)throw Error('เลือกรูปขนาดไม่เกิน 22 MB');
+    modal(window.t('uiAddImageCard'),field('label',window.t('uiCardName'))+options('type',window.t('uiImageType'),refRoles,'character_reference')+
+      '<label>'+window.t('uiImageFile')+'<input type="file" id="assetFile" required accept="image/png,image/jpeg,image/webp"></label>',
+      window.t('uiAddToBoard'),async()=>{
+        const f=$('assetFile').files[0];if(f.size>22*1024*1024)throw Error(window.t('uiImage22Limit'));
         await mutate({op:'add_asset',label:val('label'),role:val('type'),upload:await readUpload(f)},v);
       });
   };

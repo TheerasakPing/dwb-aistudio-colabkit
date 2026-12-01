@@ -131,43 +131,51 @@
 
 ### Phase 6 — UX, Reliability & Release
 
-- [x] 6.1 Runtime Diagnostics & Actionable Errors
-- [~] 6.2 Keyboard Navigation & Reduced Motion — baseline improvements complete; full WCAG/browser audit remains
-- [~] 6.3 Thai / English Localization — shared locale controller + Project Library slice; full UI coverage/E2E remains
-- [ ] 6.4 Performance & Security Review
-- [ ] 6.5 Backup / Migration / Upgrade Matrix
-- [ ] 6.6 Production Release
+- [x] 6.1 Runtime Diagnostics & Actionable Errors — diagnostics, safe logs, 291/291 regression
+- [x] 6.2 Accessibility — keyboard, reduced motion, axe/Chromium E2E; manual VoiceOver/NVDA remains a human sign-off
+- [x] 6.3 Thai / English Localization — runtime/static key coverage and major-workspace bilingual E2E
+- [x] 6.4 Performance & Security — pip-audit, npm audit, Bandit and small/medium/large-stress profiling
+- [x] 6.5 Backup / Migration — local real-example lifecycle tests; cross-platform CI still pending
+- [~] 6.6 Production Release — docs/changelog/recovery guide prepared; final CI and human sign-offs pending
 
 **Phase 6.1 — Runtime Diagnostics & Actionable Errors**
 - [x] Read-only `/api/diagnostics` ตรวจ runtime/workspace/FFmpeg/loopback โดยไม่เปิดเผย path หรือ secrets
-- [x] Server-side request/error logging แบบไม่บันทึก payload และ generic HTTP 500 ที่ไม่เผย internal details
-- [x] Dashboard มีลิงก์ Diagnostics; HTTP integration 36/36 PASS; full regression 268/268 PASS
+- [x] Server-side request/error logging ไม่บันทึก payload และ generic HTTP 500 ไม่เผย internal details
+- [x] Full regression 291/291 บน Python 3.11 และ 3.12; diagnostics performance profile 7 iterations
 - รายละเอียด: [Phase 6.1 Diagnostics](PHASE6_1_DIAGNOSTICS_TH.md)
 
-**Phase 6.2 — Keyboard Navigation & Reduced Motion**
-- [x] Skip links สำหรับ Dashboard/Board และ focus targets ที่ใช้งานได้ด้วย keyboard
-- [x] Accessible name/region สำหรับ Board Canvas และ Project Grid
-- [x] Global reduced-motion support; static/HTTP accessibility smoke check PASS
+**Phase 6.2 — Accessibility**
+- [x] Skip links, focus targets, accessible landmarks และ global reduced-motion
+- [x] axe-core WCAG 2.2 AA/best-practice scan ผ่าน Project Library, Board fit view และ dialogs
+- [x] Browser E2E 15/15; visible Board targets ≥24 CSS px ที่ normal zoom; mobile overflow ผ่าน
+- [ ] Manual VoiceOver/NVDA screen-reader review ก่อน release
 - รายละเอียด: [Phase 6.2 Accessibility](PHASE6_2_ACCESSIBILITY_TH.md)
 
-**Phase 6.3 — Thai / English Localization (Increment 1)**
-- [x] Language selector + persistent UI preference + locale event API
-- [x] Dashboard shell และ primary static controls สลับภาษาได้
-- [x] Localization bundle route + HTTP test
-- [ ] แปล dynamic forms, Story Bible, Agent QC, Story Assistant, Timeline, Live Colab/Drive ให้ครบ
+**Phase 6.3 — Thai / English Localization**
+- [x] Static HTML/runtime translation keys ครบทั้งสองภาษา รวม keys ที่เพิ่มผ่าน Object.assign()
+- [x] Story, Bible, Continuity, Screenplay, Storyboard, Assistant, Export, Agent Review, Asset Browser, Cut, Backup และ Live UI
+- [x] Locale persistence, document title, dynamic labels, UTF-8/mojibake scan และ desktop/mobile E2E
 - รายละเอียด: [Phase 6.3 Localization](PHASE6_3_LOCALIZATION_TH.md)
 
-**งาน Phase 6 ที่เหลือ**
-- [ ] UI ภาษาไทย/อังกฤษครบทุกหน้าและทุกสถานะ
-- [ ] Responsive layout และ keyboard accessibility audit เต็มรูปแบบ
-- [ ] Logging, diagnostics และ actionable errors
-- [ ] Automated tests + CI (lint, syntax, unit, smoke)
-- [ ] Backup/restore และ migration test
-- [ ] Performance profiling ด้วย project ขนาดเล็ก/กลาง/ใหญ่
-- [ ] คู่มือติดตั้ง Windows/macOS/Linux และ troubleshooting
-- [ ] Release checklist, versioning และ changelog
+**Phase 6.4 — Performance & Security**
+- [x] pip-audit: 0 known vulnerabilities; npm audit: 0 vulnerabilities; Bandit: 0 medium/high findings
+- [x] Security contract tests 8/8; no secrets/payload logging; loopback/path/archive/process safeguards
+- [x] Performance profiles: 1-shot small, 6-shot medium, 120-shot synthetic large stress workload
+- รายละเอียด: [Phase 6.4 Performance & Security](PHASE6_4_PERFORMANCE_SECURITY_TH.md)
 
-**ผ่านเมื่อ:** clean install, upgrade, backup/restore และ E2E workflow ผ่านบนระบบปฏิบัติการที่ประกาศรองรับ
+**Phase 6.5 — Backup / Migration / Upgrade**
+- [x] Backup verify/restore and manifest migration plan/apply/rollback lifecycle tests
+- [x] Full regression 291/291 on Python 3.11 and 3.12; clean virtualenv installs verified
+- [ ] Final GitHub Actions OS/Python matrix on pushed commit
+- รายละเอียด: [Phase 6.5 Backup & Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)
+
+**Phase 6.6 — Production Release**
+- [x] Changelog, installation/recovery guide, evidence reports and release checklist
+- [ ] Final CI matrix, manual screen-reader and Thai proofread sign-off
+- [ ] User approval before merge/tag/release; no release tag has been created
+- รายละเอียด: [Phase 6.6 Production Release](PHASE6_6_PRODUCTION_RELEASE_TH.md)
+
+**ผ่านเมื่อ:** final CI matrix passes, human accessibility/language sign-offs are recorded, and the user approves the release. Real Colab GPU acceptance remains a separate Phase 3 gate.
 
 ## Phase 5 — AI Director & Multi-Agent
 

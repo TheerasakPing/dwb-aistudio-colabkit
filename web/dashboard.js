@@ -28,14 +28,14 @@ function projectCard(p) {
   const frames = p.covers.length<2 ? '' : '<div class="filmstrip" role="group" aria-label="'+window.t('chooseFrame')+' '+name+'">'+p.covers.map((_,i)=>
     '<button type="button" data-frame="'+i+'" aria-label="'+window.t('viewFrame')+' '+(i+1)+' · '+name+'" aria-pressed="'+(i===index)+'"><img alt="" src="'+esc(coverUrl(p,i))+'"></button>').join('')+'</div>';
   const when = new Date(p.updated*1000).toLocaleDateString(window.getLocale?.()==='en'?'en-US':'th-TH', {day:'numeric',month:'short',year:'2-digit'});
-  const status = p.shots ? (window.t ? window.t(p.status) : labels[p.status]) : (window.t ? window.t('draft') : 'ร่าง');
+  const status = p.shots ? (window.t ? window.t(p.status) : labels[p.status]) : (window.t ? window.t('draft') : window.t('uiDraft'));
   const duration = Math.floor(p.seconds/60) + ':' + String(p.seconds%60).padStart(2,'0');
-  return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'" aria-label="'+window.t('openBoardAria')+' '+name+'">'+
+  return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'">'+
     '<div class="contact-sheet covers-'+p.covers.length+'">'+(cover||'<span class="empty-cover">'+window.t('emptyCover')+'</span>')+'</div>'+
     '<span class="project-status" data-state="'+esc(p.status)+'">'+esc(status)+'</span>'+
     '<div class="poster-copy"><p class="tile-meta"><span>'+p.shots+' '+(window.t?window.t('shots'):'ช็อต')+'</span><span>'+duration+' '+(window.t?window.t('minutes'):'นาที')+'</span></p>'+
-    '<h2>'+name+'</h2><span class="open-caption">'+(window.t?window.t('openBoard'):'เปิดกระดาน')+' <b aria-hidden="true">↗</b></span></div></a>'+
-    '<div class="tile-foot">'+frames+'<span>'+(window.t?window.t('modified'):'แก้ไข')+' '+esc(when)+'</span><button type="button" data-manage="'+esc(p.id)+'" aria-label="'+(window.t?window.t('manage'):'จัดการ')+' '+name+'">'+(window.t?window.t('manage'):'จัดการ')+' <b aria-hidden="true">···</b></button></div></article>';
+    '<h2>'+name+'</h2><span class="open-caption">'+(window.t?window.t('openBoard'):window.t('uiOpenBoard'))+' <b aria-hidden="true">↗</b></span></div></a>'+
+    '<div class="tile-foot">'+frames+'<span>'+(window.t?window.t('modified'):window.t('uiModified'))+' '+esc(when)+'</span><button type="button" data-manage="'+esc(p.id)+'" aria-label="'+(window.t?window.t('manage'):window.t('uiManage'))+' '+name+'">'+(window.t?window.t('manage'):window.t('uiManage'))+' <b aria-hidden="true">···</b></button></div></article>';
 }
 
 function drawCatalog() {
@@ -131,7 +131,7 @@ async function loadBackupList() {
   const relevant = items.filter(item => item.project_id === projectId || (!item.project_id && item.name.startsWith(slug + '-')));
   $('backupList').innerHTML = relevant.length ? relevant.map(item =>
     '<article class="backup-item" data-backup="'+esc(item.name)+'"><div><strong>'+esc(item.name)+'</strong>'+
-    '<small>'+formatBackupBytes(item.bytes)+' · '+esc(new Date(item.updated*1000).toLocaleString('th-TH'))+'</small>'+
+    '<small>'+formatBackupBytes(item.bytes)+' · '+esc(new Date(item.updated*1000).toLocaleString(window.getLocale()==='en'?'en-US':'th-TH'))+'</small>'+
     '<span class="backup-verify" role="status"></span></div><div class="backup-actions">'+
     '<button type="button" data-verify="'+esc(item.name)+'">'+window.t('verify')+'</button>'+
     '<a href="/api/backups/'+encodeURIComponent(item.name)+'/download">'+window.t('download')+'</a>'+

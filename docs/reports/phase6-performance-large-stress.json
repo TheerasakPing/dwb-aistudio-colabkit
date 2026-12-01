@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-01T16:05:18.743118+00:00",
+  "source": "synthetic stress fixture expanded from examples/second-verse; read-only GET requests; no user data",
+  "project": "examples/phase6-large-fixture",
+  "project_shape": {
+    "shots": 120,
+    "assets": 13,
+    "asset_bytes": 25348641,
+    "history_revisions": 10
+  },
+  "iterations": 7,
+  "environment": {
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "architecture": "arm64",
+    "python": "3.11.18",
+    "cpu_count": 10,
+    "max_rss_bytes": 73875456
+  },
+  "server_startup_ms": 91.467,
+  "first_diagnostics_ms": 84.784,
+  "routes": {
+    "diagnostics": {
+      "samples_ms": [
+        58.33,
+        63.194,
+        69.199,
+        68.314,
+        59.695,
+        66.234,
+        74.751
+      ],
+      "median_ms": 66.234,
+      "p95_ms": 74.751,
+      "response_bytes": 386,
+      "http_status": 200
+    },
+    "project_catalog": {
+      "samples_ms": [
+        2.669,
+        1.233,
+        1.47,
+        1.162,
+        1.045,
+        1.132,
+        1.208
+      ],
+      "median_ms": 1.208,
+      "p95_ms": 2.669,
+      "response_bytes": 1365,
+      "http_status": 200
+    },
+    "board_graph": {
+      "samples_ms": [
+        35.155,
+        17.522,
+        18.353,
+        18.627,
+        18.039,
+        17.674,
+        21.029
+      ],
+      "median_ms": 18.353,
+      "p95_ms": 35.155,
+      "response_bytes": 406359,
+      "http_status": 200
+    },
+    "continuity": {
+      "samples_ms": [
+        19.435,
+        16.759,
+        13.502,
+        12.215,
+        14.249,
+        14.236,
+        12.994
+      ],
+      "median_ms": 14.236,
+      "p95_ms": 19.435,
+      "response_bytes": 58112,
+      "http_status": 200
+    },
+    "screenplay_outline": {
+      "samples_ms": [
+        12.18,
+        14.995,
+        12.71,
+        13.172,
+        12.31,
+        11.04,
+        13.479
+      ],
+      "median_ms": 12.71,
+      "p95_ms": 14.995,
+      "response_bytes": 418,
+      "http_status": 200
+    },
+    "asset_registry": {
+      "samples_ms": [
+        137.844,
+        120.141,
+        130.863,
+        136.267,
+        135.061,
+        174.254,
+        148.2
+      ],
+      "median_ms": 136.267,
+      "p95_ms": 174.254,
+      "response_bytes": 58669,
+      "http_status": 200
+    },
+    "agent_tasks": {
+      "samples_ms": [
+        6.371,
+        3.525,
+        2.355,
+        4.126,
+        2.552,
+        4.305,
+        4.357
+      ],
+      "median_ms": 4.126,
+      "p95_ms": 6.371,
+      "response_bytes": 33,
+      "http_status": 200
+    },
+    "history": {
+      "samples_ms": [
+        4.464,
+        3.672,
+        2.524,
+        4.326,
+        2.766,
+        4.144,
+        2.993
+      ],
+      "median_ms": 3.672,
+      "p95_ms": 4.464,
+      "response_bytes": 1601,
+      "http_status": 200
+    }
+  }
+}

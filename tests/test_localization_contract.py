@@ -28,7 +28,21 @@ class LocalizationContractTests(unittest.TestCase):
             block = re.search(rf'{language}:\s*\{{(.*?)\n    \}}', locale, re.S)
             self.assertIsNotNone(block, f'missing {language} dictionary')
             available = set(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", block.group(1)))
+            for assigned in re.findall(rf'Object\.assign\(dictionaries\.{language},\s*\{{(.*?)\}}\);', locale, re.S):
+                available.update(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", assigned))
             self.assertFalse(keys - available, f'{language} missing keys: {sorted(keys - available)}')
+
+    def test_every_runtime_translation_key_exists_in_both_languages(self):
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        sources = '\n'.join(path.read_text(encoding='utf-8') for path in (ROOT / 'web').glob('*.js'))
+        used = set(re.findall(r"window\.t\(['\"]([A-Za-z][A-Za-z0-9]*)['\"]\)", sources))
+        for language in ('th', 'en'):
+            block = re.search(rf'{language}:\s*\{{(.*?)\n    \}}', locale, re.S)
+            self.assertIsNotNone(block, f'missing {language} dictionary')
+            available = set(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", block.group(1)))
+            for assigned in re.findall(rf'Object\.assign\(dictionaries\.{language},\s*\{{(.*?)\}}\);', locale, re.S):
+                available.update(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", assigned))
+            self.assertFalse(used - available, f'{language} missing runtime keys: {sorted(used - available)}')
 
     def test_dashboard_card_counts_use_locale_dictionary(self):
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')

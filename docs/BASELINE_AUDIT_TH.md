@@ -80,7 +80,7 @@ Branch: `dev`
 
 รายการต่อไปนี้ห้ามถือว่าผ่านจนกว่าจะรันทดสอบจริง:
 
-- Python syntax/import บน Python 3.10+ และ dependency installation
+- Python syntax/import บน Python 3.11+ และ dependency installation
 - Board UI ใน Chrome/Edge และการทำงานบน macOS
 - การทำงานพร้อมกันระหว่าง browser กับ CLI
 - การกู้คืนเมื่อ process ถูก kill ระหว่าง commit/history write

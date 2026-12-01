@@ -31,7 +31,8 @@ def write_json(path, value):
 def request(path, data=None):
     req = Request(API+path, data=json.dumps(data).encode() if data is not None else None,
                   headers={"Content-Type":"application/json"})
-    with urlopen(req, timeout=45) as reply:
+    # B310 is suppressed: API is the fixed loopback-only ComfyUI endpoint.
+    with urlopen(req, timeout=45) as reply:  # nosec B310
         return json.load(reply)
 
 
@@ -73,7 +74,8 @@ def setup(report, recipe):
             raise RuntimeError("พื้นที่ runtime ไม่พอสำหรับ " + dest.name)
         report("ดาวน์โหลด " + dest.name)
         hasher = hashlib.sha256()
-        with urlopen(url, timeout=120) as response, partial.open("wb") as stream:
+        # B310 is suppressed: model URLs are pinned recipe constants; size and SHA-256 are checked.
+        with urlopen(url, timeout=120) as response, partial.open("wb") as stream:  # nosec B310
             for block in iter(lambda: response.read(4*1024**2), b""):
                 stream.write(block)
                 hasher.update(block)

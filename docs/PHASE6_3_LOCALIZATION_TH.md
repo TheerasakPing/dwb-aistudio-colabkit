@@ -1,29 +1,26 @@
-# Phase 6.3 — Thai / English Localization
+# Phase 6.3 — Thai / English Application-wide Localization
 
-สถานะ: IN PROGRESS — foundation และ Project Library slice implemented; complete application-wide localization is not yet claimed.
+สถานะ: **AUTOMATED COVERAGE VERIFIED**
 
-## สิ่งที่ทำใน slice นี้
+## สิ่งที่ส่งมอบ
+- Locale controller กลางใน `web/locale.js` รองรับ `th` และ `en`
+- Language selector จำค่าผ่าน `localStorage:dwb-ui-language`; fallback เป็นภาษาไทยเมื่อไม่มีค่า/อ่าน storage ไม่ได้
+- เปลี่ยน `html[lang]`, document title, labels, placeholders, tooltips และ accessible names ตาม locale
+- ส่ง `localechange` event ให้ Dashboard, Board, Live, Drive, Review Cut และ dynamic UI อัปเดตข้อความ
+- ครอบคลุม Project Library, Board, Story Overview, Story Bible, Continuity, Fountain/Screenplay, Storyboard, Story Assistant, Export, Agent Review, Asset Browser, Cut, Backup และ Live dialogs
+- แปล empty states, action labels, validation/status text ที่ถูกผูกกับ locale dictionary
+- ไม่แปล project title, screenplay, user content หรือข้อมูลที่ผู้ใช้สร้าง
 
-- เพิ่ม `web/locale.js` เป็น locale controller กลาง รองรับ `th` และ `en`
-- เพิ่มตัวเลือกภาษาใน Project Library; บันทึกค่าผ่าน `localStorage` key `dwb-ui-language` และ fallback เป็นภาษาไทยเมื่อไม่มีค่าหรือ storage ใช้งานไม่ได้
-- อัปเดต `<html lang>`, document title, `data-i18n`, placeholder และ accessible labels เมื่อเปลี่ยนภาษา
-- แปลข้อความหลักของ Project Library, สถานะว่าง, navigation, ปุ่มสำรอง/กู้คืน และคำศัพท์ UI ที่ใช้ร่วมกัน
-- ส่ง `localechange` event ให้โมดูล UI อื่นปรับข้อความสถานะตามภาษา; Live queue labels มี mapping ภาษาอังกฤษเบื้องต้น
-- ไม่แปล Story, screenplay, project title, user content หรือข้อมูลจากโปรเจกต์
+## หลักฐานทดสอบ
+- Static HTML keys และ runtime translation keys ต้องมีครบทั้งภาษาไทย/อังกฤษ รวม key ที่เพิ่มผ่าน `Object.assign()`
+- Locale persistence หลัง reload และ document title ไม่ซ้ำ: PASS
+- Chromium E2E ตรวจ major workspaces ภาษาไทยและอังกฤษ: PASS
+- Cut/Backup/Live dialogs สลับตามภาษาที่เลือก: PASS
+- Browser E2E รวม **15/15 PASS**; full regression **291/291 PASS** บน Python 3.11 และ 3.12
+- UTF-8 scan ใน `web/` ไม่พบ replacement character หรือ mojibake pattern
+- Mobile Project Library/Board ไม่มี horizontal overflow
 
-## การตรวจสอบ
-
-- `tests/test_localization_contract.py`: ตรวจ language selector, module load, locale persistence, event และ bilingual empty-state keys
-- JavaScript syntax checks สำหรับ `locale.js`, `app.js`, `dashboard.js`, `live.js`, `graph.js`, `review-cut.js`
-- Full regression และ cross-platform CI ต้องยืนยันกับ commit ที่รวมงานนี้ก่อนยกระดับสถานะ
-
-## ขอบเขตที่ยังเหลือ
-
-- แปลข้อความทุก dialog, forms, tooltips, validation errors, graph cards และ dynamic notifications
-- ตรวจ UI จริงทั้งภาษาไทย/อังกฤษด้วย Chromium E2E และตรวจการตัดคำ/overflow บน desktop/mobile
-- ตรวจความครบถ้วนของ accessibility labels และ plural/date/number formatting
-- เพิ่ม coverage test ที่ตรวจ key usage ทั้งแอป ไม่ใช่เฉพาะ Project Library
-
-## Acceptance gate
-
-ห้ามปิด Phase 6.3 จนกว่าข้อความ UI ที่ผู้ใช้มองเห็นทั้งหมดจะมีคำแปลครบ, ไม่มี key ตกหล่น, locale คงอยู่หลัง reload, UI E2E ผ่านทั้งสองภาษา และ CI ของ commit ล่าสุดผ่าน
+## ขอบเขตและข้อจำกัด
+- Automated coverage ยืนยัน key completeness และ rendered UI ใน workflow ที่ระบุ แต่ไม่ใช่การรับรองโดยนักแปลมืออาชีพ
+- ควรมี human proofreading รอบสุดท้ายสำหรับถ้อยคำเชิงภาพยนตร์/ศัพท์เฉพาะก่อนเผยแพร่
+- ชื่อโปรเจกต์และเนื้อหาที่ผู้ใช้เขียนคงเดิม ไม่ถูกแปลอัตโนมัติ
