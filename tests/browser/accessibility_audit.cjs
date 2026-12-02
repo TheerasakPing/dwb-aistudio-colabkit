@@ -172,10 +172,28 @@ async function scan(page, label) {
     await scan(page, 'board-th');
 
     await page.setViewportSize({ width: 390, height: 844 });
-    const horizontalOverflow = await page.evaluate(() =>
-      document.documentElement.scrollWidth > window.innerWidth + 1
-    );
-    if (horizontalOverflow) throw new Error('Board has horizontal page overflow at 390px viewport');
+    const overflowInfo = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      offenders: Array.from(document.querySelectorAll('body *')).map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+        };
+      }).filter(item => item.right > window.innerWidth + 1 || item.left < -1)
+        .sort((a, b) => b.right - a.right).slice(0, 20),
+    }));
+    if (overflowInfo.documentWidth > overflowInfo.viewport + 1) {
+      throw new Error('Board has horizontal page overflow at 390px viewport: ' + JSON.stringify(overflowInfo));
+    }
     await scan(page, 'board-mobile-th');
 
     await page.locator('#openCut').focus();
