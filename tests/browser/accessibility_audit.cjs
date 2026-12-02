@@ -33,7 +33,7 @@ async function auditUntranslatedThai(page, label) {
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       const value = node.nodeValue.trim();
-      if (!value || !/[\\u0E00-\\u0E7F]/.test(value) || parent.closest(excluded)) continue;
+      if (!value || !/[\u0E00-\u0E7F]/.test(value) || parent.closest(excluded)) continue;
       if (!parent.getClientRects().length) continue;
       found.push({ tag: parent.tagName.toLowerCase(), text: value.slice(0, 120) });
     }
