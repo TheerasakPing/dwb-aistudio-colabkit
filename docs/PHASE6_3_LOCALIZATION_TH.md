@@ -24,6 +24,14 @@
 - ตรวจความครบถ้วนของ accessibility labels และ plural/date/number formatting
 - เพิ่ม coverage test ที่ตรวจ key usage ทั้งแอป ไม่ใช่เฉพาะ Project Library
 
+## Latest localization audit evidence (2026-12-02)
+
+- The browser audit on commit `8153bab495af905ac741f11be5ccc53386d34361` switched the Project Library to English, reloaded, and confirmed the preference persisted.
+- The visible Project Library English scan found zero Thai text nodes.
+- The browser run stopped at the Board canvas visibility failure before checking Board, Timeline and the remaining workspaces.
+- Modal audits currently collect untranslated Thai text as diagnostic samples rather than failing the run. This is not sufficient for final acceptance; each remaining static UI label must be translated or explicitly classified as user-authored content before the phase can close.
+- Commits `d054899` and `dc8936e` address the Board layout and improve diagnostics, but no full latest-HEAD browser result is available yet.
+
 ## Acceptance gate
 
 ห้ามปิด Phase 6.3 จนกว่าข้อความ UI ที่ผู้ใช้มองเห็นทั้งหมดจะมีคำแปลครบ, ไม่มี key ตกหล่น, locale คงอยู่หลัง reload, UI E2E ผ่านทั้งสองภาษา และ CI ของ commit ล่าสุดผ่าน
