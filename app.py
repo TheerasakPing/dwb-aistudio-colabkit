@@ -349,15 +349,23 @@ class Handler(BaseHTTPRequestHandler):
         # Request bodies, query strings and project paths are intentionally not logged.
         pass
 
+    def send_security_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+
     def send_data(self, code, data, mime, download_name=None):
         self.send_response(code)
+        self.send_security_headers()
         self.send_header("Content-Type", mime)
         if download_name:
             self.send_header("Content-Disposition", f'attachment; filename="{download_name}"')
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options","nosniff")
-        self.send_header("Content-Security-Policy","default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; base-uri 'self'; form-action 'self'; connect-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; object-src 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -733,17 +741,17 @@ class Handler(BaseHTTPRequestHandler):
                     end = min(int(match[2]),end) if match[2] else end
                 if not match or start > end:
                     self.send_response(416)
+                    self.send_security_headers()
                     self.send_header("Content-Range",f"bytes */{size}")
                     self.send_header("Cache-Control", "no-store")
-                    self.send_header("X-Content-Type-Options", "nosniff")
                     self.end_headers()
                     return
             self.send_response(206 if header else 200)
+            self.send_security_headers()
             self.send_header("Content-Type","video/mp4")
             self.send_header("Accept-Ranges","bytes")
             self.send_header("Content-Length",str(end-start+1))
             self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
             if header:
                 self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
             self.end_headers()
@@ -759,6 +767,7 @@ class Handler(BaseHTTPRequestHandler):
     def send_backup(self, path):
         size = path.stat().st_size
         self.send_response(200)
+        self.send_security_headers()
         self.send_header("Content-Type", "application/zip")
         self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
         self.send_header("Content-Length", str(size))
