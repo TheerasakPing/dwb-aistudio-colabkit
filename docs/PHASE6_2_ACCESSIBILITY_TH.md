@@ -17,6 +17,15 @@
 - `node --check web/dashboard.js` PASS
 - `git diff --check` PASS
 
+## Latest browser audit evidence (2026-12-02)
+
+- Workflow run #111 tested commit `8153bab495af905ac741f11be5ccc53386d34361`.
+- Project Library English page: axe scan reported 41 passes and zero violations; the English UI scan found zero visible Thai text nodes.
+- The run then failed because Chromium resolved `#canvas[role="region"]` but considered it not visible. The later Board/dialog/mobile scans did not run, and the backup/restore browser E2E step was skipped.
+- Commit `d054899f407a200d0b549e578d8db27ff6ec9bca` adds explicit grid row sizing for the non-home workspace.
+- Commit `dc8936e0088bc6be208161cfc58a8607614e3fda` improves the browser test to wait for a non-zero visible Board layout and report computed layout diagnostics if it fails.
+- These follow-up commits have not yet received a same-HEAD successful browser CI result.
+
 ## Known limitations
 
 - ยังไม่ได้รับรอง WCAG 2.2 AA ทั้งระบบ
