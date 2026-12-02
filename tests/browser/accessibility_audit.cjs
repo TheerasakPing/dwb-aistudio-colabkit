@@ -223,8 +223,37 @@ async function scan(page, label) {
       throw new Error('Timeline trigger is not keyboard-operable: ' + JSON.stringify(cutTriggerState));
     }
     await cutTrigger.focus();
-    const focusedTrigger = await page.evaluate(() => document.activeElement?.id);
-    if (focusedTrigger !== 'openCut') {
+    const focusedTrigger = await page.evaluate(() => {
+      const active = document.activeElement;
+      const ancestors = [];
+      let element = document.querySelector('#openCut');
+      while (element) {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        ancestors.push({
+          tag: element.tagName,
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          hidden: element.hidden,
+          inert: element.inert,
+          ariaHidden: element.getAttribute('aria-hidden'),
+          display: style.display,
+          visibility: style.visibility,
+          pointerEvents: style.pointerEvents,
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        });
+        element = element.parentElement;
+      }
+      return {
+        id: active?.id,
+        tag: active?.tagName,
+        className: typeof active?.className === 'string' ? active.className : '',
+        isTrigger: active === document.querySelector('#openCut'),
+        ancestors,
+      };
+    });
+    if (!focusedTrigger.isTrigger) {
       throw new Error('Timeline trigger did not receive keyboard focus: ' + JSON.stringify({ focusedTrigger, cutTriggerState }));
     }
     await page.keyboard.press('Enter');
