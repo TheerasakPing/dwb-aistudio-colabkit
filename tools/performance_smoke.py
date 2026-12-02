@@ -16,7 +16,11 @@ from pathlib import Path
 import sys
 from urllib.request import urlopen
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path.cwd().resolve()
+if not (ROOT / "app.py").is_file():
+    ROOT = Path(__file__).resolve().parents[1]
+if not (ROOT / "app.py").is_file():
+    raise SystemExit(f"Repository root does not contain app.py: {ROOT}")
 sys.path.insert(0, str(ROOT))
 
 import app
