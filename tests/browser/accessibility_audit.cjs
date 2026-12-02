@@ -1,0 +1,162 @@
+'use strict';
+
+const { spawn } = require('child_process');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const workspace = path.resolve(__dirname, '../..');
+const port = Number(process.env.DWB_E2E_PORT || 4198);
+const baseURL = process.env.DWB_E2E_BASE_URL || 'http://127.0.0.1:' + port;
+const python = process.env.PYTHON || 'python';
+const violations = [];
+let server;
+
+async function waitForServer(child) {
+  const deadline = Date.now() + 45000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error('Application server exited with code ' + child.exitCode);
+    try {
+      const response = await fetch(baseURL + '/api/diagnostics');
+      if (response.ok) return;
+    } catch (_) { /* server is still starting */ }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error('Application server did not become ready at ' + baseURL);
+}
+
+async function scan(page, label) {
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const result = await page.evaluate(async () => window.axe.run(document, {
+    runOnly: {
+      type: 'tag',
+      values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+    },
+  }));
+  const summary = {
+    page: label,
+    passes: result.passes.length,
+    incomplete: result.incomplete.length,
+    violations: result.violations.map(item => ({
+      id: item.id,
+      impact: item.impact,
+      help: item.help,
+      nodes: item.nodes.length,
+      targets: item.nodes.slice(0, 8).map(node => node.target),
+    })),
+  };
+  violations.push(...summary.violations.map(item => ({ page: label, ...item })));
+  console.log(JSON.stringify({ accessibility: summary }, null, 2));
+  return summary;
+}
+
+(async () => {
+  if (!process.env.DWB_E2E_BASE_URL) {
+    server = spawn(python, ['app.py', '--workspace', workspace, '--port', String(port)], {
+      cwd: workspace,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, PYTHONUNBUFFERED: '1' },
+    });
+    let serverOutput = '';
+    server.stdout.on('data', chunk => { serverOutput += chunk.toString(); });
+    server.stderr.on('data', chunk => { serverOutput += chunk.toString(); });
+    await waitForServer(server);
+  }
+
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: 'reduce',
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  try {
+    await page.goto(baseURL, { waitUntil: 'networkidle' });
+    if (await page.locator('html').getAttribute('lang') !== 'th') {
+      throw new Error('Thai document language is not declared');
+    }
+
+    await page.keyboard.press('Tab');
+    const firstFocus = await page.evaluate(() => ({
+      id: document.activeElement.id,
+      className: document.activeElement.className,
+      href: document.activeElement.getAttribute('href'),
+    }));
+    if (!String(firstFocus.className).includes('skip-dashboard')) {
+      throw new Error('First keyboard focus is not the dashboard skip link: ' + JSON.stringify(firstFocus));
+    }
+    await page.keyboard.press('Enter');
+    await page.locator('#projectGrid').waitFor({ state: 'attached' });
+    const skipTarget = await page.evaluate(() => document.activeElement.id);
+    if (skipTarget !== 'projectGrid') throw new Error('Dashboard skip link did not focus project grid');
+
+    const reducedMotion = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).scrollBehavior === 'auto'
+      || getComputedStyle(document.body).scrollBehavior === 'auto'
+    );
+    if (!reducedMotion) throw new Error('Reduced-motion preference did not disable smooth scrolling');
+
+    const language = page.locator('#uiLanguage');
+    await language.selectOption('en');
+    await page.waitForFunction(() => document.documentElement.lang === 'en');
+    if (!(await page.locator('#catalogTitle').innerText()).includes('Project Library')) {
+      throw new Error('English locale did not update the dashboard title');
+    }
+    await page.reload({ waitUntil: 'networkidle' });
+    if (await page.locator('#uiLanguage').inputValue() !== 'en') {
+      throw new Error('Language preference did not persist after reload');
+    }
+    await scan(page, 'project-library-en');
+
+    await page.locator('#uiLanguage').selectOption('th');
+    await page.waitForFunction(() => document.documentElement.lang === 'th');
+    await page.locator('#projectGrid a.project-open').first().click();
+    await page.locator('#canvas[role="region"]').waitFor({ state: 'visible' });
+    const canvasLabel = await page.locator('#canvas').getAttribute('aria-label');
+    if (!canvasLabel) throw new Error('Board canvas has no accessible name');
+    await scan(page, 'board-th');
+
+    await page.locator('#openCut').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#cutDialog').waitFor({ state: 'visible' });
+    await scan(page, 'timeline-dialog-th');
+    await page.keyboard.press('Escape');
+    await page.locator('#cutDialog').waitFor({ state: 'hidden' });
+
+    if (errors.length) throw new Error('Browser errors:\n' + errors.join('\n'));
+    const blocking = violations.filter(item => item.impact === 'critical' || item.impact === 'serious');
+    if (blocking.length) {
+      throw new Error('Accessibility audit found ' + blocking.length +
+        ' critical/serious violation groups. See report above.');
+    }
+    console.log(JSON.stringify({
+      result: 'PASS',
+      checks: [
+        'dashboard skip link receives first keyboard focus',
+        'skip link moves focus to project grid',
+        'prefers-reduced-motion disables smooth scrolling',
+        'Thai/English locale switch and persistence',
+        'board canvas has an accessible name',
+        'timeline dialog opens and closes with keyboard',
+        'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
+      ],
+      violations,
+      browserErrors: errors,
+    }, null, 2));
+  } finally {
+    await browser.close();
+    if (server && server.exitCode === null) {
+      server.kill('SIGTERM');
+      await new Promise(resolve => {
+        const timer = setTimeout(resolve, 3000);
+        server.once('exit', () => { clearTimeout(timer); resolve(); });
+      });
+    }
+  }
+})().catch(error => {
+  console.error(error.stack || error);
+  process.exit(1);
+});
