@@ -8,6 +8,7 @@ import shutil
 import stat
 import tempfile
 import unittest
+from unittest.mock import patch
 import warnings
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -320,6 +321,27 @@ class ProjectBackupTests(unittest.TestCase):
         self.assertEqual((previous / "keep.txt").read_text(), "old data")
         self.assertTrue((target / "shots.json").is_file())
         self.assertTrue(result["project_valid"])
+
+    def test_interrupted_restore_promotion_restores_previous_destination(self):
+        self.create()
+        target = self.base / "existing"
+        target.mkdir()
+        (target / "keep.txt").write_text("old data")
+        original_rename = Path.rename
+
+        def fail_staging_promotion(source, destination):
+            if source.name.startswith(".existing.restore-") and Path(destination) == target:
+                raise OSError("simulated interruption before staging promotion")
+            return original_rename(source, destination)
+
+        with patch.object(Path, "rename", fail_staging_promotion):
+            with self.assertRaisesRegex(OSError, "simulated interruption"):
+                restore_backup(self.backup, target, overwrite=True)
+
+        self.assertEqual((target / "keep.txt").read_text(), "old data")
+        self.assertFalse((target / "shots.json").exists())
+        self.assertEqual(list(self.base.glob(".existing.restore-*")), [])
+        self.assertEqual(list(self.base.glob(".existing.replaced-*")), [])
 
     def test_restore_rejects_destination_symlink(self):
         self.create()
