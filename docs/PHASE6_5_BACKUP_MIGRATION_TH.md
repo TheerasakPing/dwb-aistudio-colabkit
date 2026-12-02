@@ -58,7 +58,8 @@ Backup coverage includes canonical project files, history, assets and optional r
 - [ ] Chromium backup/restore E2E passes on the latest `dev` HEAD.
 - [ ] Full 6-job OS/Python regression matrix passes on the same HEAD.
 - [ ] Exercise backup/restore against a representative user project copy containing Story, screenplay, assets, history and renders; never use the only copy of user data.
-- [ ] Verify recovery after simulated interruption at each staging/promotion boundary.
+- [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (test added in commit `5d5a875`; CI pending).
+- [ ] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary.
 - [ ] Benchmark backup/restore for large asset and render collections and record progress/cancellation behavior.
 - [ ] Verify launcher upgrade/rollback on actual macOS Apple Silicon and Windows user machines.
 - [ ] Reviewer signs off that project IDs, revisions, assets and selected renders survive the tested migration/restore path.
