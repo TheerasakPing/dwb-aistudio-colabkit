@@ -1,0 +1,67 @@
+# Phase 6.5 — Backup, Restore, Migration & Upgrade Safety
+
+Repository: TheerasakPing/dwb-aistudio-colabkit  
+Branch: `dev`  
+สถานะ: **IN PROGRESS — backup/migration foundations and automated tests exist; browser and target-machine acceptance remain**
+
+## Implemented foundation
+
+### Versioned project backup
+
+`project_backup.py` provides create, inspect/verify and restore operations. The HTTP API and dashboard wizard support creating, listing, verifying, downloading and restoring backups as a new isolated project.
+
+Backup coverage includes canonical project files, history, assets and optional renders. The manifest records per-file size and SHA-256. A pending transaction blocks backup rather than capturing an ambiguous state.
+
+### Restore safety
+
+- Verify archive format, manifest, file sizes and SHA-256 checksums before promotion.
+- Reject path traversal, absolute paths, Windows ADS/reserved names, duplicate/case-colliding paths, file/directory collisions, symlinks and special files.
+- Restore into a sibling staging directory and promote atomically.
+- Never overwrite an existing destination unless an explicit overwrite option is supplied to the service/CLI.
+- Preserve the replaced destination as a sibling recovery folder instead of deleting it automatically.
+- A failed verification must not modify the existing destination.
+
+### Manifest migration
+
+`project_migration.py` provides a read-only migration plan, backup-first apply, backup verification and guarded rollback.
+
+- Dry-run does not create identifiers or write files.
+- Migration backs up and checksum-verifies the project before writing only `project.manifest.json`.
+- Canonical project files remain unchanged.
+- Symlinks, unsafe project trees and pending transactions block migration.
+- Rollback removes only the exact manifest whose SHA-256 matches the migration metadata; modified manifests or backups block rollback.
+
+## Existing automated evidence
+
+- `tests/test_project_backup.py`: backup/restore round-trip, renders policy, pending transaction, symlink rejection, checksum tampering, malicious ZIP paths, duplicate/colliding entries, explicit overwrite and preservation of the previous destination.
+- `tests/test_backup_http.py`: create/list/verify/download/restore API, renders policy, identity metadata and dashboard wizard delivery.
+- `tests/test_project_migration.py`: dry-run no-write behavior, backup-first migration, canonical-file preservation, rollback and tamper/symlink/pending-transaction rejection.
+- `tests/browser/backup_restore_e2e.cjs`: real browser workflow creates a temporary project, backs it up through the UI, verifies SHA-256, restores it as a new project, compares plan/script and checks that the original remains unchanged. The script cleans up only the temporary test project and archive.
+- Historical Phase 1.5 acceptance report records service/CLI/API tests and cross-platform CI; historical Phase 1.3 report records migration tests and cross-platform CI.
+- The current workflow runs browser accessibility first and backup/restore E2E second in the same job. Because the accessibility step failed on commit `8153bab`, the browser backup/restore step was skipped in that run.
+
+## Acceptance checklist
+
+- [x] Backup service, CLI, HTTP endpoints and dashboard wizard are implemented.
+- [x] Archive integrity and SHA-256 verification are implemented.
+- [x] Restore staging and atomic promotion are implemented.
+- [x] Existing destinations are protected; explicit overwrite preserves the previous destination.
+- [x] Backup-first manifest migration and guarded rollback are implemented.
+- [x] Focused backup, HTTP and migration regression tests exist.
+- [ ] Chromium backup/restore E2E passes on the latest `dev` HEAD.
+- [ ] Full 6-job OS/Python regression matrix passes on the same HEAD.
+- [ ] Exercise backup/restore against a representative user project copy containing Story, screenplay, assets, history and renders; never use the only copy of user data.
+- [ ] Verify recovery after simulated interruption at each staging/promotion boundary.
+- [ ] Benchmark backup/restore for large asset and render collections and record progress/cancellation behavior.
+- [ ] Verify launcher upgrade/rollback on actual macOS Apple Silicon and Windows user machines.
+- [ ] Reviewer signs off that project IDs, revisions, assets and selected renders survive the tested migration/restore path.
+
+## Known limitations
+
+- The dashboard restore flow intentionally creates a new project; overwrite remains an explicit CLI/service operation.
+- Backup encryption/key management is not implemented.
+- Progress reporting and cancel-safe behavior for very large archives remain follow-up work.
+- SHA-256 in the archive manifest detects mismatch but is not a digital signature.
+- GitHub-hosted tests cannot prove native installer upgrade/rollback behavior on the user's actual machine.
+
+**Exit rule:** Do not mark Phase 6.5 complete until browser E2E, same-commit cross-platform CI, recovery-boundary tests and target-machine upgrade/rollback evidence are reviewed.
