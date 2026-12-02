@@ -18,6 +18,32 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
 
+# Exclude local workspaces, credentials, runtime state, caches and logs even
+# if one of these paths is accidentally added to Git.
+EXCLUDED_DIRS = {
+    ".git", ".venv", "__pycache__", ".pytest_cache", ".mypy_cache",
+    ".ruff_cache", "node_modules", "projects", "workspaces", "workspace",
+    "backups", "renders", "tmp", "temp", "logs", "live",
+}
+EXCLUDED_FILES = {".DS_Store", "Thumbs.db"}
+
+
+def should_package_path(path):
+    """Return whether a Git archive member belongs in the portable source bundle."""
+    relative = PurePosixPath(path)
+    if relative.is_absolute() or ".." in relative.parts:
+        return False
+    if any(part in EXCLUDED_DIRS for part in relative.parts):
+        return False
+    name = relative.name
+    if name in EXCLUDED_FILES or name in {".env", ".env.local", ".env.production"}:
+        return False
+    if name.startswith(".env.") and name != ".env.example":
+        return False
+    if relative.suffix.lower() in {".pyc", ".pyo", ".log"}:
+        return False
+    return True
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -47,6 +73,8 @@ def main():
                 relative = PurePosixPath(member.name)
                 if relative.is_absolute() or ".." in relative.parts:
                     raise RuntimeError(f"Unsafe archive path: {member.name}")
+                if not should_package_path(relative):
+                    continue
                 stream = source.extractfile(member)
                 if stream is None:
                     raise RuntimeError(f"Unable to read archive member: {member.name}")
