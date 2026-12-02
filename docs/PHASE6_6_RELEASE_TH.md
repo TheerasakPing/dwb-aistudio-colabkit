@@ -21,7 +21,15 @@
 - [ ] Attach test evidence and obtain final reviewer sign-off.
 - [ ] User approves the version and public Release publication.
 
-## Related Phase 6 acceptance reports\n\n- [Phase 6 consolidated status](PHASE6_STATUS_TH.md)\n- [Phase 6.4 Performance & Security](PHASE6_4_PERFORMANCE_SECURITY_TH.md)\n- [Phase 6.5 Backup / Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)\n\n## Current blockers
+## Related Phase 6 acceptance reports\n\n- [Phase 6 consolidated status](PHASE6_STATUS_TH.md)\n- [Phase 6.4 Performance & Security](PHASE6_4_PERFORMANCE_SECURITY_TH.md)\n- [Phase 6.5 Backup / Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)\n\n## Source package data-exclusion hardening
+
+- `tools/package_release.py` now excludes local workspace/project data, backups, renders, runtime state, caches, logs and environment-secret files even if such paths are accidentally tracked.
+- `.env.example` remains eligible for packaging.
+- `tests/test_release_package.py` now checks excluded and allowed path classes.
+- Commits: `83586ae` (implementation), `56287c0` (regression tests).
+- This hardening still requires a green test run on the exact latest HEAD.
+
+## Current blockers
 
 1. Native macOS Apple Silicon (M-series) clean install and upgrade / rollback have not been physically tested on the user's Mac.
 2. Native Windows clean install and upgrade / rollback need a real user-machine acceptance run; GitHub-hosted matrix is not a substitute.
