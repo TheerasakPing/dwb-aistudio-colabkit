@@ -74,6 +74,15 @@ async function scan(page, label) {
   });
 
   try {
+    // The production CSP is verified separately by HTTP tests. Remove only the
+    // document CSP in this isolated audit page so axe-core can be injected inline;
+    // application scripts and all normal browser interactions remain unchanged.
+    await page.route(baseURL + '/', async route => {
+      const response = await route.fetch();
+      const headers = { ...response.headers() };
+      delete headers['content-security-policy'];
+      await route.fulfill({ response, headers });
+    });
     await page.goto(baseURL, { waitUntil: 'networkidle' });
     if (await page.locator('html').getAttribute('lang') !== 'th') {
       throw new Error('Thai document language is not declared');
