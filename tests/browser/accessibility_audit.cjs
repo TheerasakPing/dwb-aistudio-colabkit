@@ -42,6 +42,7 @@ async function auditUntranslatedThai(page, label) {
   console.log(JSON.stringify({
     localizationAudit: { page: label, thaiTextNodeCount: rows.length, samples: rows.slice(0, 80) },
   }, null, 2));
+  if (rows.length) throw new Error('English UI contains untranslated Thai text on ' + label);
   return rows;
 }
 
@@ -147,8 +148,21 @@ async function scan(page, label) {
       throw new Error('Language preference did not persist after reload');
     }
     await scan(page, 'project-library-en');
+    await auditUntranslatedThai(page, 'project-library-en');
 
-    await page.locator('#projectGrid a.project-open').first().click();
+    await page.goto(baseURL + '/#examples/yuna', { waitUntil: 'networkidle' });
+    await page.keyboard.press('Tab');
+    const boardSkipFocus = await page.evaluate(() => ({
+      id: document.activeElement.id,
+      className: document.activeElement.className,
+    }));
+    if (!String(boardSkipFocus.className).includes('skip-board')) {
+      throw new Error('First board keyboard focus is not the board skip link: ' + JSON.stringify(boardSkipFocus));
+    }
+    await page.keyboard.press('Enter');
+    if (await page.evaluate(() => document.activeElement.id) !== 'canvas') {
+      throw new Error('Board skip link did not move focus to canvas');
+    }
     await page.locator('#canvas[role="region"]').waitFor({ state: 'visible' });
     const canvasLabel = await page.locator('#canvas').getAttribute('aria-label');
     if (!canvasLabel) throw new Error('Board canvas has no accessible name');
@@ -162,6 +176,9 @@ async function scan(page, label) {
     await auditUntranslatedThai(page, 'timeline-dialog-en');
     await page.keyboard.press('Escape');
     await page.locator('#cutDialog').waitFor({ state: 'hidden' });
+    if (await page.evaluate(() => document.activeElement.id) !== 'openCut') {
+      throw new Error('Timeline dialog did not restore focus to its trigger');
+    }
 
     await page.locator('.home-link').click();
     await page.locator('#dashboard').waitFor({ state: 'visible' });
