@@ -176,6 +176,11 @@ body:not(.at-home) #error { color:#ffb49e; }
   #boardMain .bar .actions { width:100%; flex-wrap:nowrap; overflow-x:auto; }
   #boardMain .bar .actions button { flex:none; }
   #boardMain .wiring-key { padding:2px 10px; }
+  #boardMain .board-toolbar { flex-wrap:wrap; min-width:0; }
+  #boardMain .board-heading { min-width:0; flex:1 1 190px; }
+  #boardMain .board-commands { display:flex; align-items:center; gap:6px; flex:1 1 100%; min-width:0; max-width:100%; overflow-x:auto; }
+  #boardMain .tool-group { display:flex; align-items:center; gap:4px; flex:0 0 auto; min-width:0; }
+  #boardMain .board-commands > #review { flex:0 0 auto; }
 }
 
 /* Project forms use the same local-workspace palette on both surfaces. */
