@@ -208,9 +208,34 @@ async function scan(page, label) {
     await scan(page, 'board-en');
     await auditUntranslatedThai(page, 'board-en');
 
-    await page.locator('#openCut').focus();
+    const cutTrigger = page.locator('#openCut');
+    const cutTriggerState = await cutTrigger.evaluate(element => ({
+      disabled: element.disabled,
+      hidden: element.hidden,
+      display: getComputedStyle(element).display,
+      visibility: getComputedStyle(element).visibility,
+      tabIndex: element.tabIndex,
+      connected: element.isConnected,
+      hasClickHandler: typeof element.onclick === 'function',
+    }));
+    if (cutTriggerState.disabled || cutTriggerState.hidden || cutTriggerState.display === 'none' ||
+        cutTriggerState.visibility === 'hidden' || !cutTriggerState.connected) {
+      throw new Error('Timeline trigger is not keyboard-operable: ' + JSON.stringify(cutTriggerState));
+    }
+    await cutTrigger.focus();
     await page.keyboard.press('Enter');
-    await page.locator('#cutDialog').waitFor({ state: 'visible' });
+    try {
+      await page.waitForFunction(() => document.querySelector('#cutDialog')?.open === true, null, { timeout: 5000 });
+    } catch (_) {
+      const activationState = await page.evaluate(() => ({
+        activeElement: document.activeElement?.id || document.activeElement?.tagName,
+        triggerDisabled: document.querySelector('#openCut')?.disabled,
+        handler: typeof document.querySelector('#openCut')?.onclick,
+        dialogOpen: document.querySelector('#cutDialog')?.open,
+        dialogDisplay: getComputedStyle(document.querySelector('#cutDialog')).display,
+      }));
+      throw new Error('Enter did not activate the Timeline dialog: ' + JSON.stringify({ cutTriggerState, activationState }));
+    }
     await scan(page, 'timeline-dialog-en');
     await auditUntranslatedThai(page, 'timeline-dialog-en');
     await page.keyboard.press('Escape');
