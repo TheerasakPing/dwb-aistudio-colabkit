@@ -165,10 +165,15 @@ async function scan(page, label) {
     if (!String(firstFocus.className).includes('skip-dashboard')) {
       throw new Error('First keyboard focus is not the dashboard skip link: ' + JSON.stringify(firstFocus));
     }
+    const dashboardRouteBeforeSkip = await page.evaluate(() => location.hash);
     await page.keyboard.press('Enter');
     await page.locator('#projectGrid').waitFor({ state: 'attached' });
-    const skipTarget = await page.evaluate(() => document.activeElement.id);
-    if (skipTarget !== 'projectGrid') throw new Error('Dashboard skip link did not focus project grid');
+    const dashboardSkipState = await page.evaluate(() => ({
+      focusedId: document.activeElement.id,
+      hash: location.hash,
+    }));
+    if (dashboardSkipState.focusedId !== 'projectGrid') throw new Error('Dashboard skip link did not focus project grid');
+    if (dashboardSkipState.hash !== dashboardRouteBeforeSkip) throw new Error('Dashboard skip link changed the application route');
 
     const reducedMotion = await page.evaluate(() =>
       getComputedStyle(document.documentElement).scrollBehavior === 'auto'
@@ -213,9 +218,18 @@ async function scan(page, label) {
     if (!String(boardSkipFocus.className).includes('skip-board')) {
       throw new Error('First board keyboard focus is not the board skip link: ' + JSON.stringify(boardSkipFocus));
     }
+    const boardRouteBeforeSkip = await page.evaluate(() => location.hash);
     await page.keyboard.press('Enter');
-    if (await page.evaluate(() => document.activeElement.id) !== 'canvas') {
-      throw new Error('Board skip link did not move focus to canvas');
+    const boardSkipState = await page.evaluate(() => ({
+      focusedId: document.activeElement.id,
+      hash: location.hash,
+      bodyClass: document.body.className,
+    }));
+    if (boardSkipState.focusedId !== 'canvas') {
+      throw new Error('Board skip link did not move focus to canvas: ' + JSON.stringify(boardSkipState));
+    }
+    if (boardSkipState.hash !== boardRouteBeforeSkip || boardSkipState.bodyClass.includes('at-home')) {
+      throw new Error('Board skip link changed or lost the active project route: ' + JSON.stringify(boardSkipState));
     }
     await waitForBoardCanvas(page);
     const canvasLabel = await page.locator('#canvas').getAttribute('aria-label');
