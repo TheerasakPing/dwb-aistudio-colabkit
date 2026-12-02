@@ -36,6 +36,9 @@ class HTTPSecurityHeaderTests(unittest.TestCase):
         self.assertEqual(headers.get("Cross-Origin-Resource-Policy"), "same-origin")
         self.assertEqual(headers.get("Cross-Origin-Opener-Policy"), "same-origin")
 
+    def test_server_binds_only_to_loopback_interface(self):
+        self.assertEqual(self.server.server_address[0], "127.0.0.1")
+
     def test_diagnostics_response_has_security_headers_and_restrictive_csp(self):
         with urlopen(self.base + "/api/diagnostics") as response:
             self.assertEqual(response.status, 200)
