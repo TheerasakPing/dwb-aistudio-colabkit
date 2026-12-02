@@ -59,5 +59,67 @@ class HTTPSecurityHeaderTests(unittest.TestCase):
             self.assertIn("text/html", response.headers.get("Content-Type", ""))
 
 
+    def test_cross_origin_post_is_rejected_without_creating_a_project(self):
+        from urllib.error import HTTPError
+        from urllib.request import Request
+
+        request = Request(
+            self.base + "/api/boards",
+            data=b'{"title":"must-not-exist","script":"test"}',
+            headers={"Content-Type": "application/json", "Origin": "https://evil.example"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as caught:
+            urlopen(request)
+        self.assertEqual(caught.exception.code, 403)
+        self.assert_security_headers(caught.exception.headers)
+        self.assertEqual(list((self.workspace / "projects").iterdir()), [])
+
+    def test_browser_post_without_origin_is_rejected(self):
+        from urllib.error import HTTPError
+        from urllib.request import Request
+
+        request = Request(
+            self.base + "/api/boards",
+            data=b'{"title":"must-not-exist","script":"test"}',
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as caught:
+            urlopen(request)
+        self.assertEqual(caught.exception.code, 403)
+        self.assertEqual(list((self.workspace / "projects").iterdir()), [])
+
+    def test_spoofed_host_is_rejected(self):
+        from urllib.error import HTTPError
+        from urllib.request import Request
+
+        request = Request(self.base + "/api/diagnostics", headers={"Host": "attacker.example"})
+        with self.assertRaises(HTTPError) as caught:
+            urlopen(request)
+        self.assertEqual(caught.exception.code, 403)
+        self.assert_security_headers(caught.exception.headers)
+
+    def test_non_json_post_is_rejected(self):
+        from urllib.error import HTTPError
+        from urllib.request import Request
+
+        request = Request(
+            self.base + "/api/boards",
+            data=b'{"title":"must-not-exist","script":"test"}',
+            headers={"Content-Type": "text/plain", "Origin": self.base},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as caught:
+            urlopen(request)
+        self.assertEqual(caught.exception.code, 403)
+        self.assertEqual(list((self.workspace / "projects").iterdir()), [])
+
+    def test_diagnostics_does_not_disclose_workspace_path(self):
+        with urlopen(self.base + "/api/diagnostics") as response:
+            payload = response.read().decode("utf-8")
+        self.assertNotIn(str(self.workspace), payload)
+
+
 if __name__ == "__main__":
     unittest.main()
