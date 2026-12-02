@@ -40,6 +40,13 @@ Backup coverage includes canonical project files, history, assets and optional r
 - Historical Phase 1.5 acceptance report records service/CLI/API tests and cross-platform CI; historical Phase 1.3 report records migration tests and cross-platform CI.
 - The current workflow runs browser accessibility first and backup/restore E2E second in the same job. Because the accessibility step failed on commit `8153bab`, the browser backup/restore step was skipped in that run.
 
+## Latest Chromium browser evidence
+
+- The backup/restore browser test now runs as an independent GitHub Actions job so an unrelated accessibility failure cannot skip it.
+- Commit `4dd56c26b25e67f30f04effb1767b38fbc1378f7`, workflow run #128: Chromium backup/restore E2E PASS.
+- The browser test created a project, created a versioned ZIP through the UI, verified archive structure and SHA-256, restored into a new isolated project, compared plan and screenplay, and confirmed the original remained unchanged.
+- This fixture is a controlled browser-created project; it does not yet replace testing a copied representative user project containing Story, assets, history and renders.
+
 ## Acceptance checklist
 
 - [x] Backup service, CLI, HTTP endpoints and dashboard wizard are implemented.
