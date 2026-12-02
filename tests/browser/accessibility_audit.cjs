@@ -223,6 +223,25 @@ async function scan(page, label) {
     await scan(page, 'board-en');
     await auditUntranslatedThai(page, 'board-en');
 
+    await page.waitForTimeout(250);
+    const boardReadyState = await page.evaluate(() => {
+      const board = document.querySelector('#boardMain');
+      const rect = board.getBoundingClientRect();
+      return {
+        hash: location.hash,
+        title: document.title,
+        bodyClass: document.body.className,
+        boardDisplay: getComputedStyle(board).display,
+        boardWidth: Math.round(rect.width),
+        boardHeight: Math.round(rect.height),
+        catalogMessage: document.querySelector('#catalogMessage')?.textContent,
+        boardMessage: document.querySelector('#message')?.textContent,
+      };
+    });
+    if (boardReadyState.bodyClass.includes('at-home') || boardReadyState.boardDisplay === 'none' ||
+        !boardReadyState.hash.includes('examples/yuna') || boardReadyState.boardWidth <= 0) {
+      throw new Error('Board route did not remain loaded for keyboard audit: ' + JSON.stringify(boardReadyState));
+    }
     const cutTrigger = page.locator('#openCut');
     const cutTriggerState = await cutTrigger.evaluate(element => ({
       disabled: element.disabled,
