@@ -1,5 +1,17 @@
 'use strict';
 const $ = id => document.getElementById(id);
+
+// Skip links must not mutate location.hash: the hash is the active project route.
+document.querySelectorAll('.skip-link').forEach(link => {
+  link.addEventListener('click', event => {
+    const targetId = link.getAttribute('href')?.slice(1);
+    const target = targetId && document.getElementById(targetId);
+    if (!target) return;
+    event.preventDefault();
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start', behavior: 'auto' });
+  });
+});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels = {pending:'pending',approved:'approved',changes:'changes'};
 const roles = {character_reference:'ชีตตัวละคร',first_frame:'เฟรมเริ่มต้น'};
