@@ -96,3 +96,28 @@ jobs:
           path: artifacts/performance-smoke.json
           if-no-files-found: error
           retention-days: 14
+
+
+  release-package-smoke:
+    name: Build and verify portable source package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build versioned source package
+        run: |
+          VERSION="dev-$(git rev-parse --short HEAD)"
+          python tools/package_release.py --version "$VERSION" --output "dist/DWB-AI-Film-Studio-$VERSION.zip"
+      - name: Upload source package and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: dwb-ai-film-studio-source-dev
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          retention-days: 14
