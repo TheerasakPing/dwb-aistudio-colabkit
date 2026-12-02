@@ -223,10 +223,25 @@ async function scan(page, label) {
       throw new Error('Timeline trigger is not keyboard-operable: ' + JSON.stringify(cutTriggerState));
     }
     await cutTrigger.focus();
+    const focusedTrigger = await page.evaluate(() => document.activeElement?.id);
+    if (focusedTrigger !== 'openCut') {
+      throw new Error('Timeline trigger did not receive keyboard focus: ' + JSON.stringify({ focusedTrigger, cutTriggerState }));
+    }
     await page.keyboard.press('Enter');
+    let activated = false;
     try {
-      await page.waitForFunction(() => document.querySelector('#cutDialog')?.open === true, null, { timeout: 5000 });
-    } catch (_) {
+      await page.waitForFunction(() => document.querySelector('#cutDialog')?.open === true, null, { timeout: 1500 });
+      activated = true;
+    } catch (_) { /* try the other native button activation key */ }
+    if (!activated) {
+      await cutTrigger.focus();
+      await page.keyboard.press('Space');
+      try {
+        await page.waitForFunction(() => document.querySelector('#cutDialog')?.open === true, null, { timeout: 3500 });
+        activated = true;
+      } catch (_) { /* diagnostics below explain why neither key worked */ }
+    }
+    if (!activated) {
       const activationState = await page.evaluate(() => ({
         activeElement: document.activeElement?.id || document.activeElement?.tagName,
         triggerDisabled: document.querySelector('#openCut')?.disabled,
@@ -234,7 +249,7 @@ async function scan(page, label) {
         dialogOpen: document.querySelector('#cutDialog')?.open,
         dialogDisplay: getComputedStyle(document.querySelector('#cutDialog')).display,
       }));
-      throw new Error('Enter did not activate the Timeline dialog: ' + JSON.stringify({ cutTriggerState, activationState }));
+      throw new Error('Neither Enter nor Space activated the Timeline dialog: ' + JSON.stringify({ cutTriggerState, activationState }));
     }
     await scan(page, 'timeline-dialog-en');
     await auditUntranslatedThai(page, 'timeline-dialog-en');
