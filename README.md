@@ -1,6 +1,6 @@
 # DWB Colab Kit
 
-เว็บแอปแบบ standalone สำหรับทำวิดีโอสั้นร่วมกับ coding agent คุณเตรียมบท นำภาพที่เลือกมาเอง และแก้ช็อตบนกระดานเดียวกับ agent ได้ เมื่อพอใจกับภาพและ prompt แล้วจึงกดส่งแต่ละช็อตไปสร้างวิดีโอพร้อมเสียงด้วย RedCraft (MiniMax H3) บน Google Colab L4 หรือทดลองทำพรีวิวบน T4
+Windows: double-click `Open-Board.cmd` · macOS: double-click `Open-Board.command` · Linux: run `./Open-Board.sh` (use `chmod +x Open-Board.sh` if needed). The launcher creates a local `.venv` and installs `requirements.txt` dependencies on first start. Python 3.10+ is required; set `DWB_PYTHON` to choose a specific interpreter.
 
 เปิดกระดานและลองตัวอย่างได้บนเครื่องที่ไม่มีการ์ดจอ ตัว Kit ไม่ต้องใช้ AI API key ส่วนการเรนเดอร์ใช้ GPU ในบัญชี Colab ของคุณ
 

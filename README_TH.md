@@ -1,6 +1,6 @@
 # DWB Colab Kit · เว็บกระดานเตรียมงาน
 
-บน Windows แตก ZIP ทั้งโฟลเดอร์ ติดตั้ง Python 3.10 ขึ้นไป แล้วรัน `python -m pip install -r requirements.txt` หนึ่งครั้งเพื่อติดตั้ง Pillow สำหรับภาพ, jsonschema สำหรับตรวจสอบ Project Manifest และ ReportLab สำหรับสร้าง PDF ดับเบิลคลิก **Open-Board.cmd** เพื่อเปิดเว็บแอปในเบราว์เซอร์ ให้หน้าต่างโปรแกรมทำงานไว้ระหว่างใช้ ถ้าเปิดไว้แล้ว เข้าสู่ [เว็บกระดาน](http://127.0.0.1:4197/) ได้เลย บนระบบอื่นใช้ `python app.py --open`
+Windows: ดับเบิลคลิก `Open-Board.cmd` · macOS: ดับเบิลคลิก `Open-Board.command` · Linux: รัน `./Open-Board.sh` (หากจำเป็นให้ `chmod +x Open-Board.sh`). Launcher จะสร้าง `.venv` และติดตั้ง dependencies จาก `requirements.txt` ในการเปิดครั้งแรก ต้องใช้ Python 3.10 ขึ้นไป; หากต้องการใช้ Python เฉพาะ ให้กำหนด `DWB_PYTHON` ก่อนเปิดโปรแกรม.
 
 ## Story Workspace และ AI Story Assistant
 
