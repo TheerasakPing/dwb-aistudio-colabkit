@@ -24,6 +24,27 @@ async function waitForServer(child) {
   throw new Error('Application server did not become ready at ' + baseURL);
 }
 
+async function auditUntranslatedThai(page, label) {
+  const rows = await page.evaluate(() => {
+    const excluded = 'script,style,input,textarea,select,option,code,pre,#projectGrid,#world,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const found = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      const value = node.nodeValue.trim();
+      if (!value || !/[\\u0E00-\\u0E7F]/.test(value) || parent.closest(excluded)) continue;
+      if (!parent.getClientRects().length) continue;
+      found.push({ tag: parent.tagName.toLowerCase(), text: value.slice(0, 120) });
+    }
+    return found;
+  });
+  console.log(JSON.stringify({
+    localizationAudit: { page: label, thaiTextNodeCount: rows.length, samples: rows.slice(0, 80) },
+  }, null, 2));
+  return rows;
+}
+
 async function scan(page, label) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const result = await page.evaluate(async () => window.axe.run(document, {
@@ -127,24 +148,39 @@ async function scan(page, label) {
     }
     await scan(page, 'project-library-en');
 
-    await page.locator('#uiLanguage').selectOption('th');
-    await page.waitForFunction(() => document.documentElement.lang === 'th');
     await page.locator('#projectGrid a.project-open').first().click();
     await page.locator('#canvas[role="region"]').waitFor({ state: 'visible' });
     const canvasLabel = await page.locator('#canvas').getAttribute('aria-label');
     if (!canvasLabel) throw new Error('Board canvas has no accessible name');
-    await scan(page, 'board-th');
+    await scan(page, 'board-en');
+    await auditUntranslatedThai(page, 'board-en');
 
     await page.locator('#openCut').focus();
     await page.keyboard.press('Enter');
     await page.locator('#cutDialog').waitFor({ state: 'visible' });
-    const audioListStructure = await page.locator('#cutAudioLibrary').evaluate(el =>
-      Array.from(el.childNodes).map(node => ({
-        type: node.nodeName,
-        html: node.outerHTML ? node.outerHTML.slice(0, 240) : node.textContent,
-      }))
+    await scan(page, 'timeline-dialog-en');
+    await auditUntranslatedThai(page, 'timeline-dialog-en');
+    await page.keyboard.press('Escape');
+    await page.locator('#cutDialog').waitFor({ state: 'hidden' });
+
+    await page.locator('.home-link').click();
+    await page.locator('#dashboard').waitFor({ state: 'visible' });
+    await page.locator('#uiLanguage').selectOption('th');
+    await page.waitForFunction(() => document.documentElement.lang === 'th');
+    await page.locator('#projectGrid a.project-open').first().click();
+    await page.locator('#canvas[role="region"]').waitFor({ state: 'visible' });
+    await scan(page, 'board-th');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const horizontalOverflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth > window.innerWidth + 1
     );
-    console.log(JSON.stringify({ audioListStructure }, null, 2));
+    if (horizontalOverflow) throw new Error('Board has horizontal page overflow at 390px viewport');
+    await scan(page, 'board-mobile-th');
+
+    await page.locator('#openCut').focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#cutDialog').waitFor({ state: 'visible' });
     await scan(page, 'timeline-dialog-th');
     await page.keyboard.press('Escape');
     await page.locator('#cutDialog').waitFor({ state: 'hidden' });
