@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels = {pending:'รอตรวจ',approved:'รับแผนแล้ว',changes:'ขอแก้ไข'};
+const labels = {pending:'pending',approved:'approved',changes:'changes'};
 const roles = {character_reference:'ชีตตัวละคร',first_frame:'เฟรมเริ่มต้น'};
 const refRoles={...roles,location:'สถานที่',wardrobe:'ชุดที่ใช้ในฉาก',prop:'พร็อพ'};
 let id='', event=null, live=0, past=false, zoom=1, dragging=false, saving=false, submit=null;
@@ -97,7 +97,7 @@ function zoomAt(value,x=pane.clientWidth/2,y=pane.clientHeight/2){
 }
 function render(){
   const {plan,script,review,number}=event;
-  $('title').textContent=plan.title; $('status').textContent=labels[review.status]; $('status').dataset.state=review.status;
+  $('title').textContent=plan.title; $('status').textContent=window.t(labels[review.status]||review.status); $('status').dataset.state=review.status;
   const total=plan.shots.reduce((t,s)=>t+s.seconds,0);
   $('meta').textContent=plan.shots.length+' '+window.t('shots')+' · '+total+' '+window.t('secondsUnit')+' · '+window.t('version')+' '+number;
   let at=0;

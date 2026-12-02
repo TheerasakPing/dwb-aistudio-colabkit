@@ -40,7 +40,7 @@
         toolStatus.textContent = data.phase === 'download' ? window.t('downloading')+' · ' + data.percent + '%' : window.t('checkingInstalling');
         poll = setTimeout(checkTools, 900);
       } else {
-        toolStatus.textContent = data.message || window.t('missingFfmpeg');
+        toolStatus.textContent = window.t('missingFfmpeg');
       }
       actions();
       if (mergeAfterInstall && data.state === 'ready') {
@@ -50,7 +50,7 @@
     } catch (err) {
       if (token !== toolRequest || !dialog.open) return;
       tools = {state:'unavailable'};
-      toolStatus.textContent = window.t('ffmpegStatusError')+' · ' + err.message;
+      toolStatus.textContent = window.t('ffmpegStatusError')+' · ' + window.localizeError(err.message);
       actions();
     }
   }
@@ -91,7 +91,7 @@
         add.onclick=()=>{audioTracks.push({...asset,gain:1,offset:0,start:0,end:asset.duration});renderAudioTracks();fetchCut(false);add.disabled=true;add.textContent=window.t('added');};
         item.append(label,add); return item;
       }));
-    } catch(err) { $('cutAudioStatus').textContent=window.t('audioLibraryLoadError')+' · '+err.message; }
+    } catch(err) { $('cutAudioStatus').textContent=window.t('audioLibraryLoadError')+' · '+window.localizeError(err.message); }
   }
   $('uploadCutAudio').onclick = async () => {
     const file=$('cutAudioFile').files?.[0];
@@ -104,7 +104,7 @@
       const data=await api(url()+'/audio-tracks',{filename:file.name,role:$('cutAudioRole').value,data:btoa(binary)});
       if(!audioTracks.some(track=>track.track_id===data.track_id)) audioTracks.push({...data,gain:1,offset:0});
       renderAudioTracks(); await fetchCut(false); $('cutAudioStatus').textContent=window.t('audioAdded')+' · '+data.name;
-    } catch(err){ $('cutAudioStatus').textContent=err.message; }
+    } catch(err){ $('cutAudioStatus').textContent=window.localizeError(err.message); }
   };
   function show(data) {
     spec = data;
@@ -244,7 +244,7 @@
       if (token === request && base === url()) show(data);
     } catch (err) {
       if (token === request) {
-        status.textContent = err.message;
+        status.textContent = window.localizeError(err.message);
       }
     } finally {
       if (token === request) { building = false; actions(); }
