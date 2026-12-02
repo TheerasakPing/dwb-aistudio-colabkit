@@ -1,5 +1,6 @@
 """Verify deterministic release archive contents and integrity."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -11,7 +12,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
-from tools.package_release import should_package_path
+
+_PACKAGE_SPEC = importlib.util.spec_from_file_location(
+    "dwb_package_release", ROOT / "tools" / "package_release.py"
+)
+_PACKAGE_MODULE = importlib.util.module_from_spec(_PACKAGE_SPEC)
+_PACKAGE_SPEC.loader.exec_module(_PACKAGE_MODULE)
+should_package_path = _PACKAGE_MODULE.should_package_path
 
 
 class ReleasePackageTests(unittest.TestCase):
