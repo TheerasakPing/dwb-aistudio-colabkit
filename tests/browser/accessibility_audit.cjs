@@ -189,7 +189,22 @@ async function scan(page, label) {
     await scan(page, 'project-library-en');
     await auditUntranslatedThai(page, 'project-library-en');
 
+    const exampleResponse = await page.request.get(baseURL + '/api/boards/examples/yuna');
+    if (!exampleResponse.ok()) {
+      throw new Error('The checked-in Yuna example is unavailable to the browser audit: HTTP ' + exampleResponse.status());
+    }
     await page.goto(baseURL + '/#examples/yuna', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => {
+      const title = document.title;
+      const board = document.querySelector('#boardMain');
+      return !document.body.classList.contains('at-home')
+        && board
+        && getComputedStyle(board).display !== 'none'
+        && title !== 'Project Library · DWB Colab Kit'
+        && title !== 'คลังโปรเจกต์ · DWB Colab Kit'
+        && document.querySelector('#title')?.textContent.trim() !== 'เลือกโปรเจกต์';
+    }, null, { timeout: 15000 });
+    await waitForBoardCanvas(page);
     await page.keyboard.press('Tab');
     const boardSkipFocus = await page.evaluate(() => ({
       id: document.activeElement.id,
