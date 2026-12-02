@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Last reviewed branch head before this status file: `f682c939f0783f9cdc0e4375ad750fb5fe2c47e4`  
+Latest inspected branch head before this status update: `56287c0704cad1ccf07891caf1f27dd0d18e40a2`  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -34,6 +34,7 @@ This result is **not** a full green matrix and does not certify later commits.
 - `d054899f407a200d0b549e578d8db27ff6ec9bca` — explicit non-home grid row sizing so the Board canvas can receive visible layout space.
 - `df314a6c8a7efdee9d1ad730adf643ab26e84504` — Phase 6.4 performance/security acceptance report.
 - `f682c939f0783f9cdc0e4375ad750fb5fe2c47e4` — Phase 6.5 backup/migration acceptance report.
+- `83586ae2ee83f0101e80063640164229ead8ccf7` / `56287c0704cad1ccf07891caf1f27dd0d18e40a2` — exclude local workspace data/secrets from source packages and add path-policy tests.
 
 The CSS fix and documentation commits are not yet covered by a same-HEAD successful CI run.
 
