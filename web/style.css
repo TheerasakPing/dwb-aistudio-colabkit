@@ -46,13 +46,13 @@ dialog.wide{width:min(950px,96vw)}.refmatrix{overflow-x:auto}.refmatrix table{wi
 .media-info{padding:6px 10px}.media-info strong{display:block;font-size:14px}.media-info small{display:block;font:11px/1.5 var(--font-ui);color:#547063}
 .ff-card{border-color:#99b8ba}.ff-card .handle{color:#226374;background:#eef7f7}
 .raw-full{background:#f0f4f1;border-radius:5px;padding:6px 8px;margin:0 0 10px;font:12px/1.5 Consolas,'Anuphan',monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:55vh}
-.port{position:absolute;top:48%;height:17px;width:17px;min-width:0;min-height:0;padding:0;border-radius:50%;border:3px solid white;background:#287765;box-shadow:0 0 0 1px #287765;touch-action:none;cursor:crosshair;z-index:3}
-.port.left{left:-9px}.port.right{right:-9px}.port.context{top:25%;background:#fff;box-shadow:0 0 0 2px #92805a}.port.secondary{top:81%}.port:hover,.wiring .port[data-in]{outline:3px solid #9bd6ba}
+.port{position:absolute;top:48%;height:24px;width:24px;min-width:24px;min-height:24px;padding:0;border-radius:50%;border:3px solid white;background:#287765;box-shadow:0 0 0 1px #287765;touch-action:none;cursor:crosshair;z-index:3}
+.port.left{left:-12px}.port.right{right:-12px}.port.context{top:25%;background:#fff;box-shadow:0 0 0 2px #92805a}.port.secondary{top:81%}.port:hover,.wiring .port[data-in]{outline:3px solid #9bd6ba}
 #cables{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.port.north,.port.south { left:calc(50% - 8.5px); top:-9px; }
-.port.south { top:auto; bottom:-9px; }
-.port.south.context { left:calc(42% - 8.5px); }
-.port.south.secondary { left:calc(58% - 8.5px); }
+.port.north,.port.south { left:calc(50% - 12px); top:-12px; }
+.port.south { top:auto; bottom:-12px; }
+.port.south.context { left:calc(42% - 12px); }
+.port.south.secondary { left:calc(58% - 12px); }
 .wire,.wire-hit{fill:none;stroke-linecap:round;stroke-width:2.5}.wire.input{stroke:#24836c}.wire.context{stroke:#9c8a6c;stroke-dasharray:5 5}.wire.draft{stroke:#4192bb;stroke-width:4}.wire-hit{stroke:transparent;stroke-width:11;pointer-events:stroke;cursor:pointer}.wire-hit:hover{stroke:#c79c603e}
 @media(max-width:680px){.actions{flex-wrap:wrap}.wiring-key small{display:none}}
 

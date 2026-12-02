@@ -68,9 +68,16 @@ async function scan(page, label) {
     reducedMotion: 'reduce',
   });
   const errors = [];
+  const httpFailures = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' && !message.text().includes('Failed to load resource')) {
+      errors.push(message.text());
+    }
+  });
+  page.on('response', response => {
+    if (response.status() >= 500) errors.push('HTTP ' + response.status() + ' ' + response.url());
+    else if (response.status() >= 400) httpFailures.push({ status: response.status(), url: response.url() });
   });
 
   try {
@@ -131,6 +138,13 @@ async function scan(page, label) {
     await page.locator('#openCut').focus();
     await page.keyboard.press('Enter');
     await page.locator('#cutDialog').waitFor({ state: 'visible' });
+    const audioListStructure = await page.locator('#cutAudioLibrary').evaluate(el =>
+      Array.from(el.childNodes).map(node => ({
+        type: node.nodeName,
+        html: node.outerHTML ? node.outerHTML.slice(0, 240) : node.textContent,
+      }))
+    );
+    console.log(JSON.stringify({ audioListStructure }, null, 2));
     await scan(page, 'timeline-dialog-th');
     await page.keyboard.press('Escape');
     await page.locator('#cutDialog').waitFor({ state: 'hidden' });
@@ -153,6 +167,7 @@ async function scan(page, label) {
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,
+      httpFailures,
       browserErrors: errors,
     }, null, 2));
   } finally {

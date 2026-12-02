@@ -30,7 +30,7 @@ function projectCard(p) {
   const when = new Date(p.updated*1000).toLocaleDateString(window.getLocale?.()==='en'?'en-US':'th-TH', {day:'numeric',month:'short',year:'2-digit'});
   const status = p.shots ? (window.t ? window.t(p.status) : labels[p.status]) : (window.t ? window.t('draft') : 'ร่าง');
   const duration = Math.floor(p.seconds/60) + ':' + String(p.seconds%60).padStart(2,'0');
-  return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'" aria-label="'+window.t('openBoardAria')+' '+name+'">'+
+  return '<article class="project-tile" data-project="'+esc(p.id)+'"><a class="project-open" href="'+esc(href)+'">'+
     '<div class="contact-sheet covers-'+p.covers.length+'">'+(cover||'<span class="empty-cover">'+window.t('emptyCover')+'</span>')+'</div>'+
     '<span class="project-status" data-state="'+esc(p.status)+'">'+esc(status)+'</span>'+
     '<div class="poster-copy"><p class="tile-meta"><span>'+p.shots+' '+(window.t?window.t('shots'):'ช็อต')+'</span><span>'+duration+' '+(window.t?window.t('minutes'):'นาที')+'</span></p>'+

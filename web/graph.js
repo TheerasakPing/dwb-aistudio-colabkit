@@ -76,7 +76,7 @@ function graphMarkup(){
     const imageLabel=(input.first_frame?'เปิด First Frame':'เปิดภาพอ้างอิง')+' · '+s.id;
     const poster=pic?'<button type="button" class="shot-poster" data-ref="'+esc(pic)+'" aria-label="'+esc(imageLabel)+'" title="'+esc(imageLabel)+'"><img src="'+esc(thumbUrl(pic))+'" alt=""></button>':'<div class="shot-poster no-picture">ยังไม่ได้ผูกภาพ</div>';
     const header='<div class="shot-visual">'+poster+(pic?expandPhotoButton(pic,s.id+' · '+s.title):'')+'<span class="shot-state" hidden></span></div>'+
-      '<div class="shot-name"><h3>'+esc(s.title)+'</h3><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
+      '<div class="shot-name"><h2>'+esc(s.title)+'</h2><small>'+esc(s.seconds)+' วิ · '+esc(s.aspect)+'</small></div>';
     const chips=edges.map(e=>{
       const node=graph.nodes[e.source],type=e.kind==='input'?'ส่งเข้า H3':'ความต่อเนื่อง';
       const kindLabel=e.kind==='input'?'H3':'Context';
