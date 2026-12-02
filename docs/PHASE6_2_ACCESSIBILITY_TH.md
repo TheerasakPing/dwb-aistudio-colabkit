@@ -26,6 +26,14 @@
 - Commit `dc8936e0088bc6be208161cfc58a8607614e3fda` improves the browser test to wait for a non-zero visible Board layout and report computed layout diagnostics if it fails.
 - These follow-up commits have not yet received a same-HEAD successful browser CI result.
 
+## Skip-link route preservation fix
+
+The browser audit exposed a real routing defect: activating the Board skip link changed `location.hash` to `#canvas`, while the application uses the hash as its active project ID. This could send the app back to the Project Library during keyboard navigation.
+
+- Commit `c76c61f`: intercept skip-link activation, focus the target and scroll it into view without mutating the project route.
+- Commit `9251001`: assert both dashboard and board skip links preserve the current route.
+- The latest Chromium run for this fix is pending; do not mark this acceptance item complete until the browser E2E passes on the same HEAD.
+
 ## Known limitations
 
 - ยังไม่ได้รับรอง WCAG 2.2 AA ทั้งระบบ
