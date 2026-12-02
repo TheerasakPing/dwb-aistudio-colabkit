@@ -71,7 +71,8 @@ These are runner baselines for regression comparison only. They are not user-dev
 - [ ] Latest `dev` HEAD passes the complete 6-job OS/Python matrix.
 - [ ] Chromium accessibility audit completes all board, dialog and mobile checks after the canvas layout fix.
 - [ ] Review the performance artifact and define measured budgets for representative small/medium/large projects; do not infer budgets from runner timings.
-- [ ] Add/verify stress tests for large project catalogs, large asset collections and concurrent local requests.
+- [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
+- [ ] Add/verify stress tests for large asset collections and multi-GB render sets.
 - [ ] Review local process/port exposure and secret/logging boundaries on the target desktop OSes.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
