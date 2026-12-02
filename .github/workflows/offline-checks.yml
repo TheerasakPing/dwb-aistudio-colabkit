@@ -92,7 +92,7 @@ jobs:
       - name: Upload performance report
         uses: actions/upload-artifact@v4
         with:
-          name: performance-smoke-\${{ github.sha }}
+          name: performance-smoke-${{ github.sha }}
           path: artifacts/performance-smoke.json
           if-no-files-found: error
           retention-days: 14
