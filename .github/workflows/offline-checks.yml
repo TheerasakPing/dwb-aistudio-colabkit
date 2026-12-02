@@ -73,3 +73,26 @@ jobs:
         run: node tests/browser/accessibility_audit.cjs
       - name: Run backup and restore browser E2E
         run: node tests/browser/backup_restore_e2e.cjs
+
+
+  performance-smoke:
+    name: Real-example performance smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Profile real example projects
+        run: python tools/performance_smoke.py --output artifacts/performance-smoke.json --repeats 8
+      - name: Upload performance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-smoke-\${{ github.sha }}
+          path: artifacts/performance-smoke.json
+          if-no-files-found: error
+          retention-days: 14
