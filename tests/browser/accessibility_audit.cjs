@@ -24,7 +24,7 @@ async function waitForServer(child) {
   throw new Error('Application server did not become ready at ' + baseURL);
 }
 
-async function auditUntranslatedThai(page, label) {
+async function auditUntranslatedThai(page, label, strict = true) {
   const rows = await page.evaluate(() => {
     const excluded = 'script,style,input,textarea,select,option,code,pre,#projectGrid,#world,#title,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes';
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -42,7 +42,7 @@ async function auditUntranslatedThai(page, label) {
   console.log(JSON.stringify({
     localizationAudit: { page: label, thaiTextNodeCount: rows.length, samples: rows.slice(0, 80) },
   }, null, 2));
-  if (rows.length) throw new Error('English UI contains untranslated Thai text on ' + label);
+  if (strict && rows.length) throw new Error('English UI contains untranslated Thai text on ' + label);
   return rows;
 }
 
@@ -178,6 +178,27 @@ async function scan(page, label) {
     await page.locator('#cutDialog').waitFor({ state: 'hidden' });
     if (await page.evaluate(() => document.activeElement.id) !== 'openCut') {
       throw new Error('Timeline dialog did not restore focus to its trigger');
+    }
+
+    const modalAudits = [
+      ['#story', 'story-workspace-en'],
+      ['#bible', 'story-bible-en'],
+      ['#continuity', 'continuity-en'],
+      ['#assetBrowser', 'asset-browser-en'],
+      ['#agentReview', 'agent-qc-en'],
+      ['#storyAssistant', 'story-assistant-en'],
+      ['#storyboard', 'storyboard-en'],
+      ['#screenplay', 'screenplay-en'],
+      ['#export', 'export-en'],
+      ['#review', 'review-en'],
+      ['#script', 'script-editor-en'],
+    ];
+    for (const [selector, label] of modalAudits) {
+      await page.locator(selector).click();
+      await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      await auditUntranslatedThai(page, label, false);
+      await page.keyboard.press('Escape');
+      await page.locator('#editor').waitFor({ state: 'hidden' });
     }
 
     await page.locator('.home-link').click();
