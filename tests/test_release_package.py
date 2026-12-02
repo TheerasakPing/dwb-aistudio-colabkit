@@ -11,6 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+from tools.package_release import should_package_path
+
 
 class ReleasePackageTests(unittest.TestCase):
     def test_source_archive_manifest_checksums_and_executable_modes(self):
@@ -51,6 +53,34 @@ class ReleasePackageTests(unittest.TestCase):
                     self.assertIn(path, records)
                     mode = bundle.getinfo(path).external_attr >> 16
                     self.assertTrue(mode & 0o111, f"{launcher} lost executable mode")
+
+    def test_source_bundle_excludes_workspace_runtime_and_secrets(self):
+        excluded = (
+            "dwb-aistudio-colabkit-dev/projects/demo/shots.json",
+            "dwb-aistudio-colabkit-dev/workspaces/active/SCRIPT.md",
+            "dwb-aistudio-colabkit-dev/backups/project.zip",
+            "dwb-aistudio-colabkit-dev/.venv/bin/python",
+            "dwb-aistudio-colabkit-dev/web/__pycache__/app.pyc",
+            "dwb-aistudio-colabkit-dev/config/.env.local",
+            "dwb-aistudio-colabkit-dev/.env.production",
+            "dwb-aistudio-colabkit-dev/logs/server.log",
+            "../outside.txt",
+            "/absolute/path.txt",
+        )
+        for path in excluded:
+            with self.subTest(path=path):
+                self.assertFalse(should_package_path(path))
+
+        included = (
+            "dwb-aistudio-colabkit-dev/.env.example",
+            "dwb-aistudio-colabkit-dev/examples/yuna/shots.json",
+            "dwb-aistudio-colabkit-dev/docs/README.md",
+            "dwb-aistudio-colabkit-dev/web/live.js",
+            "dwb-aistudio-colabkit-dev/Open-Board.command",
+        )
+        for path in included:
+            with self.subTest(path=path):
+                self.assertTrue(should_package_path(path))
 
     def test_rejects_unsafe_version(self):
         with tempfile.TemporaryDirectory(prefix="dwb-release-test-") as temporary:
