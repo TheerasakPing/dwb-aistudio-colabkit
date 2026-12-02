@@ -11,8 +11,8 @@
 
 ## Release package acceptance
 
-- [ ] Build a versioned source archive from the exact Git commit.
-- [ ] Generate a SHA-256 manifest for every packaged file and a sidecar checksum.
+- [x] Build a versioned source archive from the exact Git commit (CI portable source package smoke passed on commit `8153bab`).
+- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (covered by `tests/test_release_package.py` and CI package smoke).
 - [ ] Verify the archive on Windows, macOS and Ubuntu.
 - [ ] Verify launchers and dependency bootstrap on each OS.
 - [ ] Verify clean install, existing Workspace open, upgrade and rollback.
@@ -21,7 +21,7 @@
 - [ ] Attach test evidence and obtain final reviewer sign-off.
 - [ ] User approves the version and public Release publication.
 
-## Current blockers
+## Related Phase 6 acceptance reports\n\n- [Phase 6 consolidated status](PHASE6_STATUS_TH.md)\n- [Phase 6.4 Performance & Security](PHASE6_4_PERFORMANCE_SECURITY_TH.md)\n- [Phase 6.5 Backup / Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)\n\n## Current blockers
 
 1. Native macOS Apple Silicon (M-series) clean install and upgrade / rollback have not been physically tested on the user's Mac.
 2. Native Windows clean install and upgrade / rollback need a real user-machine acceptance run; GitHub-hosted matrix is not a substitute.
