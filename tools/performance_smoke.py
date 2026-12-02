@@ -4,6 +4,7 @@ This is a measurement artifact, not a hardware-independent performance gate.
 It never modifies examples; backup archives are written only to a temporary folder.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import platform
@@ -95,6 +96,20 @@ def main():
         }
         report["http_catalog"]["project_count"] = len(http_catalog["last_result"])
 
+        def concurrent_catalog():
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                results = list(executor.map(lambda _: read_catalog(), range(32)))
+            counts = {len(result) for result in results}
+            if len(counts) != 1 or counts.pop() != report["http_catalog"]["project_count"]:
+                raise RuntimeError("Concurrent catalog reads returned inconsistent project counts")
+            return {"requests": len(results), "workers": 8}
+
+        concurrent = measure(concurrent_catalog, max(3, args.repeats // 2))
+        report["concurrent_http_catalog"] = {
+            key: value for key, value in concurrent.items() if key != "last_result"
+        }
+        report["concurrent_http_catalog"].update(concurrent["last_result"])
+
         tracemalloc.start()
         for slug, project_root in projects.items():
             catalog = measure(
@@ -138,6 +153,37 @@ def main():
                 "cover": cover_metrics,
                 "backup": backup_metrics,
             }
+
+        # Exercise the catalog path with a larger metadata-only project without
+        # touching checked-in examples or requiring synthetic image/media files.
+        with tempfile.TemporaryDirectory(prefix="dwb-large-catalog-") as temporary:
+            large_root = Path(temporary)
+            large_plan = {
+                "version": 1,
+                "title": "Synthetic 1000-shot performance fixture",
+                "shots": [
+                    {"id": f"STRESS-{index:04d}", "title": f"Stress shot {index:04d}",
+                     "seconds": 4, "references": [], "context": []}
+                    for index in range(1000)
+                ],
+            }
+            (large_root / "shots.json").write_text(
+                json.dumps(large_plan, ensure_ascii=False), encoding="utf-8"
+            )
+            (large_root / "review.json").write_text(
+                json.dumps({"status": "pending"}), encoding="utf-8"
+            )
+            large_catalog = measure(
+                lambda: app.catalog_entry(large_root, "stress/1000-shots"),
+                args.repeats,
+            )
+            if large_catalog["last_result"]["shots"] != 1000:
+                raise RuntimeError("Large-project catalog did not account for all 1000 shots")
+            report["large_project_catalog"] = {
+                key: value for key, value in large_catalog.items() if key != "last_result"
+            }
+            report["large_project_catalog"]["shot_count"] = large_catalog["last_result"]["shots"]
+
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
         report["python_peak_traced_bytes"] = peak
