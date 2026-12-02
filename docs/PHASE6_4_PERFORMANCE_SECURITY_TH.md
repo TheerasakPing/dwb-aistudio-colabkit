@@ -44,6 +44,23 @@ The report explicitly treats GitHub-hosted timings as comparative smoke measurem
   - Chromium accessibility E2E: failed before the board audit because the board canvas was not visible to Chromium. The Project Library axe scan itself reported 41 passes and zero violations.
 - Follow-up CSS layout fix: commit `d054899f407a200d0b549e578d8db27ff6ec9bca`. This fix has not yet been verified by a new CI run.
 
+## Extended performance smoke — commit 4dd56c2
+
+The CI performance job now also measures concurrent HTTP catalog reads and a synthetic 1,000-shot metadata catalog. The synthetic project is created only in a temporary directory; checked-in examples remain read-only.
+
+Observed on GitHub-hosted Linux x86_64, Python 3.12.16 (8 repeats unless noted):
+
+| Measurement | Observed |
+|---|---:|
+| HTTP catalog, 2 projects, p95 | 20.630 ms |
+| Concurrent HTTP catalog, 8 workers / 32 requests, p95 (4 runs) | 69.686 ms |
+| Synthetic 1,000-shot catalog, p95 | 8.937 ms |
+| Second Verse backup, 25,407,873 bytes | 710.338 ms |
+| Second Verse backup verification | 43.985 ms |
+| Python traced peak memory | 5,091,642 bytes |
+
+These are runner baselines for regression comparison only. They are not user-device SLOs and do not certify multi-GB projects, sustained workloads or native desktop performance.
+
 ## Acceptance checklist
 
 - [x] Security headers and restrictive CSP are implemented and have focused regression tests.
