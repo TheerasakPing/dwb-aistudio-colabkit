@@ -46,6 +46,45 @@ async function auditUntranslatedThai(page, label, strict = true) {
   return rows;
 }
 
+async function waitForBoardCanvas(page) {
+  try {
+    await page.waitForFunction(() => {
+      const board = document.querySelector('#boardMain');
+      const canvas = document.querySelector('#canvas[role="region"]');
+      if (!board || !canvas) return false;
+      const boardRect = board.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      return getComputedStyle(board).display !== 'none'
+        && getComputedStyle(canvas).display !== 'none'
+        && boardRect.width > 0 && boardRect.height > 0
+        && canvasRect.width > 0 && canvasRect.height > 0;
+    }, null, { timeout: 15000 });
+  } catch (_) {
+    const state = await page.evaluate(() => {
+      const describe = element => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          id: element.id,
+          display: style.display,
+          visibility: style.visibility,
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          parent: element.parentElement?.id || element.parentElement?.tagName || null,
+        };
+      };
+      return {
+        bodyClass: document.body.className,
+        dashboard: describe(document.querySelector('#dashboard')),
+        board: describe(document.querySelector('#boardMain')),
+        canvas: describe(document.querySelector('#canvas')),
+      };
+    });
+    throw new Error('Board canvas did not receive visible layout: ' + JSON.stringify(state));
+  }
+}
+
 async function scan(page, label) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const result = await page.evaluate(async () => window.axe.run(document, {
@@ -163,7 +202,7 @@ async function scan(page, label) {
     if (await page.evaluate(() => document.activeElement.id) !== 'canvas') {
       throw new Error('Board skip link did not move focus to canvas');
     }
-    await page.locator('#canvas[role="region"]').waitFor({ state: 'visible' });
+    await waitForBoardCanvas(page);
     const canvasLabel = await page.locator('#canvas').getAttribute('aria-label');
     if (!canvasLabel) throw new Error('Board canvas has no accessible name');
     await scan(page, 'board-en');
