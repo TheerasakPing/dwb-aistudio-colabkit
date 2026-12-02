@@ -63,6 +63,7 @@ body:not(.at-home) {
   --signal:var(--cyan); --cool:var(--violet); --paper:var(--ice); --quiet:var(--mist); --line:var(--divider);
   --panel:var(--panel-blue); --teal:var(--cyan);
   background:var(--navy); color:var(--paper); grid-template-columns:218px minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
   font-family:var(--font-ui);
 }
 body:not(.at-home) button { background:#182a42; border-color:var(--line); color:var(--paper); }
