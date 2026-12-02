@@ -30,6 +30,12 @@ class LocalizationContractTests(unittest.TestCase):
             available = set(re.findall(r"(?:^|[,\s])([A-Za-z][A-Za-z0-9]*):", block.group(1)))
             self.assertFalse(keys - available, f'{language} missing keys: {sorted(keys - available)}')
 
+    def test_audio_library_heading_is_localized_without_mutating_the_list(self):
+        html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        self.assertIn('<h4 data-i18n="audioLibrary">', html)
+        self.assertNotIn("cutAudioLibrary:'audioLibrary'", locale)
+
     def test_dashboard_card_counts_use_locale_dictionary(self):
         dashboard = (ROOT / 'web/dashboard.js').read_text(encoding='utf-8')
         self.assertIn("window.t('shots')", dashboard)

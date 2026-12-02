@@ -56,7 +56,7 @@
     catalogTitle:'home', manageBackups:'backups', createProject:'create', activeTab:'active', archiveTab:'archive', projectOrder:'',
     shotCount:'', title:'chooseProject', script:'script', story:'scenes', continuity:'continuity', assetBrowser:'assetLibrary', add:'shot', review:'review',
     back:'back', restore:'restore', queueHeading:'queue', fitBoard:'fit', backupTitle:'backupTitle', backupProject:'', backupRenders:'', createBackup:'createBackup', closeBackup:'close',
-    cutTitle:'cutTitle', cutQuality:'', cutProfile:'', cutAudioTitle:'audioMixer', cutAudioFile:'', cutAudioRole:'', uploadCutAudio:'addTrack', cutAudioLibrary:'audioLibrary', buildCut:'buildCut', saveCut:'downloadMp4',
+    cutTitle:'cutTitle', cutQuality:'', cutProfile:'', cutAudioTitle:'audioMixer', cutAudioFile:'', cutAudioRole:'', uploadCutAudio:'addTrack',  buildCut:'buildCut', saveCut:'downloadMp4',
     liveTitle:'liveTitle', driveTitle:'driveTitle', closeDrive:'close', folderTitle:'folderTitle', folderPath:'', folderPathForm:'', folderHome:'folderHome', folderUp:'folderUp', useFolder:'useFolder'
   };
   const textSelectors = {
