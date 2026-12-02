@@ -71,3 +71,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run browser accessibility audit
         run: node tests/browser/accessibility_audit.cjs
+      - name: Run backup and restore browser E2E
+        run: node tests/browser/backup_restore_e2e.cjs
