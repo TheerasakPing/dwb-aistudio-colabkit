@@ -13,13 +13,14 @@ import threading
 import time
 import tracemalloc
 from pathlib import Path
+import sys
 from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 import app
 import project_backup
-
-
-ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ("yuna", "second-verse")
 
 
