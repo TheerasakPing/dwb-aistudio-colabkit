@@ -77,6 +77,7 @@
     const d = dictionaries[current];
     document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (d[key] || dictionaries.th[key]) el.textContent = get(key); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = get(el.dataset.i18nPlaceholder); });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = get(el.dataset.i18nTitle); });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', get(el.dataset.i18nAriaLabel)); });
     document.documentElement.lang = current;
     document.title = current === 'en' ? 'Project Library · DWB Colab Kit' : 'คลังโปรเจกต์ · DWB Colab Kit';
