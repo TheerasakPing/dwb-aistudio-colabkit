@@ -794,8 +794,9 @@ class Handler(BaseHTTPRequestHandler):
             return  # The browser closed a request during navigation.
         except (OSError, ValueError, KeyError, TypeError, ImportError, binascii.Error) as exc:
             code = 409 if isinstance(exc,FileExistsError) else 404 if isinstance(exc,FileNotFoundError) else 403 if isinstance(exc,PermissionError) else 400
-            LOGGER.warning("request_rejected method=%s path=%s error_type=%s status=%s",
-                           self.command, urlsplit(self.path).path[:240], type(exc).__name__, code)
+            LOGGER.warning("request_rejected method=%s path=%s error_type=%s status=%s filename=%s detail=%s",
+                           self.command, urlsplit(self.path).path[:240], type(exc).__name__, code,
+                           getattr(exc, "filename", None), str(exc)[:180])
             try:
                 self.send_data(code,dwb.encoded({"error":str(exc) or "ไม่พบข้อมูล"}),"application/json")
             except ConnectionError:
