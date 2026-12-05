@@ -331,7 +331,8 @@ class ProjectBackupTests(unittest.TestCase):
         original_rename = os.rename
 
         def fail_staging_promotion(source, destination):
-            if Path(source).name.startswith(".existing.restore-") and Path(destination) == target:
+            if (Path(source).name.startswith(".existing.restore-")
+                    and Path(destination).resolve() == target.resolve()):
                 raise OSError("simulated interruption before staging promotion")
             return original_rename(source, destination)
 
