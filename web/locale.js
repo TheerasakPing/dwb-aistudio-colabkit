@@ -59,6 +59,8 @@
     'ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง':'No scenes yet. Add the first scene to begin.',
     '＋ เพิ่มฉาก':'+ Add scene',
     'แก้ไข Story Overview':'Edit Story Overview',
+    'Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)':'Themes (separate each theme with a comma)',
+    'บันทึก Story Overview':'Save Story Overview',
     'ยังไม่ผูกฉาก':'Unassigned scene',
     'ข้อแก้ไข':'Requested changes',
     'บทของโปรเจกต์':'Project script',
