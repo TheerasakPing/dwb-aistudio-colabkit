@@ -125,7 +125,7 @@ async function scan(page, label) {
     server = spawn(python, ['app.py', '--workspace', workspace, '--port', String(port)], {
       cwd: workspace,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, PYTHONUNBUFFERED: '1' },
+      env: { ...process.env, PYTHONUNBUFFERED: '1', DWB_AI_API_KEY: 'test-key-never-used', DWB_AI_MODEL: 'test-model', DWB_AI_BASE_URL: 'http://127.0.0.1:9/v1/chat/completions' },
     });
     let serverOutput = '';
     server.stdout.on('data', chunk => { serverOutput += chunk.toString(); });
@@ -386,6 +386,7 @@ async function scan(page, label) {
       ['#story', '#addScene', 'story-add-scene-form-en'],
       ['#bible', '#addBibleEntity', 'bible-add-character-form-en'],
       ['#storyAssistant', '#newStoryProposal', 'story-proposal-form-en'],
+      ['#storyAssistant', '#generateStoryWithAI', 'story-ai-provider-form-en'],
     ];
     for (const [parentSelector, actionSelector, label] of nestedModalAudits) {
       await page.locator(parentSelector).click();
