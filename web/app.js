@@ -740,7 +740,7 @@ async function agentReviewWorkspace(){
 $('agentReview').onclick=agentReviewWorkspace;
 $('script').onclick=()=>scriptForm();$('story').onclick=()=>storyWorkspace();$('bible').onclick=()=>bibleWorkspace();$('continuity').onclick=()=>continuityWorkspace();$('storyboard').onclick=()=>storyboardWorkspace();$('export').onclick=()=>exportWorkspace();$('screenplay').onclick=()=>screenplayWorkspace();$('add').onclick=()=>shotForm(null);
 $('review').onclick=()=>{
-  const v=live; modal(window.t('renderReview'),'<p>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
+  const v=live; modal(window.t('renderReview'),'<p data-user-content>'+esc(event.plan.title)+' · '+event.plan.shots.length+' ช็อต</p>'+
   (event.review.note?'<p class="note">'+esc(event.review.note)+'</p>':'')+
   '<label for="note">ข้อแก้ไข</label><textarea id="note"></textarea>',window.t('acceptPlan'),()=>mutate({op:'approve'},v));
   const b=document.createElement('button');b.type='button';b.textContent=window.t('requestChanges');b.onclick=async()=>{try{await mutate({op:'changes',note:$('note').value},v);$('editor').close();}catch(e){error(e);}};
