@@ -224,6 +224,44 @@
     'กรอกข้อมูลที่เสนอใหม่':'Enter the proposed value',
     'ฟิลด์นี้ต้องเป็น JSON ที่ถูกต้อง':'This field must contain valid JSON',
 
+    'DWB Colab Kit หน้าหลัก':'DWB Colab Kit home',
+    'สถานะโปรเจกต์':'Project status',
+    'ค้นหาชื่อโปรเจกต์':'Search project names',
+    'ค้นหาโปรเจกต์':'Search projects',
+    'เรียงโปรเจกต์':'Sort projects',
+    'รายการโปรเจกต์':'Project list',
+    'ลำดับช็อต':'Shot order',
+    'เครื่องมือโปรเจกต์':'Project tools',
+    'รวมคลิป':'Combine clips',
+    'ใช้กับ Agent':'Use with Agent',
+    'ประวัติ':'History',
+    'จัดกระดาน':'Arrange board',
+    'ภาพกับช็อต':'Images and shots',
+    'แก้บท':'Edit script',
+    'Agent ตรวจคุณภาพ':'Agent quality review',
+    'ตรวจความต่อเนื่อง':'Continuity check',
+    'จัดลำดับ Storyboard':'Arrange Storyboard',
+    'เพิ่มการ์ดภาพ':'Add image card',
+    'เพิ่มช็อต':'Add shot',
+    'สถานะเทคของกระดาน':'Board take status',
+    'ลำดับคิวเรนเดอร์':'Render queue order',
+    'คำอธิบายเส้นเชื่อม':'Connection description',
+    'พื้นที่กระดาน':'Board area',
+    'จัดทุกการ์ดให้อยู่ในมุมมอง':'Fit all cards in view',
+    'ย่อ':'Zoom out',
+    'กลับไปที่ 100%':'Reset to 100%',
+    'ขยาย':'Zoom in',
+    'ปิด':'Close',
+    'คลังไฟล์เสียงที่บันทึก':'Saved audio library',
+    'รายการแทร็กเสียง':'Audio track list',
+    'ลำดับเทคในคลิป':'Clip take order',
+    'ดูภาพที่ขนาดจริง':'View image at original size',
+    'ปิดภาพขยาย':'Close enlarged image',
+    'สถานะเทค':'Take status',
+    'เลือกโฟลเดอร์หรือวางพาธจากเครื่องนี้':'Choose a local folder or paste a path',
+    'ยกเลิก':'Cancel',
+    'เลือกจากรายการ หรือวางพาธเต็ม':'Choose from the list or paste a full path',
+
   };
   function localizeUiFragment(root) {
     if (current !== 'en' || !root) return;
@@ -302,6 +340,14 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = get(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = get(el.dataset.i18nTitle); });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', get(el.dataset.i18nAriaLabel)); });
+    if (current === 'en') {
+      for (const element of document.querySelectorAll('[title],[aria-label],[placeholder]')) {
+        for (const attr of ['title', 'aria-label', 'placeholder']) {
+          const value = element.getAttribute(attr);
+          if (value && uiEnglish[value]) element.setAttribute(attr, uiEnglish[value]);
+        }
+      }
+    }
     document.documentElement.lang = current;
     document.title = current === 'en' ? 'Project Library · DWB Colab Kit' : 'คลังโปรเจกต์ · DWB Colab Kit';
     for (const [id,key] of Object.entries(ids)) {
