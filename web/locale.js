@@ -49,6 +49,8 @@
   });
   Object.assign(dictionaries.th, {dialogueTrack:'บทสนทนา', ambienceTrack:'บรรยากาศ', musicTrack:'ดนตรี'});
   Object.assign(dictionaries.en, {dialogueTrack:'Dialogue', ambienceTrack:'Ambience', musicTrack:'Music'});
+  Object.assign(dictionaries.th, {livePriority:'ความสำคัญ', livePriorityNormal:'ปกติ', livePriorityHigh:'สูง', livePriorityLow:'ต่ำ'});
+  Object.assign(dictionaries.en, {livePriority:'Priority', livePriorityNormal:'Normal', livePriorityHigh:'High', livePriorityLow:'Low'});
 
   Object.assign(dictionaries.th, {liveAttempt:'ครั้งที่', liveSelected:'เลือกใช้แล้ว', liveReviewNote:'บันทึก Review', liveReviewHint:'ข้อสังเกตเรื่องภาพ การแสดง ความต่อเนื่อง หรือเสียง', liveReviewResult:'ผลการตรวจ', liveSaveReview:'บันทึก Review', liveHistory:'ประวัติเทค', liveNoTakes:'ยังไม่มีเทค'});
   Object.assign(dictionaries.en, {liveAttempt:'Attempt', liveSelected:'Selected', liveReviewNote:'Review note', liveReviewHint:'Notes on image, performance, continuity, or sound', liveReviewResult:'Review result', liveSaveReview:'Save review', liveHistory:'Take history', liveNoTakes:'No takes yet'});
