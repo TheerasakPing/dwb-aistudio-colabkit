@@ -188,7 +188,7 @@ body:not(.at-home) #error { color:#ffb49e; }
 .at-home dialog { background:var(--panel-blue); color:var(--ice); border-color:var(--divider); }
 .at-home dialog :is(input,textarea,select,button) { background:var(--navy); color:var(--ice); border-color:var(--divider); }
 .at-home dialog button.primary { background:var(--cyan); border-color:var(--cyan); color:var(--navy); }
-.at-home dialog button.primary:disabled { opacity:1; background:var(--divider); border-color:var(--divider); color:var(--ice); }
+body dialog button.primary:disabled { opacity:1; background:#324962; border-color:#324962; color:#f9fcff; }
 .at-home dialog :focus-visible { outline:2px solid var(--cyan); }
 .at-home dialog #error { color:#ffb49e; }
 .photo-wrap { position:relative; }
