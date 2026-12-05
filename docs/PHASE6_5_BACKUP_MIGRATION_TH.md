@@ -47,6 +47,15 @@ Backup coverage includes canonical project files, history, assets and optional r
 - The browser test created a project, created a versioned ZIP through the UI, verified archive structure and SHA-256, restored into a new isolated project, compared plan and screenplay, and confirmed the original remained unchanged.
 - This fixture is a controlled browser-created project; it does not yet replace testing a copied representative user project containing Story, assets, history and renders.
 
+## Latest browser and cross-platform evidence — 5 December 2026
+
+- Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`: Chromium backup/restore E2E PASS and all six OS/Python regression jobs PASS.
+- The browser workflow created a real temporary project through the UI, created a versioned local ZIP backup, verified archive structure and SHA-256, restored into a new isolated project, compared restored plan and screenplay with the source, and confirmed the original project remained unchanged.
+- Browser errors: none.
+- The cross-platform matrix includes Windows, macOS and Ubuntu with Python 3.11 and 3.12. The promotion-interruption regression test is included in that matrix.
+
+Evidence: [Workflow #173](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323).
+
 ## Acceptance checklist
 
 - [x] Backup service, CLI, HTTP endpoints and dashboard wizard are implemented.
@@ -55,10 +64,10 @@ Backup coverage includes canonical project files, history, assets and optional r
 - [x] Existing destinations are protected; explicit overwrite preserves the previous destination.
 - [x] Backup-first manifest migration and guarded rollback are implemented.
 - [x] Focused backup, HTTP and migration regression tests exist.
-- [ ] Chromium backup/restore E2E passes on the latest `dev` HEAD.
-- [ ] Full 6-job OS/Python regression matrix passes on the same HEAD.
+- [x] Chromium backup/restore E2E passes on commit `45c5d3a` (workflow #173).
+- [x] Full 6-job OS/Python regression matrix passes on commit `45c5d3a` (workflow #173).
 - [ ] Exercise backup/restore against a representative user project copy containing Story, screenplay, assets, history and renders; never use the only copy of user data.
-- [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (test added in commit `5d5a875`; CI pending).
+- [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (cross-platform CI PASS on workflow #173).
 - [ ] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary.
 - [ ] Benchmark backup/restore for large asset and render collections and record progress/cancellation behavior.
 - [ ] Verify launcher upgrade/rollback on actual macOS Apple Silicon and Windows user machines.
