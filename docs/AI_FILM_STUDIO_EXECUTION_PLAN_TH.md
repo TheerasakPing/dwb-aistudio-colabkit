@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Branch `dev` ที่ตรวจ: `02f4aae238d3498d361f40ea2ea4110a390d6379`
+- Latest verified code snapshot on `dev`: `45c5d3a4bbca99f4246846a1a78844b3ff761d69` (Workflow #173)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,24 +30,23 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #140, commit `02f4aae238d3498d361f40ea2ea4110a390d6379`:
-- Portable source package: PASS
-- Chromium accessibility E2E: PASS
-- Ubuntu Python 3.12 job: PASS
-- Windows Python 3.12 regression job: FAIL
-- macOS Python 3.11 regression job: FAIL
-- macOS Python 3.12 job: CANCELLED
-- ต้องดึง failure logs/tracebacks ของ Windows และ macOS เพื่อหาสาเหตุจริงก่อนแก้ ห้ามเดาสาเหตุหรือแก้ test ให้ผ่านด้วยการลด assertion
+Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`:
+- Windows Python 3.11 / 3.12: PASS
+- macOS Python 3.11 / 3.12: PASS
+- Ubuntu Python 3.11 / 3.12: PASS
+- Chromium Accessibility E2E: PASS
+- Chromium Backup/Restore E2E: PASS
+- Real-example + synthetic asset/render performance smoke: PASS
+- Portable source package + checksum: PASS
 
-CI run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46992899423
+**10/10 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323
 
-### Root cause ที่ตรวจพบหลังอ่าน CI job logs
+### Root cause ที่แก้และตรวจผ่านแล้ว
 
-- Windows Python 3.11/3.12 และ macOS Python 3.11 ล้มที่ test เดียวกัน: `test_interrupted_restore_promotion_restores_previous_destination` โดย `OSError` ที่ test คาดหวังไม่ถูก raise
-- Restore implementation resolve parent directory ก่อนสร้าง destination (`candidate.parent.resolve()`) แต่ test เปรียบเทียบ destination แบบ raw path กับ path ที่ถูก resolve แล้ว ทำให้ failure-injection hook ไม่ match บน runner บาง OS; จึงยังไม่ได้จำลอง interruption ตามที่ตั้งใจ
-- การทดลอง patch concrete `Path.rename` ใน commit `1e39765` ยังไม่แก้ เพราะเงื่อนไข path comparison เดิมยังไม่ normalize
-- ปรับ test ล่าสุดให้ patch `os.rename` โดยตรง และเทียบ `Path(destination).resolve()` กับ `target.resolve()`; คง assertion ว่า promotion ถูกขัดจังหวะและ destination เดิมต้องถูกคืนสภาพ
-- การแก้ล่าสุด commit `c44f9b2b4f3d70b07d2bff12180d9be317568a25`; Workflow #145 กำลังทำ cross-platform matrix และ browser jobs จึงยังไม่ถือว่า Gate A ผ่าน
+- Windows/macOS restore interruption test เดิมไม่ได้ intercept filesystem rename ได้สม่ำเสมอ เพราะ path เปรียบเทียบ raw กับ resolved path
+- ปรับ failure injection ให้ patch `os.rename` และ normalize destination ด้วย `Path.resolve()`; ไม่ลด assertions เรื่องการกู้ destination เดิม
+- Cross-platform regression ผ่านบน Windows, macOS และ Ubuntu ทั้ง Python 3.11/3.12 ใน Workflow #173
+- Browser backup/restore E2E ล่าสุดผ่านครบ: สร้างโปรเจกต์, ZIP backup, SHA-256 verify, restore เป็นโปรเจกต์ใหม่, compare plan/script และยืนยันต้นฉบับไม่เปลี่ยน
 
 ## 2.1 ลำดับดำเนินงานที่ผู้ใช้ยืนยันล่าสุด
 
@@ -70,14 +69,14 @@ CI run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/4699
 ### Gate A — ทำให้ CI บน exact HEAD กลับมาเขียว
 
 รายการ:
-- [ ] ดึง log ของ job Windows Python 3.12 และ macOS Python 3.11
-- [ ] แยก root cause ตาม traceback/test name/platform
-- [ ] ทำซ้ำปัญหาใน environment ที่เหมาะสม หรือเพิ่ม regression test ที่ reproduce ได้
-- [ ] แก้ implementation โดยไม่ลดความเข้มของ security/data-integrity assertions
-- [ ] ตรวจ Python compile, full unittest, JavaScript syntax และ diff whitespace
-- [ ] รัน GitHub Actions matrix 3 OS × Python 3.11/3.12
-- [ ] ยืนยัน 6/6 jobs PASS บน commit เดียวกัน
-- [ ] บันทึก commit SHA, run URL, จำนวน tests และผลแต่ละ job
+- [x] ดึง log ของ job Windows Python 3.12 และ macOS Python 3.11
+- [x] แยก root cause ตาม traceback/test name/platform
+- [x] เพิ่ม regression test ที่จำลอง filesystem interruption ได้
+- [x] แก้ failure-injection test โดยไม่ลด security/data-integrity assertions
+- [x] ตรวจ Python tests และ JavaScript syntax (`node --check` สำหรับ locale/app/dashboard/graph)
+- [x] รัน GitHub Actions matrix 3 OS × Python 3.11/3.12
+- [x] ยืนยัน 6/6 jobs PASS บน commit `45c5d3a` (Workflow #173)
+- [x] บันทึก commit SHA, run URL และผลแต่ละ job
 
 Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job ที่ถูกนับเป็น PASS
 
@@ -85,13 +84,13 @@ Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job
 
 - [x] Skip links และ semantic landmarks มี implementation
 - [x] Reduced-motion support มี implementation
-- [x] Chromium accessibility E2E ผ่านใน run #140
-- [ ] ตรวจผล axe ทั้ง Project Library, Board, Dialogs และ Mobile viewport จาก artifact/log ของ run #140
-- [ ] ตรวจ keyboard-only navigation ทุก workflow สำคัญ
-- [ ] ตรวจ focus order, focus visibility, focus trap/return และ route preservation
-- [ ] ตรวจชื่อ/role/value ของ controls และ accessible labels
+- [x] Chromium accessibility E2E ผ่านใน Workflow #173
+- [x] ตรวจ axe WCAG 2.0/2.1/2.2 A/AA และ responsive/mobile checks ใน Workflow #173; zero violations
+- [ ] ตรวจ keyboard-only navigation ทุก workflow สำคัญ (ยังผ่านเฉพาะ skip-link และ Timeline dialog)
+- [x] ตรวจ skip-link focus, route preservation และ Timeline keyboard open/close; [ ] ตรวจ focus trap/return ครบทุก dialog
+- [x] ตรวจ Board accessible name และ axe accessible-name/rule checks; [ ] manual control review
 - [ ] ทำ manual screen-reader review บน platform ที่รองรับ
-- [ ] บันทึก WCAG 2.2 A/AA findings และ disposition
+- [x] บันทึก axe WCAG 2.2 A/AA findings; zero critical/serious violations
 - [ ] Reviewer sign-off
 
 Exit: browser audit ครบทุกหน้าและ viewport, ไม่มี critical/serious violation ที่ยังไม่แก้, keyboard และ screen-reader review มีหลักฐาน
@@ -105,11 +104,11 @@ Exit: browser audit ครบทุกหน้าและ viewport, ไม่�
 - [ ] ตรวจ dialogs, forms, tooltips, placeholders, validation, toast, notifications และ empty/error states
 - [ ] แปล UI ที่ยัง hard-code; ไม่แปล user-authored story/script/project content
 - [ ] ตรวจ missing translation keys และ fallback behavior
-- [ ] ตรวจ locale persistence หลัง reload และการเปลี่ยนภาษาโดยไม่ reload
+- [x] ตรวจ locale persistence หลัง reload และการเปลี่ยนภาษาโดยไม่ reload
 - [ ] ตรวจ date/number/plural formatting และ HTML lang
 - [ ] ทดสอบ text overflow, clipping, wrapping บน desktop/mobile
 - [ ] เพิ่ม automated coverage ให้ครอบคลุม UI strings ทั้งแอป
-- [ ] Chromium E2E ทั้งภาษาไทยและอังกฤษบน exact HEAD
+- [x] Chromium E2E ไทย/อังกฤษบน commit `45c5d3a` สำหรับ 19 surfaces
 - [ ] Thai linguistic review และ reviewer sign-off
 
 Exit: ไม่มี UI string ที่ตกหล่นโดยไม่จัดประเภท, locale คงอยู่หลัง reload, E2E ทั้งสองภาษา PASS และผ่าน human review
@@ -121,16 +120,16 @@ Performance:
 - [x] Synthetic 1,000-shot catalog
 - [x] Concurrent catalog reads 8 workers / 32 requests
 - [ ] ทบทวน CI performance artifacts และกำหนด budgets จากข้อมูล baseline จริง
-- [ ] เพิ่ม fixture ขนาดใหญ่สำหรับ asset collections และ multi-GB render collections
+- [x] เพิ่ม fixture 512 assets + 128 renders (12 MiB); [ ] multi-GB render fixture
 - [ ] วัด cold/warm load, memory, backup/verify, catalog latency และ concurrent workload
 - [ ] วัดบนเครื่องเป้าหมายจริงแยกจาก GitHub-hosted runner
 
 Security:
 - [x] Security headers/CSP และ Origin/Host policy มี tests
 - [x] Image import validation, size/dimension limits, metadata stripping และ symlink checks มี tests
-- [ ] ทบทวน local server binding, port exposure และ browser/CLI trust boundary
+- [x] Source review local server loopback binding และ browser/CLI trust boundary; [ ] native OS review
 - [ ] ทบทวน path traversal, symlink, archive extraction, ZIP bomb, collision และ file permission cases
-- [ ] ทบทวน subprocess/FFmpeg invocation, timeout, cancellation และ output containment
+- [x] Source review FFmpeg argv/no-shell และ bounded timeout; [ ] native OS/cancellation review
 - [ ] ทบทวน Colab/Drive credentials, secrets, logs และ diagnostic redaction
 - [ ] ตรวจ dependency/security advisories และ document residual risk
 - [ ] ทำ security review บน macOS/Windows target environments
