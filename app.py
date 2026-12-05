@@ -467,11 +467,14 @@ class Handler(BaseHTTPRequestHandler):
             root = safe_project(workspace,*parts[2:4])
             tail = parts[4:]
             if not root.is_dir():
-                LOGGER.warning("board_root_missing group=%s project=%s", parts[2], parts[3])
+                LOGGER.warning("board_root_missing workspace=%s root=%s group=%s project=%s", workspace, root, parts[2], parts[3])
                 raise FileNotFoundError()
             if tail != ["audio-tracks"] and not (root / "shots.json").is_file():
-                LOGGER.warning("board_shots_missing group=%s project=%s tail=%s", parts[2], parts[3], "/".join(tail))
+                LOGGER.warning("board_shots_missing root=%s shots=%s tail=%s", root, root / "shots.json", "/".join(tail))
                 raise FileNotFoundError()
+            if tail == ["audio-tracks"]:
+                LOGGER.warning("board_audio_registry root=%s renders_exists=%s audio_exists=%s", root, (root / "renders").exists(), (root / "renders" / "audio").exists())
+
             if tail and tail[0] == "agents":
                 if tail == ["agents"] and not post:
                     result = {"tasks": agent_orchestrator.list_tasks(root),
