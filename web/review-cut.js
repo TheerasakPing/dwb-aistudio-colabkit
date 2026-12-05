@@ -236,7 +236,8 @@
     actions();
     status.textContent = create ? window.t('buildingLocal') : window.t('checkingTakes');
     try {
-      const payload = {trims, order:shotOrder, profile:profile.value, audio_tracks:audioTracks.map(({track_id,role,gain,offset,start,end})=>({track_id,role,gain,offset,...(start===undefined?{}:{start}),...(end===undefined?{}:{end})}))};
+      const payload = {trims, profile:profile.value, audio_tracks:audioTracks.map(({track_id,role,gain,offset,start,end})=>({track_id,role,gain,offset,...(start===undefined?{}:{start}),...(end===undefined?{}:{end})}))};
+      if (shotOrder.length) payload.order = shotOrder;
       if (timelineSegments) payload.segments = timelineSegments;
       if (transitions) payload.transitions = transitions;
       if (create) payload.key = spec.key;
