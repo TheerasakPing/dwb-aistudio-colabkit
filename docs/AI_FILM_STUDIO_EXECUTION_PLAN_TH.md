@@ -99,17 +99,17 @@ Exit: browser audit ครบทุกหน้าและ viewport, ไม่�
 ### Gate C — Phase 6.3 Thai / English Localization
 
 - [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal (ปัจจุบัน audited 28 surfaces)
-- [x] ตรวจ Project Library, Story, Fountain, Story Bible, Scene/Shot, Character/Location/Prop/Wardrobe ใน 27 surfaces ที่กำหนด
+- [x] ตรวจ Project Library, Story, Fountain, Story Bible, Scene/Shot, Character/Location/Prop/Wardrobe ใน 28 surfaces ที่กำหนด
 - [x] ตรวจ Storyboard, Continuity, Story Assistant, Agent Dashboard, QC, Timeline, Review Cut และ Export
 - [x] ตรวจ Live Colab, Drive settings, folder picker และ static status labels; [ ] dynamic Queue/Worker errors
-- [x] ตรวจ dialogs, forms, placeholders และ accessible attributes ใน 27 surfaces; [ ] tooltips, validation, toast, notifications และ empty/error states ทั้งหมด
+- [x] ตรวจ dialogs, forms, placeholders และ accessible attributes ใน 28 surfaces; [ ] tooltips, validation, toast, notifications และ empty/error states ทั้งหมด
 - [x] แปล UI strings ที่พบใน audit และ preserve user-authored story/script/project content; [ ] remaining UI states
 - [x] ตรวจ static accessibility attribute mapping และ JS syntax; [ ] exhaustive missing-key/fallback audit
 - [x] ตรวจ locale persistence หลัง reload และการเปลี่ยนภาษาโดยไม่ reload
 - [ ] ตรวจ date/number/plural formatting และ HTML lang
 - [ ] ทดสอบ text overflow, clipping, wrapping บน desktop/mobile
 - [ ] เพิ่ม automated coverage ให้ครอบคลุม UI strings ทั้งแอป
-- [x] Chromium E2E ไทย/อังกฤษบน commit `84f5672` สำหรับ 27 surfaces
+- [x] Chromium E2E ไทย/อังกฤษบน commit `84f5672` สำหรับ 28 surfaces
 - [ ] Thai linguistic review และ reviewer sign-off
 
 Exit: ไม่มี UI string ที่ตกหล่นโดยไม่จัดประเภท, locale คงอยู่หลัง reload, E2E ทั้งสองภาษา PASS และผ่าน human review
