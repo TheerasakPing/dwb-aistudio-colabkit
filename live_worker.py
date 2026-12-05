@@ -222,11 +222,11 @@ def session_folder(mount, session, relative, check_session):
         raise ValueError("รหัส Live ไม่ถูกต้อง")
     if not isinstance(relative, str):
         raise ValueError("พาธโฟลเดอร์ Live ไม่ถูกต้อง")
-    parts = relative.strip().replace("\\\\", "/").split("/")
+    parts = relative.strip().replace("\\", "/").split("/")
     for part in parts:
         if (not part or part in (".", "..") or part.endswith((" ", "."))
-                or re.search(r'[<>:"|?*\\x00-\\x1f]', part)
-                or re.fullmatch(r"(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?", part, re.I)):
+                or re.search(r'[<>:"|?*\x00-\x1f]', part)
+                or re.fullmatch(r"(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?", part, re.I)):
             raise ValueError("พาธโฟลเดอร์ Live ไม่ถูกต้อง")
     root = Path(mount).resolve()
     base = root.joinpath(*parts, "live", session)
