@@ -18,7 +18,7 @@ class LocalizationContractTests(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             self.skipTest("Node.js is not installed in this test environment")
-        for filename in ("locale.js", "app.js", "dashboard.js", "graph.js"):
+        for filename in ("locale.js", "app.js", "dashboard.js", "graph.js", "live.js", "review-cut.js"):
             result = subprocess.run(
                 [node, "--check", str(ROOT / "web" / filename)],
                 capture_output=True, text=True, timeout=15,
