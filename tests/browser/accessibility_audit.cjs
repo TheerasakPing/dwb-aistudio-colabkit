@@ -12,6 +12,7 @@ const baseURL = process.env.DWB_E2E_BASE_URL || 'http://127.0.0.1:' + port;
 const python = process.env.PYTHON || 'python';
 const violations = [];
 let server;
+let serverOutput = '';
 
 async function waitForServer(child) {
   const deadline = Date.now() + 45000;
@@ -129,7 +130,6 @@ async function scan(page, label) {
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, PYTHONUNBUFFERED: '1', DWB_AI_API_KEY: 'test-key-never-used', DWB_AI_MODEL: 'test-model', DWB_AI_BASE_URL: 'http://127.0.0.1:9/v1/chat/completions' },
     });
-    let serverOutput = '';
     server.stdout.on('data', chunk => { serverOutput += chunk.toString(); });
     server.stderr.on('data', chunk => { serverOutput += chunk.toString(); });
     await waitForServer(server);
@@ -547,7 +547,7 @@ async function scan(page, label) {
 
     if (httpFailures.some(item => item.url.includes('127.0.0.1:9'))) throw new Error('AI Provider form audit unexpectedly sent a generation request');
     if (httpFailures.length) {
-      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split('\\n').filter(line => line.includes('board_root_missing') || line.includes('request_rejected')) }));
+      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split(/\r?\n/).filter(line => line.includes('board_root_missing') || line.includes('request_rejected')) }));
       throw new Error('Unexpected HTTP failures: ' + JSON.stringify(httpFailures));
     }
     if (errors.length) throw new Error('Browser errors:\n' + errors.join('\n'));
