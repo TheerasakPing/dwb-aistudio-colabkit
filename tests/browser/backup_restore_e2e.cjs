@@ -27,6 +27,21 @@ async function waitForServer(child) {
   throw new Error('Application server did not become ready');
 }
 
+async function waitForBoard(page) {
+  await page.waitForFunction(() => {
+    const board = document.querySelector('#boardMain');
+    const canvas = document.querySelector('#canvas[role="region"]');
+    if (!board || !canvas || document.body.classList.contains('at-home')) return false;
+    const boardRect = board.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    return getComputedStyle(board).display !== 'none'
+      && getComputedStyle(canvas).display !== 'none'
+      && boardRect.width > 0 && boardRect.height > 0
+      && canvasRect.width > 0 && canvasRect.height > 0;
+  }, null, { timeout: 20000 });
+  await page.locator('.home-link').waitFor({ state: 'visible', timeout: 10000 });
+}
+
 async function readProject(page, id) {
   return page.evaluate(async (projectId) => {
     const url = '/api/boards/' + projectId.split('/').map(encodeURIComponent).join('/');
@@ -81,6 +96,7 @@ async function readProject(page, id) {
     sourceId = decodeURIComponent(new URL(page.url()).hash.slice(1));
     const source = await readProject(page, sourceId);
     if (!source.script.includes('verified local backup')) throw new Error('Source project was not saved');
+    await waitForBoard(page);
 
     await page.locator('.home-link').click();
     await page.locator('#dashboard').waitFor({ state: 'visible' });
