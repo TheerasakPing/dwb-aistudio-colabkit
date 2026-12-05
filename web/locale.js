@@ -159,7 +159,7 @@
     'ตัวละคร (0)':'Characters (0)',
     'สถานที่ (0)':'Locations (0)',
     'พร็อพ (0)':'Props (0)',
-    'เครื่องแต่งกาย (0)':'Wardrobe (0)'
+    'เครื่องแต่งกาย (0)':'Wardrobe (0)',
     'หัวฉาก (เช่น INT. ห้องนอน - NIGHT)':'Scene heading (e.g. INT. Bedroom - NIGHT)',
     'สรุปเหตุการณ์ในฉาก':'Scene summary',
     'ลำดับฉาก':'Scene order',
