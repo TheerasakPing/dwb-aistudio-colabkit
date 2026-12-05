@@ -3,6 +3,7 @@ import compileall
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -47,7 +48,7 @@ class ReleasePackageTests(unittest.TestCase):
                 self.assertEqual(len(names), len(set(names)), "archive contains duplicate entries")
                 for name in names:
                     member = PurePosixPath(name)
-                    self.assertFalse(member.is_absolute() or ".." in member.parts or "\\" in name,
+                    self.assertFalse(member.is_absolute() or ".." in member.parts or "\\" in name or re.match(r"^[A-Za-z]:", name),
                                      f"unsafe archive member: {name}")
                 prefix = "dwb-aistudio-colabkit-test-1/"
                 manifest_name = prefix + "manifest.json"
@@ -57,6 +58,8 @@ class ReleasePackageTests(unittest.TestCase):
                 self.assertEqual(manifest["archive_type"], "portable-source")
                 self.assertTrue(manifest["commit"])
                 records = {item["path"]: item for item in manifest["files"]}
+                self.assertEqual(len(records), len(manifest["files"]), "manifest contains duplicate file paths")
+                self.assertEqual(set(names), set(records) | {manifest_name}, "archive contains unmanifested files")
                 for path, record in records.items():
                     data = bundle.read(path)
                     self.assertEqual(len(data), record["size"])
