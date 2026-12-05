@@ -39,6 +39,20 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] Retry idempotent ต่อการกดซ้ำ, นับ attempt ต่อเนื่อง และรองรับ legacy queue records ที่ยังไม่มี provider metadata โดยตรวจ content hash ก่อน
 - [x] แสดง Retry action ในหน้าประวัติเทค โดยเปิดใช้เมื่อ Notebook พร้อมและเป็น session ปัจจุบัน
 
+## 3.5 Offline worker path hardening — 5 December 2026
+
+The Colab worker now validates its session and Drive destination before creating any directory:
+
+- Session IDs must be exactly 32 lowercase hexadecimal characters.
+- Relative Drive folders are normalized to `/` separators and reject empty, `.`, `..`, absolute, control-character, Windows-reserved and trailing-dot/space components.
+- The resolved session directory must remain under the resolved mounted My Drive root; symlink escapes are rejected.
+- Added `tests/test_live_worker_paths.py` for valid Windows-style separators, invalid session tokens, traversal/absolute/reserved paths and symlink escape.
+- The six Python OS/version jobs passed these tests on Windows, macOS and Ubuntu with Python 3.11/3.12 in Workflow #213.
+
+This is an offline path-validation test only. It does not mount Google Drive, connect to Colab, launch a notebook or start a GPU job.
+
+Evidence: [Workflow #213](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523018046).
+
 ## 4. งานคงเหลือก่อน Phase 3 จะผ่าน
 
 - [x] Asset browser: search/filter/preview/metadata จาก Asset Registry จริง พร้อมสถานะ orphan/missing/hash mismatch และข้อมูล role/shot usage
