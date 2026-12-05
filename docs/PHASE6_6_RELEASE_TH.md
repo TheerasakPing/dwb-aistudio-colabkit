@@ -13,7 +13,7 @@
 
 - [x] Build a versioned source archive from the exact Git commit (portable package smoke PASS on commit `84f5672`, Workflow #217 on Ubuntu, Windows and macOS (3/3)).
 - [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (tests and Workflow #217 PASS on all three OSes).
-- [ ] Verify the archive on Windows, macOS and Ubuntu.
+- [x] Verify archive entries, manifest coverage, file sizes, SHA-256 and sidecar checksum; extract and compile packaged Python sources on Windows, macOS and Ubuntu (Workflow #231, 3/3).
 - [ ] Verify launchers and dependency bootstrap on each OS.
 - [ ] Verify clean install, existing Workspace open, upgrade and rollback.
 - [ ] Verify backup / restore and preserve project revisions, assets and renders.
@@ -53,7 +53,7 @@ Evidence: [Workflow #231](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 This verifies source-package integrity and extractability. It does not replace native macOS app launch, Windows launcher execution, dependency bootstrap, or upgrade/rollback acceptance.
 
-## Current blockers
+## Latest exact-HEAD regression evidence — Workflow #257\n\nCommit `8c0610168a33c4fab651231d57a0be481748f491` passed 12/12 jobs: six OS/Python jobs, Chromium accessibility, Chromium backup/restore, performance smoke and three portable package jobs. [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).\n\n## Current blockers
 
 1. Native macOS Apple Silicon (M-series) clean install and upgrade / rollback have not been physically tested on the user's Mac.
 2. Native Windows clean install and upgrade / rollback need a real user-machine acceptance run; GitHub-hosted matrix is not a substitute.
