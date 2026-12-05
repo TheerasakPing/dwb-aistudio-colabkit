@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 from threading import Thread
 import unittest
+from unittest.mock import patch
 from urllib.request import urlopen
 
 import app
@@ -19,9 +20,11 @@ class ProjectAudioRouteTests(unittest.TestCase):
             thread.start()
             try:
                 url = f"http://127.0.0.1:{server.server_port}/api/boards/projects/empty-project/audio-tracks"
-                with urlopen(url, timeout=5) as response:
-                    self.assertEqual(response.status, 200)
-                    self.assertEqual(json.load(response), {})
+                with patch.object(app.review_cut, "audio_registry", return_value={}) as registry:
+                    with urlopen(url, timeout=5) as response:
+                        self.assertEqual(response.status, 200)
+                        self.assertEqual(json.load(response), {})
+                    registry.assert_called_once_with(workspace / "projects" / "empty-project")
             finally:
                 server.shutdown()
                 server.server_close()
