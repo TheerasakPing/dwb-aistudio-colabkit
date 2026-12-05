@@ -12,7 +12,7 @@
 ## Release package acceptance
 
 - [x] Build a versioned source archive from the exact Git commit (portable package smoke PASS on commit `45c5d3a`, Workflow #173).
-- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (tests and Workflow #173 PASS).
+- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (tests and Workflow #217 PASS on all three OSes).
 - [ ] Verify the archive on Windows, macOS and Ubuntu.
 - [ ] Verify launchers and dependency bootstrap on each OS.
 - [ ] Verify clean install, existing Workspace open, upgrade and rollback.
@@ -31,11 +31,11 @@
 
 ## Latest CI evidence — 5 December 2026
 
-- Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`: portable source package and checksum job PASS.
+- Workflow #217, commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`: portable source package and checksum jobs PASS on Ubuntu, Windows and macOS (3/3).
 - The same workflow passed all six Python OS/version jobs, Chromium Accessibility E2E, Chromium Backup/Restore E2E and performance smoke.
 - This proves the source package build and checksum tests pass in CI; it does not prove that the archive launches cleanly on a physical macOS Apple Silicon or Windows desktop.
 
-Evidence: [Workflow #173](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323).
+Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079).
 
 ## Current blockers
 
