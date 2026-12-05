@@ -494,7 +494,7 @@ async function scan(page, label) {
 
     // Create a disposable project so Beat editing is audited without mutating samples.
     if (!process.env.DWB_E2E_BASE_URL) {
-      await page.locator('.mast .wordmark').click();
+      await page.goto(baseURL + '/', { waitUntil: 'networkidle' });
       await page.locator('#createProject').waitFor({ state: 'visible' });
       await page.locator('#createProject').click();
       await page.locator('#f-title').fill('E2E Localization ' + Date.now());
