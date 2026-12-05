@@ -24,7 +24,11 @@ class ProjectAudioRouteTests(unittest.TestCase):
                     with urlopen(url, timeout=5) as response:
                         self.assertEqual(response.status, 200)
                         self.assertEqual(json.load(response), [])
-                    registry.assert_called_once_with(workspace / "projects" / "empty-project")
+                    registry.assert_called_once()
+                    self.assertEqual(
+                        registry.call_args.args[0].resolve(),
+                        (workspace / "projects" / "empty-project").resolve(),
+                    )
             finally:
                 server.shutdown()
                 server.server_close()
