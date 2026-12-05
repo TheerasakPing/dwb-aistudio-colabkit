@@ -256,11 +256,11 @@
         if (structure) translated = (structure[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + structure[2] + ' · ' + structure[3];
       }
       if (!translated) {
-        const scene = trimmed.match(/^(เพิ่มฉาก|แก้ไขฉาก) ([A-Z]+\\d+)$/);
+        const scene = trimmed.match(/^(เพิ่มฉาก|แก้ไขฉาก) ([A-Z]+\d+)$/);
         if (scene) translated = (scene[1] === 'เพิ่มฉาก' ? 'Add scene ' : 'Edit scene ') + scene[2];
       }
       if (!translated) {
-        const entity = trimmed.match(/^(เพิ่ม|แก้ไข)(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) · ([A-Z]+\\d+)$/);
+        const entity = trimmed.match(/^(เพิ่ม|แก้ไข)(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) · ([A-Z]+\d+)$/);
         if (entity) {
           const label = ({'ตัวละคร':'character','สถานที่':'location','พร็อพ':'prop','เครื่องแต่งกาย':'wardrobe'})[entity[2]];
           translated = (entity[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + label + ' · ' + entity[3];
