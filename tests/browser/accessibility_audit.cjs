@@ -396,10 +396,6 @@ async function scan(page, label) {
         const dialog = document.querySelector('#editor');
         return !!dialog && dialog.contains(document.activeElement);
       }, null, { timeout: 3000 });
-      await page.waitForFunction(() => {
-        const dialog = document.querySelector('#editor');
-        return !!dialog && dialog.contains(document.activeElement);
-      }, null, { timeout: 3000 });
       const focusInsideDialog = await page.evaluate(() => {
         const dialog = document.querySelector('#editor');
         return !!dialog && dialog.contains(document.activeElement);
@@ -423,6 +419,10 @@ async function scan(page, label) {
       await page.locator('#addBibleEntity').waitFor({ state: 'visible', timeout: 10000 });
       await page.locator('#addBibleEntity').click();
       await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector('#editor');
+        return !!dialog && dialog.contains(document.activeElement);
+      }, null, { timeout: 3000 });
       const focusInsideDialog = await page.evaluate(() => {
         const dialog = document.querySelector('#editor');
         return !!dialog && dialog.contains(document.activeElement);
@@ -432,6 +432,10 @@ async function scan(page, label) {
       await scan(page, 'bible-add-' + collection + '-form-en');
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => {
+        const element = document.querySelector('#bible');
+        return !!element && element === document.activeElement;
+      }, null, { timeout: 3000 });
       const focusReturned = await page.locator('#bible').evaluate(element => element === document.activeElement);
       if (!focusReturned) throw new Error('Bible form did not restore focus to the Bible control: ' + collection);
     }
