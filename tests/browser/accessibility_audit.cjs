@@ -483,7 +483,8 @@ async function scan(page, label) {
     await page.locator('#story').click();
     await page.locator('#editStoryMetadata').click();
     const thaiStoryForm = await page.locator('#fields').innerText();
-    if (!thaiStoryForm.includes('Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)') || !thaiStoryForm.includes('บันทึก Story Overview')) {
+    const thaiStoryAction = await page.locator('#formActions').innerText();
+    if (!thaiStoryForm.includes('Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)') || !thaiStoryAction.includes('บันทึก Story Overview')) {
       throw new Error('Thai Story form labels were changed or missing');
     }
     await page.keyboard.press('Escape');
