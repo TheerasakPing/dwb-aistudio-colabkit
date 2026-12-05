@@ -352,7 +352,7 @@ async function scan(page, label) {
     for (const [selector, label] of modalAudits) {
       await page.locator(selector).click();
       await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
-      await auditUntranslatedThai(page, label, false);
+      await auditUntranslatedThai(page, label, label !== 'review-en');
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
     }
