@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Branch: `dev`  
-สถานะ: **IN PROGRESS — backup/migration foundations and automated tests exist; browser and target-machine acceptance remain**
+สถานะ: **Browser E2E and cross-platform regression PASS; native migration/upgrade acceptance remains**
 
 ## Implemented foundation
 
