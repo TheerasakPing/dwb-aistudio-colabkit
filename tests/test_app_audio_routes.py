@@ -23,7 +23,7 @@ class ProjectAudioRouteTests(unittest.TestCase):
                 with patch.object(app.review_cut, "audio_registry", return_value={}) as registry:
                     with urlopen(url, timeout=5) as response:
                         self.assertEqual(response.status, 200)
-                        self.assertEqual(json.load(response), {})
+                        self.assertEqual(json.load(response), [])
                     registry.assert_called_once_with(workspace / "projects" / "empty-project")
             finally:
                 server.shutdown()
