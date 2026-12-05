@@ -448,6 +448,16 @@ async function scan(page, label) {
 
     await page.locator('#openLive').click();
     await page.locator('#liveDialog').waitFor({ state: 'visible', timeout: 15000 });
+    const priorityValues = await page.locator('#queuePriority option').evaluateAll(options => options.map(option => option.value));
+    if (JSON.stringify(priorityValues) !== JSON.stringify(['0', '1', '-1'])) throw new Error('Live queue priority options are incomplete: ' + JSON.stringify(priorityValues));
+    if (await page.locator('#queuePriority').getAttribute('aria-label') !== 'Priority') throw new Error('English queue priority label is missing');
+    await page.locator('#uiLanguage').selectOption('th');
+    await page.waitForFunction(() => document.documentElement.lang === 'th');
+    await page.waitForFunction(() => document.querySelector('#queuePriority')?.getAttribute('aria-label') === 'ความสำคัญ');
+    const thaiPriorityLabels = await page.locator('#queuePriority option').allTextContents();
+    if (JSON.stringify(thaiPriorityLabels) !== JSON.stringify(['ปกติ', 'สูง', 'ต่ำ'])) throw new Error('Thai queue priority labels are incomplete: ' + JSON.stringify(thaiPriorityLabels));
+    await page.locator('#uiLanguage').selectOption('en');
+    await page.waitForFunction(() => document.documentElement.lang === 'en');
     await auditUntranslatedThai(page, 'live-colab-dialog-en');
     await scan(page, 'live-colab-dialog-en');
     await page.locator('#liveBody [data-op="settings"]').waitFor({ state: 'visible', timeout: 10000 });
