@@ -93,6 +93,7 @@ Reviewed `app.py`, `review_cut.py`, `animatic.py`, and `ffmpeg_setup.py`:
 - Windows FFmpeg installer pins the 9.1 release URL, expected archive size (119,467,219 bytes) and SHA-256; it downloads to a temporary directory, verifies before publishing, and extracts only the two expected executable members rather than calling `extractall`.
 - Existing HTTP tests cover CSP/security headers, cross-origin POST rejection, spoofed Host, missing Origin, non-JSON POST and diagnostics path disclosure.
 - Colab worker session storage now requires a 32-hex session token, rejects traversal/absolute/Windows-reserved path components, and resolves the destination under the mounted Drive root to block symlink escapes; `tests/test_live_worker_paths.py` passes on Windows/macOS/Ubuntu × Python 3.11/3.12.
+- AI Provider security tests now cover secret redaction from public status/errors, redirect refusal, HTTPS/loopback endpoint policy and a bounded 2 MiB response body; generation remains proposal-only until a user reviews and approves it. The browser audit opens the generation form using a test-only loopback endpoint and does not submit it.
 
 This is a source review plus automated regression evidence, not a third-party penetration test. Native macOS/Windows review and dependency/supply-chain review remain release tasks. macOS/Linux do not use the Windows auto-installer; they require a system FFmpeg/ffprobe installation.
 
@@ -119,7 +120,7 @@ This is a repeatable 12 MiB synthetic fixture. It does not certify multi-GB proj
 
 ## Latest cross-platform evidence
 
-Workflow #217 on commit `84f5672`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
+Workflow #237 on commit `fbea6008`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
 
 ## Acceptance checklist
 
