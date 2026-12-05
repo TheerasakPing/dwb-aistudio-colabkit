@@ -4,6 +4,7 @@ This is a measurement artifact, not a hardware-independent performance gate.
 It never modifies examples; backup archives are written only to a temporary folder.
 """
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
@@ -183,6 +184,54 @@ def main():
                 key: value for key, value in large_catalog.items() if key != "last_result"
             }
             report["large_project_catalog"]["shot_count"] = large_catalog["last_result"]["shots"]
+
+        # Exercise backup with a sizeable synthetic asset/render tree. All files
+        # are generated under a temporary directory and never touch example data.
+        with tempfile.TemporaryDirectory(prefix="dwb-asset-stress-") as temporary:
+            stress_root = Path(temporary) / "project"
+            (stress_root / "history").mkdir(parents=True)
+            assets_dir = stress_root / "assets"
+            renders_dir = stress_root / "renders"
+            assets_dir.mkdir()
+            renders_dir.mkdir()
+            (stress_root / "shots.json").write_text(
+                json.dumps({"version": 1, "title": "Synthetic asset stress fixture", "shots": []}),
+                encoding="utf-8",
+            )
+            (stress_root / "SCRIPT.md").write_text("# Synthetic asset stress fixture\n", encoding="utf-8")
+            (stress_root / "review.json").write_text(
+                json.dumps({"status": "pending"}), encoding="utf-8"
+            )
+            asset_count, render_count = 512, 128
+            asset_bytes, render_bytes = 8192, 65536
+            for index in range(asset_count):
+                payload = hashlib.shake_256(f"asset-{index}".encode()).digest(asset_bytes)
+                (assets_dir / f"reference-{index:04d}.bin").write_bytes(payload)
+            for index in range(render_count):
+                payload = hashlib.shake_256(f"render-{index}".encode()).digest(render_bytes)
+                (renders_dir / f"take-{index:04d}.mp4").write_bytes(payload)
+            source_bytes = asset_count * asset_bytes + render_count * render_bytes
+            stress_archive = Path(temporary) / "asset-stress.zip"
+            created = measure(
+                lambda: project_backup.create_backup(
+                    stress_root, stress_archive, include_renders=True,
+                    project_id="stress/synthetic-assets",
+                ),
+                1,
+            )
+            checked = measure(lambda: project_backup.inspect_backup(stress_archive), 1)
+            report["synthetic_asset_render_backup"] = {
+                "asset_count": asset_count,
+                "render_count": render_count,
+                "source_bytes": source_bytes,
+                "archive_bytes": stress_archive.stat().st_size,
+                "create_ms": created["max_ms"],
+                "verify_ms": checked["max_ms"],
+                "files": created["last_result"].get("files"),
+                "verified": checked["last_result"].get("valid"),
+            }
+            if not report["synthetic_asset_render_backup"]["verified"]:
+                raise RuntimeError("Synthetic asset/render backup verification failed")
 
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
