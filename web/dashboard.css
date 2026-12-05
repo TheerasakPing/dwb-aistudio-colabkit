@@ -93,7 +93,7 @@
 .shelf-actions { display:flex; align-items:center; gap:9px; flex:none; }
 .backup-open,.backup-action { color:var(--paper); background:transparent; border:1px solid var(--rule); border-radius:24px; padding:9px 16px; font-weight:600; }
 .backup-open:hover,.backup-action:hover { background:#18334b; border-color:var(--signal); }
-#backupDialog { width:min(720px,calc(100% - 28px)); max-height:86dvh; padding:0; border:1px solid #52647a; border-radius:14px; color:var(--ice); background:var(--panel-blue); }
+#backupDialog { --signal:var(--cyan); width:min(720px,calc(100% - 28px)); max-height:86dvh; padding:0; border:1px solid #52647a; border-radius:14px; color:var(--ice); background:var(--panel-blue); }
 #backupDialog::backdrop { background:#030914c9; backdrop-filter:blur(4px); }
 #backupForm { padding:clamp(18px,3vw,28px); overflow:auto; }
 #backupForm>label:not(.backup-check) { display:block; margin:14px 0 6px; color:var(--soft); }
@@ -101,6 +101,7 @@
 .backup-check { display:flex; align-items:center; gap:9px; margin:14px 0; color:var(--soft); }
 .backup-check input { width:auto; accent-color:var(--signal); }
 #backupForm>.primary { width:100%; padding:10px 16px; border:0; border-radius:7px; color:var(--navy); background:var(--signal); font-weight:700; }
+#backupForm>.primary:disabled { opacity:1; color:var(--ice); background:var(--divider); border-color:var(--divider); }
 #backupMessage { min-height:24px; margin:10px 0; color:var(--signal); overflow-wrap:anywhere; }
 #backupMessage a { color:var(--ice); margin-left:8px; }
 .backup-library { margin-top:22px; border-top:1px solid var(--rule); padding-top:14px; }
