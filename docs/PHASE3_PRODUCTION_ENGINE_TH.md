@@ -47,11 +47,11 @@ The Colab worker now validates its session and Drive destination before creating
 - Relative Drive folders are normalized to `/` separators and reject empty, `.`, `..`, absolute, control-character, Windows-reserved and trailing-dot/space components.
 - The resolved session directory must remain under the resolved mounted My Drive root; symlink escapes are rejected.
 - Added `tests/test_live_worker_paths.py` for valid Windows-style separators, invalid session tokens, traversal/absolute/reserved paths and symlink escape.
-- The six Python OS/version jobs passed these tests on Windows, macOS and Ubuntu with Python 3.11/3.12 in Workflow #213.
+- The six Python OS/version jobs passed these tests on Windows, macOS and Ubuntu with Python 3.11/3.12 in Workflow #217.
 
 This is an offline path-validation test only. It does not mount Google Drive, connect to Colab, launch a notebook or start a GPU job.
 
-Evidence: [Workflow #213](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523018046).
+Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079).
 
 ## 4. งานคงเหลือก่อน Phase 3 จะผ่าน
 
