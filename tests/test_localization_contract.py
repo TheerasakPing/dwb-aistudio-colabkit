@@ -142,8 +142,8 @@ class LocalizationContractTests(unittest.TestCase):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         self.assertIn('doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)', locale)
         self.assertIn("if (current !== 'en' || !root) return", locale)
-        self.assertIn("/^(ไฟล์|อ้างอิง|ปัญหา) (\\\\d+)$/", locale)
-        self.assertIn("/^(.*) · (\\\\d+) ช็อต$/", locale)
+        self.assertIn("/^(ไฟล์|อ้างอิง|ปัญหา) (\\d+)$/", locale)
+        self.assertIn("/^(.*) · (\\d+) ช็อต$/", locale)
         self.assertIn("if (translated) node.nodeValue = raw.replace(trimmed, translated)", locale)
 
 
