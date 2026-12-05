@@ -303,6 +303,13 @@
     'ดาวน์โหลด MP4':'Download MP4',
     'ดาวน์โหลด Export Manifest (JSON)':'Download Export Manifest (JSON)',
 
+    'AI Provider พร้อมใช้งาน':'AI Provider is ready',
+    'สร้างข้อเสนอด้วย AI':'Generate AI proposal',
+    'สร้างข้อเสนอด้วย AI Provider':'Generate proposal with AI Provider',
+    'ส่วนที่ต้องการพัฒนา':'Target to develop',
+    'คำสั่งเพิ่มเติม เช่น โทนเรื่อง จุดประสงค์ หรือข้อจำกัด':'Additional instructions, e.g. tone, purpose, or constraints',
+    'สร้างข้อเสนอเพื่อรอตรวจ':'Generate proposal for review',
+
   };
   const uiOriginalText = new WeakMap();
   const uiOriginalAttributes = new WeakMap();
@@ -311,7 +318,9 @@
     const trimmed = value.trim();
     let translated = uiEnglish[trimmed];
     if (!translated) {
-      const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
+      const providerNote = trimmed.match(/^ระบบจะส่ง Target ที่เลือก พร้อม Logline\/Synopsis และข้อมูลปัจจุบันของ Target ไปยัง (.+) · (.+) ข้อมูลจะยังไม่ถูกเขียนลง Story$/);
+    if (!translated && providerNote) translated = 'The selected Target, Logline/Synopsis and current Target data will be sent to ' + providerNote[1] + ' · ' + providerNote[2] + '. Nothing will be written to the Story yet.';
+    const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
       if (count) translated = ({'ตัวละคร':'Characters','สถานที่':'Locations','พร็อพ':'Props','เครื่องแต่งกาย':'Wardrobe'})[count[1]] + ' (' + count[2] + ')';
     }
     if (!translated) {
