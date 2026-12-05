@@ -266,7 +266,7 @@
     actions();
     $('cutList').replaceChildren();
     build.hidden = player.hidden = save.hidden = manifestLink.hidden = true;
-    dialog.showModal();
+    dialog.showModal();window.localizeUiFragment?.(dialog);
     fetchCut(false);
     loadAudioLibrary();
     checkTools();
