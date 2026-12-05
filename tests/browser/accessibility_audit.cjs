@@ -446,7 +446,7 @@ async function scan(page, label) {
       if (!focusReturned) throw new Error('Bible form did not restore focus to the Bible control: ' + collection);
     }
 
-    await page.locator('#openLive').click();
+    await page.locator('#world [data-live-shot]').first().click();
     await page.locator('#liveDialog').waitFor({ state: 'visible', timeout: 15000 });
     const priorityValues = await page.locator('#queuePriority option').evaluateAll(options => options.map(option => option.value));
     if (JSON.stringify(priorityValues) !== JSON.stringify(['0', '1', '-1'])) throw new Error('Live queue priority options are incomplete: ' + JSON.stringify(priorityValues));
