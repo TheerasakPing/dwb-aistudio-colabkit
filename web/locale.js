@@ -166,15 +166,15 @@
         if (count) translated = ({'ตัวละคร':'Characters','สถานที่':'Locations','พร็อพ':'Props','เครื่องแต่งกาย':'Wardrobe'})[count[1]] + ' (' + count[2] + ')';
       }
       if (!translated) {
-        const count = trimmed.match(/^(ไฟล์|อ้างอิง|ปัญหา) (\\d+)$/);
+        const count = trimmed.match(/^(ไฟล์|อ้างอิง|ปัญหา) (\d+)$/);
         if (count) translated = ({'ไฟล์':'Files','อ้างอิง':'References','ปัญหา':'Issues'})[count[1]] + ' ' + count[2];
       }
       if (!translated) {
-        const revision = trimmed.match(/^ไฟล์ทั้งหมดอ้างอิงจาก Revision (.+) · History #(\\d+)$/);
+        const revision = trimmed.match(/^ไฟล์ทั้งหมดอ้างอิงจาก Revision (.+) · History #(\d+)$/);
         if (revision) translated = 'All files are based on revision ' + revision[1] + ' · History #' + revision[2];
       }
       if (!translated) {
-        const title = trimmed.match(/^(.*) · (\\d+) ช็อต$/);
+        const title = trimmed.match(/^(.*) · (\d+) ช็อต$/);
         if (title) translated = title[1] + ' · ' + title[2] + ' shots';
       }
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
