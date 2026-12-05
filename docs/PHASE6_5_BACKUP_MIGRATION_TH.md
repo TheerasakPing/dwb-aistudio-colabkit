@@ -49,12 +49,12 @@ Backup coverage includes canonical project files, history, assets and optional r
 
 ## Latest browser and cross-platform evidence — 5 December 2026
 
-- Workflow #217, commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`: Chromium backup/restore E2E PASS, all six OS/Python regression jobs PASS, and portable package builds PASS on all three OSes.
+- Workflow #257, commit `8c061016`: Chromium backup/restore E2E PASS, all six OS/Python regression jobs PASS, and portable package builds PASS on all three OSes.
 - The browser workflow created a real temporary project through the UI, created a versioned local ZIP backup, verified archive structure and SHA-256, restored into a new isolated project, compared restored plan and screenplay with the source, and confirmed the original project remained unchanged.
 - Browser errors: none.
 - The cross-platform matrix includes Windows, macOS and Ubuntu with Python 3.11 and 3.12. The promotion-interruption regression test is included in that matrix.
 
-Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079).
+Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
 
 ## Acceptance checklist
 
@@ -64,7 +64,7 @@ Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - [x] Existing destinations are protected; explicit overwrite preserves the previous destination.
 - [x] Backup-first manifest migration and guarded rollback are implemented.
 - [x] Focused backup, HTTP and migration regression tests exist.
-- [x] Chromium backup/restore E2E passes on commit `84f5672` (workflow #217).
+- [x] Chromium backup/restore E2E passes on commit `8c061016` (workflow #257).
 - [x] Full 6-job OS/Python regression matrix passes on commit `84f5672` (workflow #217).
 - [ ] Exercise backup/restore against a representative user project copy containing Story, screenplay, assets, history and renders; never use the only copy of user data.
 - [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (cross-platform CI PASS on workflow #217).
