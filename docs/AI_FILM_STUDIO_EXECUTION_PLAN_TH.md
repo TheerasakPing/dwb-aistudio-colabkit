@@ -109,7 +109,7 @@ Exit: browser audit ครบทุกหน้าและ viewport, ไม่�
 - [ ] ตรวจ date/number/plural formatting และ HTML lang
 - [ ] ทดสอบ text overflow, clipping, wrapping บน desktop/mobile
 - [ ] เพิ่ม automated coverage ให้ครอบคลุม UI strings ทั้งแอป
-- [x] Chromium E2E ไทย/อังกฤษบน commit `84f5672` สำหรับ 28 surfaces
+- [x] Chromium E2E ไทย/อังกฤษบน commit `8c061016` สำหรับ 28 surfaces
 - [ ] Thai linguistic review และ reviewer sign-off
 
 Exit: ไม่มี UI string ที่ตกหล่นโดยไม่จัดประเภท, locale คงอยู่หลัง reload, E2E ทั้งสองภาษา PASS และผ่าน human review
