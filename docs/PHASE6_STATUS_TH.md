@@ -10,15 +10,15 @@ Latest verified code/CI snapshot: `84f5672e04eb5ff9854b1183bb674156b1a41e8e` (wo
 | Sub-phase | Current status | Evidence / remaining gate |
 |---|---|---|
 | 6.1 Runtime Diagnostics | Implemented; automated local HTTP tests reported passing | Still needs complete browser/OS release verification |
-| 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #173 verifies skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog, responsive checks and axe WCAG 2.0/2.1/2.2 A/AA with zero violations. Manual VoiceOver/NVDA and full keyboard-only review remain. |
-| 6.3 Thai / English Localization | 19 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 27 surfaces, including nested Story/Bible forms, Live Colab, Drive, folder picker, Cut and Backup dialogs. Remaining Beat/AI Provider/dynamic states and Thai linguistic review remain. |
+| 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #217 verifies skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog, responsive checks and axe WCAG 2.0/2.1/2.2 A/AA with zero violations. Manual VoiceOver/NVDA and full keyboard-only review remain. |
+| 6.3 Thai / English Localization | 27 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 27 surfaces, including nested Story/Bible forms, Live Colab, Drive, folder picker, Cut and Backup dialogs. Remaining Beat/AI Provider/dynamic states and Thai linguistic review remain. |
 | 6.4 Performance & Security | Automated checks and 12 MiB asset stress PASS; phase remains open | Workflow #217: 1,000-shot catalog, 8-worker/32-request test, 512-asset/128-render backup+SHA-256 verification PASS. Source review confirms loopback server and bounded no-shell FFmpeg execution. Multi-GB and native OS review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
 | 6.5 Backup / Migration / Upgrade | Browser E2E and cross-platform matrix PASS; phase remains open | Workflow #217 creates a project, backs up, verifies SHA-256, restores isolated copy and compares source/restore while preserving original. Native upgrade/rollback, representative project and process-kill recovery remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
 | 6.6 Production Packaging & Release | Packaging foundation implemented; release blocked | Versioned source package and SHA-256 manifest/sidecar are built in CI. Native clean install, upgrade, rollback, human reviews and final sign-off remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
 
 ## Verified CI snapshot
 
-Workflow run #173 tested commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`:
+Workflow run #217 tested commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
