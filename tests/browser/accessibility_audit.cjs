@@ -441,8 +441,41 @@ async function scan(page, label) {
       if (!focusReturned) throw new Error('Bible form did not restore focus to the Bible control: ' + collection);
     }
 
+    await page.locator('#openLive').click();
+    await page.locator('#liveDialog').waitFor({ state: 'visible', timeout: 15000 });
+    await auditUntranslatedThai(page, 'live-colab-dialog-en');
+    await scan(page, 'live-colab-dialog-en');
+    await page.locator('#liveBody [data-op="settings"]').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#liveBody [data-op="settings"]').click();
+    await page.locator('#driveDialog').waitFor({ state: 'visible', timeout: 10000 });
+    await auditUntranslatedThai(page, 'drive-settings-dialog-en');
+    await scan(page, 'drive-settings-dialog-en');
+    await page.locator('#driveForm [data-pick="root"]').click();
+    await page.locator('#folderDialog').waitFor({ state: 'visible', timeout: 10000 });
+    await auditUntranslatedThai(page, 'drive-folder-picker-en');
+    await scan(page, 'drive-folder-picker-en');
+    await page.locator('#cancelFolder').click();
+    await page.locator('#folderDialog').waitFor({ state: 'hidden' });
+    await page.locator('#closeDrive').click();
+    await page.locator('#driveDialog').waitFor({ state: 'hidden' });
+    await page.locator('#closeLive').click();
+    await page.locator('#liveDialog').waitFor({ state: 'hidden' });
+
+    await page.locator('#openCut').click();
+    await page.locator('#cutDialog').waitFor({ state: 'visible', timeout: 15000 });
+    await auditUntranslatedThai(page, 'cut-editor-dialog-en');
+    await scan(page, 'cut-editor-dialog-en');
+    await page.locator('#closeCut').click();
+    await page.locator('#cutDialog').waitFor({ state: 'hidden' });
+
     await page.locator('.home-link').click();
     await page.locator('#dashboard').waitFor({ state: 'visible' });
+    await page.locator('#manageBackups').click();
+    await page.locator('#backupDialog').waitFor({ state: 'visible', timeout: 15000 });
+    await auditUntranslatedThai(page, 'backup-manager-dialog-en');
+    await scan(page, 'backup-manager-dialog-en');
+    await page.locator('#closeBackup').click();
+    await page.locator('#backupDialog').waitFor({ state: 'hidden' });
     await page.locator('#uiLanguage').selectOption('th');
     await page.waitForFunction(() => document.documentElement.lang === 'th');
     await page.locator('#projectGrid a.project-open').first().click();
