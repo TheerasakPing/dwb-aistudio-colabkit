@@ -546,10 +546,9 @@ async function scan(page, label) {
 
       await page.locator('#storyAssistant').click();
       await page.locator('[data-proposal]').first().click();
-      await page.locator('#dialogTitle').waitFor({ state: 'visible' });
-      if (await page.locator('#dialogTitle').innerText() !== 'E2E Story Proposal') {
-        throw new Error('Story proposal detail did not open the expected proposal');
-      }
+      await page.waitForFunction(() =>
+        document.querySelector('#dialogTitle')?.textContent.trim() === 'E2E Story Proposal',
+        null, { timeout: 10000 });
       await auditUntranslatedThai(page, 'story-proposal-detail-en');
       await scan(page, 'story-proposal-detail-en');
       await page.keyboard.press('Escape');
