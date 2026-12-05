@@ -37,6 +37,22 @@
 
 Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079).
 
+## Extracted package acceptance — Workflow #231
+
+Commit `91e43d025d5017547a1d19b7d6efe81bcb031fcd`, Workflow #231 completed 12/12 jobs PASS.
+
+The release-package test now:
+- Builds a real versioned ZIP from the repository commit on Windows, macOS and Ubuntu.
+- Rejects duplicate ZIP entries, absolute/traversal paths, backslashes and Windows drive-root members.
+- Requires the manifest to cover every archive member exactly once.
+- Verifies per-file sizes and SHA-256 values plus the archive sidecar checksum.
+- Extracts the archive into a temporary directory on each OS and compiles all packaged Python sources with `compileall`.
+- Confirms launcher executable mode metadata is retained.
+
+Evidence: [Workflow #231](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524357570).
+
+This verifies source-package integrity and extractability. It does not replace native macOS app launch, Windows launcher execution, dependency bootstrap, or upgrade/rollback acceptance.
+
 ## Current blockers
 
 1. Native macOS Apple Silicon (M-series) clean install and upgrade / rollback have not been physically tested on the user's Mac.
