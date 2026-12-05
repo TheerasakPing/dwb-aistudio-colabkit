@@ -529,6 +529,7 @@ async function scan(page, label) {
     await page.keyboard.press('Escape');
     await page.locator('#cutDialog').waitFor({ state: 'hidden' });
 
+    if (httpFailures.some(item => item.url.includes('127.0.0.1:9'))) throw new Error('AI Provider form audit unexpectedly sent a generation request');
     if (errors.length) throw new Error('Browser errors:\n' + errors.join('\n'));
     const blocking = violations.filter(item => item.impact === 'critical' || item.impact === 'serious');
     if (blocking.length) {
@@ -544,6 +545,9 @@ async function scan(page, label) {
         'Thai/English locale switch and persistence',
         'board canvas has an accessible name',
         'timeline dialog opens and closes with keyboard',
+        'nested Story/Bible dialogs move focus in and restore focus to invoking controls',
+        'AI Provider generation form is audited without sending a generation request',
+        '27 workspace/dialog surfaces have no untranslated Thai UI text or attributes',
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,
