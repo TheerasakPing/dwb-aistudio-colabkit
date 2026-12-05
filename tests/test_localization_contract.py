@@ -1,5 +1,7 @@
 import pathlib
 import re
+import shutil
+import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -11,6 +13,17 @@ class LocalizationContractTests(unittest.TestCase):
         self.assertIn('id="uiLanguage"', html)
         self.assertIn('src="/locale.js"', html)
         self.assertEqual(html.count('src="/locale.js"'), 1)
+
+    def test_localization_javascript_modules_parse(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is not installed in this test environment")
+        for filename in ("locale.js", "app.js", "dashboard.js", "graph.js"):
+            result = subprocess.run(
+                [node, "--check", str(ROOT / "web" / filename)],
+                capture_output=True, text=True, timeout=15,
+            )
+            self.assertEqual(result.returncode, 0, f"{filename}: {result.stderr}")
 
     def test_locale_module_has_thai_english_and_persistent_choice(self):
         source = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
