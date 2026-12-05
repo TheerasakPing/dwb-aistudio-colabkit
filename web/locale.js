@@ -304,56 +304,105 @@
     'ดาวน์โหลด Export Manifest (JSON)':'Download Export Manifest (JSON)',
 
   };
+  const uiOriginalText = new WeakMap();
+  const uiOriginalAttributes = new WeakMap();
+
+  function translateUiText(value) {
+    const trimmed = value.trim();
+    let translated = uiEnglish[trimmed];
+    if (!translated) {
+      const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
+      if (count) translated = ({'ตัวละคร':'Characters','สถานที่':'Locations','พร็อพ':'Props','เครื่องแต่งกาย':'Wardrobe'})[count[1]] + ' (' + count[2] + ')';
+    }
+    if (!translated) {
+      const count = trimmed.match(/^(ไฟล์|อ้างอิง|ปัญหา) (\d+)$/);
+      if (count) translated = ({'ไฟล์':'Files','อ้างอิง':'References','ปัญหา':'Issues'})[count[1]] + ' ' + count[2];
+    }
+    if (!translated) {
+      const revision = trimmed.match(/^ไฟล์ทั้งหมดอ้างอิงจาก Revision (.+) · History #(\d+)$/);
+      if (revision) translated = 'All files are based on revision ' + revision[1] + ' · History #' + revision[2];
+    }
+    if (!translated) {
+      const title = trimmed.match(/^(.*) · (\d+) ช็อต$/);
+      if (title) translated = title[1] + ' · ' + title[2] + ' shots';
+    }
+    if (!translated) {
+      const structure = trimmed.match(/^(เพิ่ม|แก้ไข)(Act|Beat) · ([A-Z]+\d+)$/);
+      if (structure) translated = (structure[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + structure[2] + ' · ' + structure[3];
+    }
+    if (!translated) {
+      const scene = trimmed.match(/^(เพิ่มฉาก|แก้ไขฉาก) ([A-Z]+\d+)$/);
+      if (scene) translated = (scene[1] === 'เพิ่มฉาก' ? 'Add scene ' : 'Edit scene ') + scene[2];
+    }
+    if (!translated) {
+      const entity = trimmed.match(/^(เพิ่ม|แก้ไข)(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) · ([A-Z]+\d+)$/);
+      if (entity) {
+        const label = ({'ตัวละคร':'character','สถานที่':'location','พร็อพ':'prop','เครื่องแต่งกาย':'wardrobe'})[entity[2]];
+        translated = (entity[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + label + ' · ' + entity[3];
+      }
+    }
+    return translated || null;
+  }
+
+  function localizeUiAttributes(root) {
+    if (!root) return;
+    const elements = [];
+    if (root.matches?.('[title],[aria-label],[placeholder]')) elements.push(root);
+    elements.push(...root.querySelectorAll('[title],[aria-label],[placeholder]'));
+    for (const element of elements) {
+      if (element.closest('[data-user-content]')) continue;
+      let state = uiOriginalAttributes.get(element);
+      if (!state) { state = {}; uiOriginalAttributes.set(element, state); }
+      for (const attr of ['title', 'aria-label', 'placeholder']) {
+        const value = element.getAttribute(attr);
+        if (value === null) continue;
+        let item = state[attr];
+        if (!item) { item = state[attr] = { original: value, translated: null }; }
+        else if (item.translated !== null && value !== item.translated) {
+          item.original = value;
+          item.translated = null;
+        }
+        if (current === 'en') {
+          const translated = uiEnglish[item.original];
+          if (translated) {
+            element.setAttribute(attr, translated);
+            item.translated = translated;
+          }
+        } else if (item.translated !== null && value === item.translated) {
+          element.setAttribute(attr, item.original);
+          item.translated = null;
+        }
+      }
+    }
+  }
+
   function localizeUiFragment(root) {
-    if (current !== 'en' || !root) return;
+    if (!root) return;
     const doc = root.ownerDocument || document;
     const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
-      const raw = node.nodeValue || '', trimmed = raw.trim();
-      if (!trimmed || node.parentElement?.closest('[data-user-content]')) continue;
-      let translated = uiEnglish[trimmed];
-      if (!translated) {
-        const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
-        if (count) translated = ({'ตัวละคร':'Characters','สถานที่':'Locations','พร็อพ':'Props','เครื่องแต่งกาย':'Wardrobe'})[count[1]] + ' (' + count[2] + ')';
+      if (node.parentElement?.closest('[data-user-content]')) continue;
+      let state = uiOriginalText.get(node);
+      const value = node.nodeValue || '';
+      if (!state) { state = { original: value, translated: null }; uiOriginalText.set(node, state); }
+      else if (state.translated !== null && value !== state.translated) {
+        state.original = value;
+        state.translated = null;
       }
-      if (!translated) {
-        const count = trimmed.match(/^(ไฟล์|อ้างอิง|ปัญหา) (\d+)$/);
-        if (count) translated = ({'ไฟล์':'Files','อ้างอิง':'References','ปัญหา':'Issues'})[count[1]] + ' ' + count[2];
-      }
-      if (!translated) {
-        const revision = trimmed.match(/^ไฟล์ทั้งหมดอ้างอิงจาก Revision (.+) · History #(\d+)$/);
-        if (revision) translated = 'All files are based on revision ' + revision[1] + ' · History #' + revision[2];
-      }
-      if (!translated) {
-        const title = trimmed.match(/^(.*) · (\d+) ช็อต$/);
-        if (title) translated = title[1] + ' · ' + title[2] + ' shots';
-      }
-      if (!translated) {
-        const structure = trimmed.match(/^(เพิ่ม|แก้ไข)(Act|Beat) · ([A-Z]+\d+)$/);
-        if (structure) translated = (structure[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + structure[2] + ' · ' + structure[3];
-      }
-      if (!translated) {
-        const scene = trimmed.match(/^(เพิ่มฉาก|แก้ไขฉาก) ([A-Z]+\d+)$/);
-        if (scene) translated = (scene[1] === 'เพิ่มฉาก' ? 'Add scene ' : 'Edit scene ') + scene[2];
-      }
-      if (!translated) {
-        const entity = trimmed.match(/^(เพิ่ม|แก้ไข)(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) · ([A-Z]+\d+)$/);
-        if (entity) {
-          const label = ({'ตัวละคร':'character','สถานที่':'location','พร็อพ':'prop','เครื่องแต่งกาย':'wardrobe'})[entity[2]];
-          translated = (entity[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + label + ' · ' + entity[3];
+      if (current === 'en') {
+        const translated = translateUiText(state.original);
+        if (translated) {
+          node.nodeValue = state.original.replace(state.original.trim(), translated);
+          state.translated = node.nodeValue;
         }
-      }
-      if (translated) node.nodeValue = raw.replace(trimmed, translated);
-    }
-    for (const element of root.querySelectorAll('[title],[aria-label],[placeholder]')) {
-      if (element.closest('[data-user-content]')) continue;
-      for (const attr of ['title','aria-label','placeholder']) {
-        const value = element.getAttribute(attr);
-        if (value && uiEnglish[value]) element.setAttribute(attr, uiEnglish[value]);
+      } else if (state.translated !== null && value === state.translated) {
+        node.nodeValue = state.original;
+        state.translated = null;
       }
     }
+    localizeUiAttributes(root);
   }
   const ids = {
     catalogTitle:'home', manageBackups:'backups', createProject:'create', activeTab:'active', archiveTab:'archive', projectOrder:'',
@@ -382,14 +431,6 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = get(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = get(el.dataset.i18nTitle); });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', get(el.dataset.i18nAriaLabel)); });
-    if (current === 'en') {
-      for (const element of document.querySelectorAll('[title],[aria-label],[placeholder]')) {
-        for (const attr of ['title', 'aria-label', 'placeholder']) {
-          const value = element.getAttribute(attr);
-          if (value && uiEnglish[value]) element.setAttribute(attr, uiEnglish[value]);
-        }
-      }
-    }
     document.documentElement.lang = current;
     document.title = current === 'en' ? 'Project Library · DWB Colab Kit' : 'คลังโปรเจกต์ · DWB Colab Kit';
     for (const [id,key] of Object.entries(ids)) {
@@ -422,6 +463,7 @@
     const renders = document.getElementById('backupRenders');
     if (renders?.parentElement) { for (const node of [...renders.parentElement.childNodes]) if (node.nodeType === Node.TEXT_NODE) node.textContent = get('includeRenders'); }
     const lang = document.getElementById('uiLanguage'); if (lang) lang.value = current;
+    localizeUiAttributes(document.body);
     window.dispatchEvent(new CustomEvent('localechange', {detail:{locale:current}}));
   }
   function setLocale(locale) {
@@ -434,7 +476,6 @@
   window.t = get;
   window.localizeUiFragment = localizeUiFragment;
   window.addEventListener('localechange', () => {
-    if (current !== 'en') return;
     document.querySelectorAll('dialog[open]').forEach(dialog => localizeUiFragment(dialog));
   });
   window.getLocale = () => current;
