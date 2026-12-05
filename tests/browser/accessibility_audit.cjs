@@ -393,12 +393,39 @@ async function scan(page, label) {
       if (!focusReturned) throw new Error('Dialog did not restore focus to its invoking control: ' + label);
     }
 
+    for (const collection of ['locations', 'props', 'wardrobe']) {
+      await page.locator('#bible').click();
+      await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      await page.locator('[data-bible-tab="' + collection + '"]').click();
+      await page.locator('#addBibleEntity').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('#addBibleEntity').click();
+      await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      const focusInsideDialog = await page.evaluate(() => {
+        const dialog = document.querySelector('#editor');
+        return !!dialog && dialog.contains(document.activeElement);
+      });
+      if (!focusInsideDialog) throw new Error('Bible entity form did not receive focus: ' + collection);
+      await auditUntranslatedThai(page, 'bible-add-' + collection + '-form-en');
+      await page.keyboard.press('Escape');
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+      const focusReturned = await page.locator('#bible').evaluate(element => element === document.activeElement);
+      if (!focusReturned) throw new Error('Bible form did not restore focus to the Bible control: ' + collection);
+    }
+
     await page.locator('.home-link').click();
     await page.locator('#dashboard').waitFor({ state: 'visible' });
     await page.locator('#uiLanguage').selectOption('th');
     await page.waitForFunction(() => document.documentElement.lang === 'th');
     await page.locator('#projectGrid a.project-open').first().click();
     await page.locator('#canvas[role="region"]').waitFor({ state: 'visible' });
+    await page.locator('#story').click();
+    await page.locator('#editStoryMetadata').click();
+    const thaiStoryForm = await page.locator('#fields').innerText();
+    if (!thaiStoryForm.includes('Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)') || !thaiStoryForm.includes('บันทึก Story Overview')) {
+      throw new Error('Thai Story form labels were changed or missing');
+    }
+    await page.keyboard.press('Escape');
+    await page.locator('#editor').waitFor({ state: 'hidden' });
     await scan(page, 'board-th');
 
     await page.setViewportSize({ width: 390, height: 844 });
