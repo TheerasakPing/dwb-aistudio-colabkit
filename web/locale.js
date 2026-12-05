@@ -365,7 +365,7 @@
       if (proposalStatus) translated = 'Status: ' + ({'รอตรวจ':'Pending review','อนุมัติแล้ว':'Approved','ปฏิเสธ':'Rejected'})[proposalStatus[1]];
     }
     if (!translated) {
-      const proposalRevision = trimmed.match(/^อ้างอิง Revision (\\d+) · (.+)$/);
+      const proposalRevision = trimmed.match(/^อ้างอิง Revision (\d+) · (.+)$/);
       if (proposalRevision) translated = 'Based on Revision ' + proposalRevision[1] + ' · ' + proposalRevision[2];
     }
     return translated || null;
