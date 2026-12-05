@@ -467,6 +467,7 @@ class Handler(BaseHTTPRequestHandler):
             root = safe_project(workspace,*parts[2:4])
             tail = parts[4:]
             if not root.is_dir():
+                LOGGER.warning("board_root_missing group=%s project=%s", parts[2], parts[3])
                 raise FileNotFoundError()
             if tail != ["audio-tracks"] and not (root / "shots.json").is_file():
                 raise FileNotFoundError()
