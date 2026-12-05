@@ -52,6 +52,121 @@
 
   Object.assign(dictionaries.th, {liveAttempt:'ครั้งที่', liveSelected:'เลือกใช้แล้ว', liveReviewNote:'บันทึก Review', liveReviewHint:'ข้อสังเกตเรื่องภาพ การแสดง ความต่อเนื่อง หรือเสียง', liveReviewResult:'ผลการตรวจ', liveSaveReview:'บันทึก Review', liveHistory:'ประวัติเทค', liveNoTakes:'ยังไม่มีเทค'});
   Object.assign(dictionaries.en, {liveAttempt:'Attempt', liveSelected:'Selected', liveReviewNote:'Review note', liveReviewHint:'Notes on image, performance, continuity, or sound', liveReviewResult:'Review result', liveSaveReview:'Save review', liveHistory:'Take history', liveNoTakes:'No takes yet'});
+  const uiEnglish = {
+    'โครงสร้างองก์และบีต':'Act & Beat Structure',
+    'ยังไม่มี Act เริ่มจากกำหนดโครงสร้างเรื่อง':'No acts yet. Start by defining the story structure.',
+    '＋ เพิ่ม Act':'+ Add act',
+    'ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง':'No scenes yet. Add the first scene to begin.',
+    '＋ เพิ่มฉาก':'+ Add scene',
+    'แก้ไข Story Overview':'Edit Story Overview',
+    'Story Bible · ตัวละคร':'Story Bible · Characters',
+    'Story Bible · สถานที่':'Story Bible · Locations',
+    'Story Bible · พร็อพ':'Story Bible · Props',
+    'Story Bible · เครื่องแต่งกาย':'Story Bible · Wardrobe',
+    'ตัวละคร':'Characters',
+    'สถานที่':'Locations',
+    'พร็อพ':'Props',
+    'เครื่องแต่งกาย':'Wardrobe',
+    'ยังไม่มีข้อมูลตัวละคร เพิ่มรายการแรกเพื่อใช้ใน Scene Breakdown':'No character entries yet. Add the first character for the scene breakdown.',
+    'ยังไม่มีข้อมูลสถานที่ เพิ่มรายการแรกเพื่อใช้ใน Scene Breakdown':'No location entries yet. Add the first location for the scene breakdown.',
+    'ยังไม่มีข้อมูลพร็อพ เพิ่มรายการแรกเพื่อใช้ใน Scene Breakdown':'No prop entries yet. Add the first prop for the scene breakdown.',
+    'ยังไม่มีข้อมูลเครื่องแต่งกาย เพิ่มรายการแรกเพื่อใช้ใน Scene Breakdown':'No wardrobe entries yet. Add the first wardrobe item for the scene breakdown.',
+    '＋ เพิ่มตัวละคร':'+ Add character',
+    '＋ เพิ่มสถานที่':'+ Add location',
+    '＋ เพิ่มพร็อพ':'+ Add prop',
+    '＋ เพิ่มเครื่องแต่งกาย':'+ Add wardrobe item',
+    'ตรวจสอบความต่อเนื่อง':'Continuity Check',
+    'ข้อค้นพบ':'Findings',
+    'ต้องแก้ไข':'Must fix',
+    'ควรตรวจสอบ':'Review recommended',
+    'ข้อมูลประกอบ':'Informational',
+    'การตรวจนี้เป็นแบบอ่านอย่างเดียว ไม่แก้ไขบท ฉาก ช็อต หรือตัวละครโดยอัตโนมัติ':'This is a read-only review. It does not automatically modify the script, scenes, shots, or characters.',
+    'ทุกข้อค้นพบมี source path สำหรับย้อนกลับไปยังข้อมูลต้นทาง':'Every finding includes a source path back to the original data.',
+    'คลังภาพ · Asset Browser':'Asset Library · Asset Browser',
+    'ค้นหาชื่อ, ไฟล์ หรือ SHA-256':'Search labels, files, or SHA-256',
+    'ค้นหาคลังภาพ':'Search asset library',
+    'กรองสถานะ':'Filter by status',
+    'ทุกสถานะ':'All statuses',
+    'มีการใช้งาน':'Referenced',
+    'ยังไม่ถูกใช้งาน':'Orphaned',
+    'ไฟล์หาย':'Missing file',
+    'Hash ไม่ตรง':'Hash mismatch',
+    'อ่านไม่ได้':'Unreadable',
+    'ไม่มีไฟล์':'File missing',
+    'ยังไม่มีการอ้างอิงในช็อต':'Not referenced by any shot',
+    'โปรเจกต์นี้ยังไม่มี Asset':'This project has no assets yet.',
+    'ไม่พบภาพที่ตรงกับตัวกรอง':'No assets match these filters.',
+    'คลังนี้อ่านจาก Asset Registry จริง ไม่แก้ไขหรือลบไฟล์อัตโนมัติ · ตรวจสอบโครงสร้างโปรเจกต์ผ่าน':'This view reads the real Asset Registry. It does not modify or delete files automatically. Project structure check passed.',
+    'AI Director · Agent QC':'AI Director · Agent QC',
+    'Agent ทำงานแบบ local deterministic reviewer ในเวอร์ชันนี้: อ่าน Story/Generation Manifest, ตรวจด้วยกฎจริง และบันทึกผลพร้อม hash ไม่มีการเรียกโมเดลภายนอกหรือแก้ไขบท/ไฟล์/คิว Render':'In this version, the agent is a local deterministic reviewer. It reads the Story and Generation Manifest, applies explicit rules, and records results with hashes. It does not call external models or modify scripts, files, or the render queue.',
+    '＋ ตรวจความต่อเนื่องของ Story':'+ Review Story continuity',
+    '＋ ตรวจไฟล์ Media/Manifest':'+ Review media and manifest',
+    'ยังไม่มี Agent Task ในโปรเจกต์นี้':'No agent tasks in this project yet.',
+    'ข้อเสนอจะไม่เปลี่ยน Story จนกว่าจะตรวจ Diff และกดอนุมัติ การเรียก AI จะส่งข้อมูลเฉพาะเมื่อผู้ใช้กดสร้างข้อเสนอ และใช้ค่าที่ตั้งไว้ในเครื่อง':'Suggestions never change the Story until you review the diff and approve. Data is sent to an AI provider only when you explicitly generate a suggestion, using the settings stored on this device.',
+    'ยังไม่ได้ตั้งค่า AI Provider — ใช้ Prompt helper เพื่อส่งไปยัง AI ภายนอกแล้วนำผลกลับมาสร้างข้อเสนอได้':'No AI provider is configured. Use the prompt helper with an external AI, then bring the result back as a suggestion.',
+    '＋ สร้างข้อเสนอจาก AI ภายนอก / เขียนเอง':'+ Create suggestion with external AI / write manually',
+    'ยังไม่มีข้อเสนอในโปรเจกต์นี้':'No suggestions in this project yet.',
+    'ข้อเสนอและ Audit Trail ถูกเก็บในโฟลเดอร์โปรเจกต์และรวมอยู่ใน Backup/Restore':'Suggestions and the audit trail are stored in the project folder and included in Backup/Restore.',
+    'Storyboard · ลำดับเฟรม':'Storyboard · Frame Order',
+    'สร้างวิดีโอร่างจาก First Frame ของทุกช็อตตามลำดับและระยะเวลาจริง สามารถแนบ Scratch audio เพื่อใช้ตรวจจังหวะได้':'Create a draft video from each shot’s First Frame using the actual order and duration. Optional scratch audio can be added to review timing.',
+    'ไม่พบ FFmpeg/ffprobe บนเครื่อง ต้องติดตั้งก่อนสร้าง Animatic':'FFmpeg/ffprobe was not found. Install it before creating an animatic.',
+    'สัดส่วนวิดีโอ':'Video aspect ratio',
+    'Scratch audio (ไม่บังคับ · WAV/MP3/M4A/AAC/OGG · ไม่เกิน 20 MB)':'Scratch audio (optional · WAV/MP3/M4A/AAC/OGG · up to 20 MB)',
+    'สร้าง / อัปเดต Animatic':'Create / Update Animatic',
+    'ไฟล์อยู่ใน renders/animatics และจะถูกรวมใน Backup เมื่อเลือก “รวม renders”':'Files are stored in renders/animatics and included in backups when “Include renders” is selected.',
+    'ลำดับจากบนลงล่างคือ frame order จริง การเลื่อนจะบันทึกเป็น revision ใหม่ และบันทึก Storyboard อยู่ในข้อมูลของแต่ละช็อต':'Top-to-bottom order is the actual frame order. Reordering creates a new revision, and storyboard data is stored with each shot.',
+    'ยังไม่มีเฟรมในฉากนี้':'No frames in this scene yet.',
+    'เพิ่มฉากและช็อตก่อนจัด Storyboard':'Add scenes and shots before arranging the storyboard.',
+    'เลื่อนขึ้น':'Move up',
+    'เลื่อนลง':'Move down',
+    'บทภาพยนตร์ · Fountain':'Screenplay · Fountain',
+    'ฉาก':'Scenes',
+    'ตัวละคร':'Characters',
+    'บทพูด':'Dialogue',
+    'คำ':'Words',
+    'ไม่พบ Scene Heading มาตรฐาน เนื้อหาต้นฉบับยังคงอยู่ครบ':'No standard scene headings were found. The original content remains unchanged.',
+    'ยังไม่พบ Character Cue':'No character cues found.',
+    'ดาวน์โหลดต้นฉบับ .fountain':'Download original .fountain file',
+    'นำเข้าไฟล์ Fountain (.fountain / .txt)':'Import Fountain file (.fountain / .txt)',
+    'นำเข้าและบันทึกเป็นฉบับใหม่':'Import and save as a new revision',
+    'ส่งออกโปรเจกต์':'Export Project',
+    'ดาวน์โหลด PDF':'Download PDF',
+    'ดาวน์โหลด CSV':'Download CSV',
+    'ดาวน์โหลด ZIP Package':'Download ZIP package',
+    'การส่งออกเป็นแบบอ่านอย่างเดียว ไม่สร้าง Revision และไม่แก้ไฟล์ต้นฉบับ':'Export is read-only. It does not create a revision or modify source files.',
+    'ไฟล์ทั้งหมดอ้างอิงจาก Revision':'All files are based on revision',
+    'บทภาพยนตร์พร้อมรองรับภาษาไทยและรักษาบรรทัดต้นฉบับ':'Screenplay PDF supports Thai and preserves original line breaks.',
+    'ภาพเฟรม ฉาก ระยะเวลา กล้อง เสียง และบันทึกกำกับ':'Frames, scenes, duration, camera, sound, and director notes.',
+    'ฉาก สถานที่ นักแสดง พร็อพ และชุด':'Scenes, locations, cast, props, and wardrobe.',
+    'ลำดับเฟรม ฉาก ระยะเวลา กล้อง เสียง และบันทึก':'Frame order, scenes, duration, camera, sound, and notes.',
+    'ตัวละคร (0)':'Characters (0)',
+    'สถานที่ (0)':'Locations (0)',
+    'พร็อพ (0)':'Props (0)',
+    'เครื่องแต่งกาย (0)':'Wardrobe (0)'
+  };
+  function localizeUiFragment(root) {
+    if (current !== 'en' || !root) return;
+    const doc = root.ownerDocument || document;
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const raw = node.nodeValue || '', trimmed = raw.trim();
+      if (!trimmed) continue;
+      let translated = uiEnglish[trimmed];
+      if (!translated) {
+        const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
+        if (count) translated = ({'ตัวละคร':'Characters','สถานที่':'Locations','พร็อพ':'Props','เครื่องแต่งกาย':'Wardrobe'})[count[1]] + ' (' + count[2] + ')';
+      }
+      if (translated) node.nodeValue = raw.replace(trimmed, translated);
+    }
+    for (const element of root.querySelectorAll('[title],[aria-label],[placeholder]')) {
+      for (const attr of ['title','aria-label','placeholder']) {
+        const value = element.getAttribute(attr);
+        if (value && uiEnglish[value]) element.setAttribute(attr, uiEnglish[value]);
+      }
+    }
+  }
   const ids = {
     catalogTitle:'home', manageBackups:'backups', createProject:'create', activeTab:'active', archiveTab:'archive', projectOrder:'',
     shotCount:'', title:'chooseProject', script:'script', story:'scenes', continuity:'continuity', assetBrowser:'assetLibrary', add:'shot', review:'review',
@@ -121,6 +236,7 @@
   }
   try { const saved = localStorage.getItem('dwb-ui-language'); if (dictionaries[saved]) current = saved; } catch (_) {}
   window.t = get;
+  window.localizeUiFragment = localizeUiFragment;
   window.getLocale = () => current;
   const errorKeys = {
     'ไม่พบข้อมูล': 'notFound',
