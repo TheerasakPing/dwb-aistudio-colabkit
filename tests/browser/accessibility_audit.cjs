@@ -30,6 +30,14 @@ async function auditUntranslatedThai(page, label, strict = true) {
     const userContent = '#projectGrid,#world,#title,#sequence,#liveBody,#dialogTake,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
     const textExcluded = 'script,style,input,textarea,select,option,code,pre,' + userContent;
     const found = [];
+    const nodePath = element => {
+      const parts = [];
+      for (let current = element; current && parts.length < 7; current = current.parentElement) {
+        const classes = typeof current.className === 'string' ? current.className.trim().split(/\\s+/).filter(Boolean).slice(0, 2) : [];
+        parts.unshift(current.tagName.toLowerCase() + (current.id ? '#' + current.id : '') + classes.map(name => '.' + name).join(''));
+      }
+      return parts.join(' > ');
+    };
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
@@ -37,14 +45,14 @@ async function auditUntranslatedThai(page, label, strict = true) {
       const value = node.nodeValue.trim();
       if (!value || !/[\u0E00-\u0E7F]/.test(value) || parent.closest(textExcluded)) continue;
       if (!parent.getClientRects().length) continue;
-      found.push({ kind: 'text', tag: parent.tagName.toLowerCase(), text: value.slice(0, 120) });
+      found.push({ kind: 'text', tag: parent.tagName.toLowerCase(), path: nodePath(parent), text: value.slice(0, 120) });
     }
     for (const element of document.querySelectorAll('[title],[aria-label],[placeholder]')) {
       if (element.closest(userContent) || !element.getClientRects().length) continue;
       for (const attr of ['title', 'aria-label', 'placeholder']) {
         const value = element.getAttribute(attr) || '';
         if (/[\u0E00-\u0E7F]/.test(value)) {
-          found.push({ kind: attr, tag: element.tagName.toLowerCase(), text: value.slice(0, 120) });
+          found.push({ kind: attr, tag: element.tagName.toLowerCase(), path: nodePath(element), text: value.slice(0, 120) });
         }
       }
     }
