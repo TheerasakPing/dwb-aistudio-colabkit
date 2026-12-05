@@ -129,6 +129,11 @@ class LocalizationContractTests(unittest.TestCase):
             'Storyboard · ลำดับเฟรม': 'Storyboard · Frame Order',
             'บทภาพยนตร์ · Fountain': 'Screenplay · Fountain',
             'ส่งออกโปรเจกต์': 'Export Project',
+            'ยังไม่ผูกฉาก': 'Unassigned scene',
+            'ข้อแก้ไข': 'Requested changes',
+            'บทของโปรเจกต์': 'Project script',
+            'ชื่อโปรเจกต์': 'Project title',
+            'บันทึกบท': 'Save script',
         }.items():
             self.assertIn(thai, locale)
             self.assertIn(english, locale)
@@ -137,6 +142,8 @@ class LocalizationContractTests(unittest.TestCase):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         self.assertIn('doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)', locale)
         self.assertIn("if (current !== 'en' || !root) return", locale)
+        self.assertIn("/^(ไฟล์|อ้างอิง|ปัญหา) (\\\\d+)$/", locale)
+        self.assertIn("/^(.*) · (\\\\d+) ช็อต$/", locale)
         self.assertIn("if (translated) node.nodeValue = raw.replace(trimmed, translated)", locale)
 
 
