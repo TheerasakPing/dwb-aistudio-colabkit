@@ -112,7 +112,7 @@ async function scan(page, label) {
       impact: item.impact,
       help: item.help,
       nodes: item.nodes.length,
-      targets: item.nodes.slice(0, 8).map(node => node.target),
+      nodes: item.nodes.slice(0, 8).map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary, checks: [...node.any, ...node.all, ...node.none].map(check => ({ id: check.id, data: check.data, message: check.message })) })),
     })),
   };
   violations.push(...summary.violations.map(item => ({ page: label, ...item })));
@@ -473,6 +473,11 @@ async function scan(page, label) {
     await page.locator('#manageBackups').click();
     await page.locator('#backupDialog').waitFor({ state: 'visible', timeout: 15000 });
     await auditUntranslatedThai(page, 'backup-manager-dialog-en');
+    const backupButtonStyle = await page.locator('#createBackup').evaluate(element => {
+      const style = getComputedStyle(element);
+      return { disabled: element.disabled, opacity: style.opacity, color: style.color, background: style.backgroundColor, border: style.borderColor, filter: style.filter, bodyClass: document.body.className };
+    });
+    console.log(JSON.stringify({ backupButtonStyle }));
     await scan(page, 'backup-manager-dialog-en');
     await page.locator('#closeBackup').click();
     await page.locator('#backupDialog').waitFor({ state: 'hidden' });
