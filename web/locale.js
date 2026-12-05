@@ -222,6 +222,7 @@
     'ฟิลด์ประเภท Array ต้องใส่ JSON array ที่ถูกต้อง ระบบจะตรวจ Schema และความสัมพันธ์ก่อนบันทึกข้อเสนอ':'Array fields must contain valid JSON arrays. The schema and relationships are checked before saving.',
     'บันทึกเป็นข้อเสนอ (ยังไม่แก้บท)':'Save suggestion (script unchanged)',
     'กรอกข้อมูลที่เสนอใหม่':'Enter the proposed value',
+    'วางผลลัพธ์จาก AI หรือเขียนข้อเสนอที่นี่':'Paste AI output or write your suggestion here',
     'ฟิลด์นี้ต้องเป็น JSON ที่ถูกต้อง':'This field must contain valid JSON',
 
     'DWB Colab Kit หน้าหลัก':'DWB Colab Kit home',
