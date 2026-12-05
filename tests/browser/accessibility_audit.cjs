@@ -475,7 +475,10 @@ async function scan(page, label) {
     await page.locator('#openCut').click();
     const [cutResponse, audioTracksResponse] = await Promise.all([cutResponsePromise, audioTracksResponsePromise]);
     if (!cutResponse.ok()) throw new Error('Cut editor initial load failed: ' + await cutResponse.text());
-    if (!audioTracksResponse.ok()) throw new Error('Project audio library failed: ' + await audioTracksResponse.text());
+    if (!audioTracksResponse.ok()) {
+      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split(/\\r?\\n/).filter(line => line.includes('board_root_missing') || line.includes('board_shots_missing') || line.includes('request_rejected')) }));
+      throw new Error('Project audio library failed: ' + await audioTracksResponse.text());
+    }
     await page.locator('#cutDialog').waitFor({ state: 'visible', timeout: 15000 });
     await auditUntranslatedThai(page, 'cut-editor-dialog-en');
     await scan(page, 'cut-editor-dialog-en');
