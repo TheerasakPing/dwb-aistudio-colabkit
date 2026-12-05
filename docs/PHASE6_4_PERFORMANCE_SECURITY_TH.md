@@ -120,7 +120,7 @@ This is a repeatable 12 MiB synthetic fixture. It does not certify multi-GB proj
 
 ## Latest cross-platform evidence
 
-Workflow #237 on commit `fbea6008`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
+Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
 
 ## Acceptance checklist
 
