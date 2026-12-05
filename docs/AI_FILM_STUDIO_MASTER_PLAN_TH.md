@@ -1,6 +1,6 @@
 # แผนแม่บท AI Film Studio
 > เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
-> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `84f5672e04eb5ff9854b1183bb674156b1a41e8e` | Workflow #217: 12/12 PASS
+> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `fbea6008` | Workflow #237: 12/12 PASS
 > หลักการ: Local-first, evidence-driven, preserve upstream, no fake product data, human approval at critical steps
 
 ## 1. วิสัยทัศน์ผลิตภัณฑ์
@@ -26,15 +26,15 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
   - Chromium Backup/Restore E2E: PASS
   - Performance smoke: PASS
   - Portable package build + checksum: Windows/macOS/Ubuntu 3/3 PASS
-- Strict localization browser audit: 27 surfaces, zero untranslated Thai UI text/attribute nodes; locale switch reverses correctly and persists.
-- axe: 30 scans, zero violations; manual VoiceOver/NVDA and full keyboard-only review remain.
+- Strict localization browser audit: 28 surfaces, zero untranslated Thai UI text/attribute nodes; locale switch reverses correctly and persists.
+- axe: 31 scans, zero violations; manual VoiceOver/NVDA and full keyboard-only review remain.
 - Backup/Restore browser E2E creates a temporary project, verifies SHA-256, restores to an isolated project and confirms the original is unchanged.
 - Synthetic performance fixture: 512 assets + 128 renders (12 MiB), 643 archive files; create/verify and SHA-256 PASS.
 - Colab worker path hardening: strict session token, relative path validation and symlink containment; cross-platform Python matrix PASS.
 - ยังไม่มีหลักฐาน Live Colab GPU H3 render หรือ RelayVSR 2×; ผู้ใช้กำหนดให้ทดสอบ GPU จริงเป็นขั้นตอนสุดท้าย
 - Source review และ axe scan ไม่ใช่ native security certification หรือ manual assistive-technology sign-off.
 
-Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079).
+Evidence: [Workflow #237](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524686670).
 
 ## 4. Feature Inventory — ความสามารถเดิมที่ต้องรักษา
 สถานะในรายการนี้หมายถึงพบจาก README/Source baseline; ต้องทำ runtime verification แยกต่างหาก
