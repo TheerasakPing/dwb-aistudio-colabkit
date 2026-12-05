@@ -263,6 +263,45 @@
     'ยกเลิก':'Cancel',
     'เลือกจากรายการ หรือวางพาธเต็ม':'Choose from the list or paste a full path',
 
+    'กำลังตรวจสถานะ…':'Checking status…',
+    'ตั้งค่า Drive ของโปรเจกต์':'Configure project Drive',
+    '1. เลือก My Drive ที่ซิงก์บนเครื่องนี้':'1. Choose My Drive synced on this device',
+    'เปิด Google Drive for desktop แล้วเลือกโฟลเดอร์หลักของ My Drive ในบัญชีที่จะใช้กับ Colab':'Open Google Drive for desktop and choose the My Drive root for the account used with Colab',
+    'เลือก My Drive…':'Choose My Drive…',
+    '2. โฟลเดอร์งานของโปรเจกต์ภายใน My Drive':'2. Project workspace folder inside My Drive',
+    'ใช้ชื่อที่แนะนำ พิมพ์ชื่อใหม่ หรือเลือกโฟลเดอร์เดิม เว็บสร้างโฟลเดอร์งานเมื่อกดเตรียม Notebook':'Use the suggested name, enter a new one, or choose an existing folder. The app creates it when preparing the Notebook.',
+    'เลือกโฟลเดอร์งาน…':'Choose project folder…',
+    'คิวบนเครื่อง':'Local queue',
+    'คิวใน Notebook':'Notebook queue',
+    'บันทึกการตั้งค่า Drive':'Save Drive settings',
+    'เลือกโฟลเดอร์':'Choose folder',
+    'ตำแหน่งบนเครื่อง':'Local path',
+    'ไปที่โฟลเดอร์':'Go to folder',
+    'ตำแหน่งเริ่มต้น':'Home',
+    'ขึ้นหนึ่งระดับ':'Up one level',
+    'ใช้โฟลเดอร์นี้':'Use this folder',
+    'สำรอง / กู้คืนโปรเจกต์':'Backup / Restore Project',
+    'รวมไฟล์ renders และวิดีโอ':'Include renders and videos',
+    'สร้างไฟล์สำรอง':'Create backup',
+    'ไฟล์สำรองในเครื่อง':'Local backups',
+    'กำลังตรวจเครื่อง…':'Checking this device…',
+    'ติดตั้ง FFmpeg':'Install FFmpeg',
+    'คุณภาพคลิปรวม':'Combined clip quality',
+    'เทคต้นฉบับ':'Original takes',
+    'เทคอัปสเกล 2×':'2× upscaled takes',
+    'โปรไฟล์ส่งออก':'Export profile',
+    'มิกเซอร์เสียงหลายแทร็ก':'Multi-track audio mixer',
+    'เพิ่มไฟล์เสียง (สูงสุด 20 MiB)':'Add audio file (up to 20 MiB)',
+    'ประเภทแทร็ก':'Track type',
+    'Dialogue · บทสนทนา':'Dialogue',
+    'Ambience · บรรยากาศ':'Ambience',
+    'Music · ดนตรี':'Music',
+    'เพิ่มแทร็กเสียง':'Add audio track',
+    'คลังไฟล์เสียงในโปรเจกต์':'Project audio library',
+    'สร้างคลิปรวม':'Build combined clip',
+    'ดาวน์โหลด MP4':'Download MP4',
+    'ดาวน์โหลด Export Manifest (JSON)':'Download Export Manifest (JSON)',
+
   };
   function localizeUiFragment(root) {
     if (current !== 'en' || !root) return;
@@ -272,7 +311,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
       const raw = node.nodeValue || '', trimmed = raw.trim();
-      if (!trimmed) continue;
+      if (!trimmed || node.parentElement?.closest('[data-user-content]')) continue;
       let translated = uiEnglish[trimmed];
       if (!translated) {
         const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
@@ -308,6 +347,7 @@
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
     }
     for (const element of root.querySelectorAll('[title],[aria-label],[placeholder]')) {
+      if (element.closest('[data-user-content]')) continue;
       for (const attr of ['title','aria-label','placeholder']) {
         const value = element.getAttribute(attr);
         if (value && uiEnglish[value]) element.setAttribute(attr, uiEnglish[value]);
@@ -392,6 +432,10 @@
   try { const saved = localStorage.getItem('dwb-ui-language'); if (dictionaries[saved]) current = saved; } catch (_) {}
   window.t = get;
   window.localizeUiFragment = localizeUiFragment;
+  window.addEventListener('localechange', () => {
+    if (current !== 'en') return;
+    document.querySelectorAll('dialog[open]').forEach(dialog => localizeUiFragment(dialog));
+  });
   window.getLocale = () => current;
   const errorKeys = {
     'ไม่พบข้อมูล': 'notFound',
