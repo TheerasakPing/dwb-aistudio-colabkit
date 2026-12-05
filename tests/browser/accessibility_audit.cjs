@@ -148,7 +148,11 @@ async function scan(page, label) {
   });
   page.on('response', response => {
     if (response.status() >= 500) errors.push('HTTP ' + response.status() + ' ' + response.url());
-    else if (response.status() >= 400) httpFailures.push({ status: response.status(), url: response.url() });
+    else if (response.status() >= 400) {
+      const failure = { status: response.status(), url: response.url(), body: '' };
+      httpFailures.push(failure);
+      response.text().then(body => { failure.body = body.slice(0, 500); }).catch(() => {});
+    }
   });
 
   try {
