@@ -160,6 +160,70 @@
     'สถานที่ (0)':'Locations (0)',
     'พร็อพ (0)':'Props (0)',
     'เครื่องแต่งกาย (0)':'Wardrobe (0)'
+    'หัวฉาก (เช่น INT. ห้องนอน - NIGHT)':'Scene heading (e.g. INT. Bedroom - NIGHT)',
+    'สรุปเหตุการณ์ในฉาก':'Scene summary',
+    'ลำดับฉาก':'Scene order',
+    'สถานะฉาก':'Scene status',
+    'วางแผน':'Planned',
+    'พร้อมถ่าย':'Ready to shoot',
+    'ถ่ายแล้ว':'Shot',
+    'ตรวจแล้ว':'Reviewed',
+    'องก์':'Act',
+    'ไม่ระบุองก์':'No act specified',
+    'ไม่ระบุสถานที่':'No location specified',
+    'ตัวละครในฉาก':'Characters in scene',
+    'พร็อพในฉาก':'Props in scene',
+    'เครื่องแต่งกายในฉาก':'Wardrobe in scene',
+    'บันทึกฉาก':'Save scene',
+    'ชื่อตัวละคร':'Character name',
+    'บทบาท':'Role',
+    'ช่วงอายุ':'Age range',
+    'บุคลิก':'Personality',
+    'แรงจูงใจ':'Motivation',
+    'เป้าหมาย':'Goal',
+    'ความขัดแย้ง':'Conflict',
+    'พัฒนาการตัวละคร':'Character arc',
+    'ภูมิหลัง':'Backstory',
+    'รูปลักษณ์':'Appearance',
+    'น้ำเสียง':'Voice',
+    'ชื่อสถานที่':'Location name',
+    'ประเภท':'Type',
+    'ภายใน':'Interior',
+    'ภายนอก':'Exterior',
+    'ผสม':'Mixed',
+    'เสมือน':'Virtual',
+    'รายละเอียด':'Description',
+    'ช่วงเวลา':'Time of day',
+    'ไม่ระบุ':'Unspecified',
+    'รุ่งเช้า':'Dawn',
+    'กลางวัน':'Day',
+    'พลบค่ำ':'Dusk',
+    'กลางคืน':'Night',
+    'ต่อเนื่อง':'Continuous',
+    'สภาพอากาศ':'Weather',
+    'แนวทางแสง':'Lighting',
+    'ชื่อพร็อพ':'Prop name',
+    'เจ้าของ':'Owner',
+    'สภาพ/สถานะ':'Condition / status',
+    'บันทึกความต่อเนื่อง':'Continuity notes',
+    'ชื่อชุด/เครื่องแต่งกาย':'Wardrobe item name',
+    'ตัวละครที่สวมใส่':'Worn by character',
+    'ภาพอ้างอิง':'Reference image',
+    'เอาภาพอ้างอิงเดิมออก':'Remove existing reference image',
+    'บันทึกข้อมูล':'Save details',
+    'สร้างข้อเสนอ Story':'Create Story suggestion',
+    'เลือกส่วนที่จะเสนอแก้ไข ระบบเก็บค่าปัจจุบันและค่าที่เสนอเพื่อให้เปรียบเทียบก่อนอนุมัติ':'Choose what to propose. Current and proposed values are saved for comparison before approval.',
+    'ชื่อข้อเสนอ':'Suggestion title',
+    'เหตุผล / เป้าหมาย':'Rationale / goal',
+    'ส่วนของ Story ที่ต้องการเสนอ':'Story field to update',
+    'ข้อมูลปัจจุบัน (อ่านอย่างเดียว)':'Current value (read-only)',
+    'ข้อมูลที่เสนอใหม่':'Proposed value',
+    'คัดลอก Prompt สำหรับ AI':'Copy AI prompt',
+    'ฟิลด์ประเภท Array ต้องใส่ JSON array ที่ถูกต้อง ระบบจะตรวจ Schema และความสัมพันธ์ก่อนบันทึกข้อเสนอ':'Array fields must contain valid JSON arrays. The schema and relationships are checked before saving.',
+    'บันทึกเป็นข้อเสนอ (ยังไม่แก้บท)':'Save suggestion (script unchanged)',
+    'กรอกข้อมูลที่เสนอใหม่':'Enter the proposed value',
+    'ฟิลด์นี้ต้องเป็น JSON ที่ถูกต้อง':'This field must contain valid JSON',
+
   };
   function localizeUiFragment(root) {
     if (current !== 'en' || !root) return;
@@ -190,6 +254,17 @@
       if (!translated) {
         const structure = trimmed.match(/^(เพิ่ม|แก้ไข)(Act|Beat) · ([A-Z]+\d+)$/);
         if (structure) translated = (structure[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + structure[2] + ' · ' + structure[3];
+      }
+      if (!translated) {
+        const scene = trimmed.match(/^(เพิ่มฉาก|แก้ไขฉาก) ([A-Z]+\\d+)$/);
+        if (scene) translated = (scene[1] === 'เพิ่มฉาก' ? 'Add scene ' : 'Edit scene ') + scene[2];
+      }
+      if (!translated) {
+        const entity = trimmed.match(/^(เพิ่ม|แก้ไข)(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) · ([A-Z]+\\d+)$/);
+        if (entity) {
+          const label = ({'ตัวละคร':'character','สถานที่':'location','พร็อพ':'prop','เครื่องแต่งกาย':'wardrobe'})[entity[2]];
+          translated = (entity[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + label + ' · ' + entity[3];
+        }
       }
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
     }
