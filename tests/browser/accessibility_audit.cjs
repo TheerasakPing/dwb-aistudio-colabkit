@@ -1,6 +1,7 @@
 'use strict';
 
 const { spawn } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
@@ -11,6 +12,7 @@ const python = process.env.PYTHON || 'python';
 const violations = [];
 let server;
 let serverOutput = '';
+let temporaryProjectDir = null;
 
 async function waitForServer(child) {
   const deadline = Date.now() + 45000;
@@ -490,6 +492,50 @@ async function scan(page, label) {
     await page.locator('#closeLive').click();
     await page.locator('#liveDialog').waitFor({ state: 'hidden' });
 
+    // Create a disposable project so Beat editing is audited without mutating samples.
+    if (!process.env.DWB_E2E_BASE_URL) {
+      await page.locator('.wordmark').click();
+      await page.locator('#createProject').waitFor({ state: 'visible' });
+      await page.locator('#createProject').click();
+      await page.locator('#f-title').fill('E2E Localization ' + Date.now());
+      await page.locator('#f-script').fill('Temporary project for the Beat editor localization audit.');
+      await page.locator('#formActions button[type="submit"]').click();
+      await waitForBoardCanvas(page);
+      const projectId = await page.evaluate(() => decodeURIComponent(location.hash.slice(1)));
+      const projectMatch = projectId.match(/^projects\/([A-Za-z0-9_.-]+)$/);
+      if (!projectMatch || projectMatch[1] === '.' || projectMatch[1] === '..') {
+        throw new Error('Temporary localization project ID is unsafe: ' + projectId);
+      }
+      temporaryProjectDir = path.join(workspace, 'projects', projectMatch[1]);
+
+      await page.locator('#story').click();
+      await page.locator('#addAct').click();
+      await page.locator('#f-structureTitle').fill('Act One');
+      await page.locator('#f-structureOrder').fill('1');
+      await page.locator('#f-structureDescription').fill('Establish the central conflict.');
+      await page.locator('#formActions button[type="submit"]').click();
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+
+      await page.locator('#story').click();
+      await page.locator('[data-beat-add]').first().click();
+      await page.locator('#f-structureTitle').fill('Opening Beat');
+      await page.locator('#f-structureOrder').fill('1');
+      await page.locator('#f-structureDescription').fill('Introduce the protagonist and the story question.');
+      await page.locator('#f-structureAct').selectOption('ACT01');
+      await page.locator('#formActions button[type="submit"]').click();
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+
+      await page.locator('#story').click();
+      await page.locator('[data-beat-edit="BEAT01"]').click();
+      await page.locator('#f-structureTitle').waitFor({ state: 'visible' });
+      const beatTitle = await page.locator('#dialogTitle').innerText();
+      if (!beatTitle.includes('Edit Beat · BEAT01')) throw new Error('Beat edit title was not localized: ' + beatTitle);
+      await auditUntranslatedThai(page, 'story-beat-edit-form-en');
+      await scan(page, 'story-beat-edit-form-en');
+      await page.keyboard.press('Escape');
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+    }
+
     const cutResponsePromise = page.waitForResponse(response =>
       response.url().endsWith('/cut') && response.request().method() === 'POST');
     const audioTracksResponsePromise = page.waitForResponse(response =>
@@ -583,7 +629,7 @@ async function scan(page, label) {
         'timeline dialog opens and closes with keyboard',
         'nested Story/Bible dialogs move focus in and restore focus to invoking controls',
         'AI Provider generation form is audited without sending a generation request',
-        '27 workspace/dialog surfaces have no untranslated Thai UI text or attributes',
+        '29 workspace/dialog surfaces have no untranslated Thai UI text or attributes, including the disposable Story Beat edit form',
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,
@@ -592,6 +638,7 @@ async function scan(page, label) {
     }, null, 2));
   } finally {
     await browser.close();
+    if (temporaryProjectDir) fs.rmSync(temporaryProjectDir, { recursive: true, force: true });
     if (server && server.exitCode === null) {
       server.kill('SIGTERM');
       await new Promise(resolve => {
