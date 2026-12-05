@@ -357,6 +357,23 @@ async function scan(page, label) {
       await page.locator('#editor').waitFor({ state: 'hidden' });
     }
 
+    const nestedModalAudits = [
+      ['#story', '#editStoryMetadata', 'story-metadata-form-en'],
+      ['#story', '#addAct', 'story-add-act-form-en'],
+      ['#story', '#addScene', 'story-add-scene-form-en'],
+      ['#bible', '#addBibleEntity', 'bible-add-character-form-en'],
+      ['#storyAssistant', '#newStoryProposal', 'story-proposal-form-en'],
+    ];
+    for (const [parentSelector, actionSelector, label] of nestedModalAudits) {
+      await page.locator(parentSelector).click();
+      await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      await page.locator(actionSelector).click();
+      await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      await auditUntranslatedThai(page, label);
+      await page.keyboard.press('Escape');
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+    }
+
     await page.locator('.home-link').click();
     await page.locator('#dashboard').waitFor({ state: 'visible' });
     await page.locator('#uiLanguage').selectOption('th');
