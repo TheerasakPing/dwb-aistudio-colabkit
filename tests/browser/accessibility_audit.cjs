@@ -27,7 +27,7 @@ async function waitForServer(child) {
 
 async function auditUntranslatedThai(page, label, strict = true) {
   const rows = await page.evaluate(() => {
-    const userContent = '#projectGrid,#world,#title,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
+    const userContent = '#projectGrid,#world,#title,#sequence,#liveBody,#dialogTake,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
     const textExcluded = 'script,style,input,textarea,select,option,code,pre,' + userContent;
     const found = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
