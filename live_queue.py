@@ -30,6 +30,12 @@ def max_concurrent():
         value = DEFAULT_MAX_CONCURRENT
     return max(1, min(value, 8))
 
+def queue_priority(value=0):
+    """Validate the small, stable priority range used by the local render queue."""
+    if type(value) is not int or value not in (-1, 0, 1):
+        raise ValueError("ระดับความสำคัญของคิวต้องเป็น -1, 0 หรือ 1")
+    return value
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -230,7 +236,9 @@ def action(root, drive, body):
                 return public(state,drive)
             if not source.get("sha256"):
                 source["sha256"] = checksum(root/"renders"/(source["id"]+".mp4"))
-            state["jobs"].append(upscale_job(source,key,session,pulse["worker"]))
+            upscale = upscale_job(source,key,session,pulse["worker"])
+            upscale["priority"] = queue_priority(body.get("priority", 0))
+            state["jobs"].append(upscale)
             save(root,state)
             return public(state,drive)
         current = history.current(root)
@@ -243,6 +251,7 @@ def action(root, drive, body):
         if any(j["session"] == session["id"] and j["version"] == current["number"] and
                j["status"] in IN_FLIGHT | {"queued"} for j in takes):
             return public(state, drive)
+        priority = queue_priority(body.get("priority", 0))
         seed = secrets.randbits(63)
         prepared = get_provider("h3-colab").prepare(root, shot, job_id=key, seed=seed, gpu_profile=gpu)
         state["jobs"].append(dict(id=key, session=session["id"], relative=session.get("relative"), worker=session["worker"],
@@ -250,7 +259,7 @@ def action(root, drive, body):
             provider=prepared["provider"], provider_version=prepared["provider_version"],
             input_assets=prepared["input_assets"], recipe=prepared["recipe"], gpu=prepared["gpu"],
             raw=prepared["raw"], status="queued", attempt=1, created=int(time.time()),
-            then_upscale=body.get("then_upscale") is True))
+            then_upscale=body.get("then_upscale") is True, priority=priority))
     elif op in ("cancel", "select", "retry", "review"):
         job = next((j for j in state["jobs"] if j["id"] == body["id"]), None)
         if not job:
@@ -381,6 +390,7 @@ def reconcile(root, drive):
     slots = max(0, max_concurrent() - len(active))
     if available and slots:
         waiting_jobs = [j for j in state["jobs"] if j["session"] == current and j["status"] == "queued"]
+        waiting_jobs.sort(key=lambda job: (-int(job.get("priority", 0)), float(job.get("created", 0))))
         for waiting in waiting_jobs[:slots]:
             waiting.update(status="sending",dispatch_at=now)
             save(root, state)  # Pin destination before publishing the request.
