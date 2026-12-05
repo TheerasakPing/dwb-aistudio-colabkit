@@ -11,7 +11,7 @@ class LiveWorkerSessionPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             mount = Path(temp) / "MyDrive"
             mount.mkdir()
-            base = live_worker.session_folder(mount, "a" * 32, r"DWBKit\\Project", False)
+            base = live_worker.session_folder(mount, "a" * 32, r"DWBKit\Project", False)
             self.assertTrue(base.is_dir())
             self.assertTrue(base.resolve().is_relative_to(mount.resolve()))
             self.assertEqual(base.relative_to(mount), Path("DWBKit") / "Project" / "live" / ("a" * 32))
@@ -31,7 +31,7 @@ class LiveWorkerSessionPathTests(unittest.TestCase):
             mount = Path(temp) / "MyDrive"
             mount.mkdir()
             for relative in ("../escape", "DWBKit/../../escape", "/tmp/escape",
-                             r"DWBKit\\..\\escape", "DWBKit//Project", "CON", "folder."):
+                             r"DWBKit\..\escape", "DWBKit//Project", "CON", "folder."):
                 with self.subTest(relative=relative):
                     with self.assertRaises(ValueError):
                         live_worker.session_folder(mount, "b" * 32, relative, False)
