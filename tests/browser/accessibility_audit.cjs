@@ -183,7 +183,19 @@ async function scan(page, label) {
 
     const language = page.locator('#uiLanguage');
     await language.selectOption('en');
-    await page.waitForFunction(() => document.documentElement.lang === 'en');
+    try {
+      await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 });
+    } catch (cause) {
+      const state = await page.evaluate(() => ({
+        documentLang: document.documentElement.lang,
+        selectorValue: document.querySelector('#uiLanguage')?.value,
+        storedLocale: localStorage.getItem('dwb-ui-language'),
+        setLocaleType: typeof window.setLocale,
+        catalogTitle: document.querySelector('#catalogTitle')?.textContent,
+        title: document.title,
+      }));
+      throw new Error('English locale switch did not apply: ' + JSON.stringify({ state, browserErrors: errors, cause: cause.message }));
+    }
     if (!(await page.locator('#catalogTitle').innerText()).includes('Project Library')) {
       throw new Error('English locale did not update the dashboard title');
     }
