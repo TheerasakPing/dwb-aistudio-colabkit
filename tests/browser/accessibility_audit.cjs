@@ -365,6 +365,7 @@ async function scan(page, label) {
       await page.locator(selector).click();
       await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
       await auditUntranslatedThai(page, label);
+      await scan(page, label);
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
     }
@@ -406,6 +407,7 @@ async function scan(page, label) {
       });
       if (!focusInsideDialog) throw new Error('Bible entity form did not receive focus: ' + collection);
       await auditUntranslatedThai(page, 'bible-add-' + collection + '-form-en');
+      await scan(page, 'bible-add-' + collection + '-form-en');
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
       const focusReturned = await page.locator('#bible').evaluate(element => element === document.activeElement);
