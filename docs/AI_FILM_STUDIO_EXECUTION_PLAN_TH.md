@@ -180,13 +180,13 @@ Phase 3 เป็น integration gate แยกจาก Phase 6 และต้
 
 ### 3.1 Queue 2.0
 
-- [ ] ตรวจ current queue implementation เทียบ Phase 3 report
-- [ ] ตรวจ priority, cancel, retry, timeout, concurrency limit และ idempotency
-- [ ] ตรวจ worker lease/heartbeat, stale-job detection และ restart recovery
-- [ ] ทดสอบ queued cancellation และ running cancellation
-- [ ] ทดสอบ ambiguous result receipt โดยไม่ dispatch ซ้ำอัตโนมัติ
-- [ ] ทดสอบ restart ระหว่าง enqueue, claim, render และ result publication
-- [ ] เพิ่ม regression tests และ cross-platform CI evidence
+- [x] ตรวจ current queue implementation เทียบ Phase 3 report
+- [x] ตรวจและทดสอบ priority, cancel, retry, timeout, concurrency limit และ idempotency
+- [x] ตรวจ worker lease/heartbeat, stale-job detection และ restart recovery
+- [x] ทดสอบ queued cancellation และ running cancellation
+- [x] ทดสอบ ambiguous result receipt โดยไม่ dispatch ซ้ำอัตโนมัติ
+- [x] ทดสอบ restart รอบ enqueue, claim/running และ result receipt; published request ที่ผลไม่แน่ชัดต้องไม่ dispatch ซ้ำ
+- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [ ] รอ macOS Python 3.11/3.12 CI jobs ให้ completed/success
 
 Exit: queue job lifecycle ถูกต้องหลัง restart; ไม่มี duplicate render โดยไม่ตั้งใจ; retry/cancel state ตรวจสอบย้อนกลับได้
 

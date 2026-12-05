@@ -39,6 +39,18 @@ Provider แรกคือ `h3-colab` ซึ่งต้องใช้ `graph.
 - [x] Retry idempotent ต่อการกดซ้ำ, นับ attempt ต่อเนื่อง และรองรับ legacy queue records ที่ยังไม่มี provider metadata โดยตรวจ content hash ก่อน
 - [x] แสดง Retry action ในหน้าประวัติเทค โดยเปิดใช้เมื่อ Notebook พร้อมและเป็น session ปัจจุบัน
 
+## 3.4.1 Queue priority scheduling — 5 December 2026
+
+Live Colab now supports bounded, stable render priorities:
+
+- `High` = 1, `Normal` = 0 (default), `Low` = -1; all other API values are rejected.
+- Queued jobs are dispatched by priority descending, then FIFO by creation time. Already-sending/running jobs are never preempted.
+- The UI displays the same queued order and shows High/Low labels; Thai and English labels are covered by Chromium E2E.
+- Jobs from older queue state without a priority field are treated as Normal. Retry and chained 2× jobs preserve the source priority.
+- Regression coverage: `test_enqueue_persists_valid_priority_and_rejects_invalid_values`, `test_scheduler_dispatches_priority_then_preserves_fifo_within_level`, and `test_duplicate_request_id_is_idempotent`.
+
+Workflow #272 Chromium accessibility E2E and the Windows/Ubuntu Python matrix passed this priority slice. The final UI queue-order refinement is covered by Workflow #273 Chromium E2E; macOS matrix jobs are still queued, so full cross-platform acceptance remains open.
+
 ## 3.5 Offline worker path hardening — 5 December 2026
 
 The Colab worker now validates its session and Drive destination before creating any directory:

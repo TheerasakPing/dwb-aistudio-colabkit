@@ -39,6 +39,7 @@ Notebook ถูกสร้างแบบ dynamic จาก Session ปัจ�
 ## 4. ทดสอบ One-shot end-to-end
 
 1. เลือก Shot ที่อนุมัติแล้วหนึ่งรายการ และกด **รัน 1 เทค** จากการ์ด Shot
+   - เลือก Priority ก่อนส่งงาน: Low / Normal / High; งานที่ยัง queued จะเรียง High → Normal → Low และ FIFO ภายในระดับเดียวกัน งานที่เริ่มส่งหรือกำลังรันแล้วจะไม่ถูกแทรกกลางคัน
 2. ระหว่างทำงาน ให้เปิดหน้าต่างแอปและเซลล์ Worker ใน Colab ค้างไว้
 3. ตรวจว่า Queue แสดงสถานะ sending/running และมี `request.json` ในโฟลเดอร์ปลายทางของ Worker
 4. รอ Worker ส่ง `result.json` กลับ ห้ามกด Retry หรือสร้าง Session ใหม่ในขณะที่ผลลัพธ์ยังไม่แน่ชัด
