@@ -80,7 +80,7 @@ Commit `8e308c9927ab1c5574e24cfa94a3517c66eafbb8`, workflow #160, performance jo
 
 Additional same-run metrics: HTTP catalog p95 9.463 ms (2 projects), 8-worker/32-request concurrent catalog p95 64.946 ms, synthetic 1,000-shot catalog p95 6.926 ms, Python traced peak 5,092,446 bytes.
 
-Artifact: [performance-smoke-8e308c9](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47519777226/artifacts/15932117907)
+Artifact: [performance-smoke-8e308c9](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47519777226/artifacts/15932093498)
 
 This is a 12 MiB synthetic fixture, not a multi-GB test and not an end-user SLO. The run is useful as a reproducible backup/verification regression baseline.
 
