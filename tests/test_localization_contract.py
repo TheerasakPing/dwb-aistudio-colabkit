@@ -164,11 +164,14 @@ class LocalizationContractTests(unittest.TestCase):
 
     def test_dynamic_localization_only_translates_exact_ui_text_nodes(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        self.assertIn('const uiOriginalText = new WeakMap()', locale)
+        self.assertIn('const uiOriginalAttributes = new WeakMap()', locale)
+        self.assertIn('function translateUiText(value)', locale)
         self.assertIn('doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)', locale)
-        self.assertIn("if (current !== 'en' || !root) return", locale)
-        self.assertIn("/^(ไฟล์|อ้างอิง|ปัญหา) (\d+)$/", locale)
-        self.assertIn("/^(.*) · (\d+) ช็อต$/", locale)
-        self.assertIn("if (translated) node.nodeValue = raw.replace(trimmed, translated)", locale)
+        self.assertIn("node.parentElement?.closest('[data-user-content]')", locale)
+        self.assertIn('state.translated !== null && value !== state.translated', locale)
+        self.assertIn('node.nodeValue = state.original', locale)
+        self.assertIn('window.addEventListener(\'localechange\'', locale)
 
 
 if __name__ == '__main__':
