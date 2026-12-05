@@ -41,6 +41,13 @@ Workflow #140, commit `02f4aae238d3498d361f40ea2ea4110a390d6379`:
 
 CI run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/46992899423
 
+### Root cause ที่ตรวจพบหลังอ่าน CI job logs
+
+- Windows Python 3.11/3.12 และ macOS Python 3.11 ล้มที่ test เดียวกัน: `test_interrupted_restore_promotion_restores_previous_destination` โดย `OSError` ที่ test คาดหวังไม่ถูก raise
+- สาเหตุอยู่ที่ test monkeypatch `Path.rename` บน pathlib factory class แทน concrete platform class (`PosixPath` / `WindowsPath`) ทำให้ interception ไม่ทำงานสม่ำเสมอข้าม OS; ไม่ใช่หลักฐานว่า restore implementation ล้มเหลว
+- ปรับ test ให้ patch `type(target).rename` เพื่อ intercept concrete path class และคง assertion ว่าการ promotion ถูกขัดจังหวะและ destination เดิมต้องถูกคืนสภาพ
+- การแก้ test ถูก commit ใน `1e39765a058813b513d75a2c6e01116ef1ec6e11`; Workflow #142 กำลังรอผล cross-platform matrix และ browser jobs จึงยังไม่ถือว่า Gate A ผ่าน
+
 ## 3. ลำดับการดำเนินงาน
 
 ### Gate A — ทำให้ CI บน exact HEAD กลับมาเขียว
