@@ -470,6 +470,7 @@ class Handler(BaseHTTPRequestHandler):
                 LOGGER.warning("board_root_missing group=%s project=%s", parts[2], parts[3])
                 raise FileNotFoundError()
             if tail != ["audio-tracks"] and not (root / "shots.json").is_file():
+                LOGGER.warning("board_shots_missing group=%s project=%s tail=%s", parts[2], parts[3], "/".join(tail))
                 raise FileNotFoundError()
             if tail and tail[0] == "agents":
                 if tail == ["agents"] and not post:
