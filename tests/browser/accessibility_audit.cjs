@@ -448,6 +448,7 @@ async function scan(page, label) {
 
     await page.locator('#world [data-live-shot]').first().click();
     await page.locator('#liveDialog').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('#queuePriority').waitFor({ state: 'visible', timeout: 10000 });
     const priorityValues = await page.locator('#queuePriority option').evaluateAll(options => options.map(option => option.value));
     if (JSON.stringify(priorityValues) !== JSON.stringify(['0', '1', '-1'])) throw new Error('Live queue priority options are incomplete: ' + JSON.stringify(priorityValues));
     if (await page.locator('#queuePriority').getAttribute('aria-label') !== 'Priority') throw new Error('English queue priority label is missing');
