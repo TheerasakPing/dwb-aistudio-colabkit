@@ -1,6 +1,6 @@
 # Phase 6.2 — Keyboard Navigation & Reduced Motion
 
-สถานะ: **Automated Chromium acceptance PASS on commit `84f5672`; manual accessibility review remains**
+สถานะ: **Automated Chromium acceptance PASS on commit `8c061016`; manual accessibility review remains**
 
 ## สิ่งที่ส่งมอบ
 
@@ -36,14 +36,14 @@ The browser audit exposed a real routing defect: activating the Board skip link 
 
 ## Latest Chromium acceptance — 5 December 2026
 
-- Workflow #237, commit `fbea6008`: Chromium Accessibility E2E PASS.
+- Workflow #257, commit `8c061016`: Chromium Accessibility E2E PASS.
 - Verified: dashboard skip link receives first keyboard focus; skip link moves focus to project grid without changing the project route; reduced-motion disables smooth scrolling; Thai/English language switch and persistence work; board canvas has an accessible name; timeline dialog opens and closes with keyboard.
 - axe scan ran across 31 desktop/dialog/mobile surfaces for WCAG 2.0/2.1/2.2 A/AA and best-practice rules; every scan reports `violations: []`. The final browser report has no JavaScript/browser errors. axe `incomplete` checks remain subject to human review.
 - The same run completed strict English localization across 28 surfaces, including nested Story/Bible forms, AI Provider generation form, Live Colab, Drive settings, folder picker, Cut editor and Backup manager.
 - Nested dialog forms now move focus into their active content and restore focus to the invoking control when dismissed.
 - The CI run includes desktop Chromium plus responsive/mobile viewport checks. It does not replace native VoiceOver/NVDA testing.
 
-Evidence: [Workflow #237](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524686670).
+Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
 
 ## Known limitations
 
