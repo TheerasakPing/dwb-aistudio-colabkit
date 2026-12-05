@@ -1,6 +1,6 @@
 # แผนแม่บท AI Film Studio
 > เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
-> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `fbea6008` | Workflow #237: 12/12 PASS
+> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `8c061016` | Workflow #257: 12/12 PASS
 > หลักการ: Local-first, evidence-driven, preserve upstream, no fake product data, human approval at critical steps
 
 ## 1. วิสัยทัศน์ผลิตภัณฑ์
@@ -34,7 +34,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - ยังไม่มีหลักฐาน Live Colab GPU H3 render หรือ RelayVSR 2×; ผู้ใช้กำหนดให้ทดสอบ GPU จริงเป็นขั้นตอนสุดท้าย
 - Source review และ axe scan ไม่ใช่ native security certification หรือ manual assistive-technology sign-off.
 
-Evidence: [Workflow #237](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524686670).
+Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
 
 ## 4. Feature Inventory — ความสามารถเดิมที่ต้องรักษา
 สถานะในรายการนี้หมายถึงพบจาก README/Source baseline; ต้องทำ runtime verification แยกต่างหาก
