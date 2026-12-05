@@ -1,12 +1,10 @@
 'use strict';
 
 const { spawn } = require('child_process');
-const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 const workspace = path.resolve(__dirname, '../..');
-console.log(JSON.stringify({ e2eWorkspace: workspace, sampleProjectExists: fs.existsSync(path.join(workspace, 'examples', 'yuna')), sampleShotsExists: fs.existsSync(path.join(workspace, 'examples', 'yuna', 'shots.json')) }));
 const port = Number(process.env.DWB_E2E_PORT || 4198);
 const baseURL = process.env.DWB_E2E_BASE_URL || 'http://127.0.0.1:' + port;
 const python = process.env.PYTHON || 'python';
@@ -475,10 +473,7 @@ async function scan(page, label) {
     await page.locator('#openCut').click();
     const [cutResponse, audioTracksResponse] = await Promise.all([cutResponsePromise, audioTracksResponsePromise]);
     if (!cutResponse.ok()) throw new Error('Cut editor initial load failed: ' + await cutResponse.text());
-    if (!audioTracksResponse.ok()) {
-      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split(/\r?\n/).filter(line => line.includes('board_root_missing') || line.includes('board_shots_missing') || line.includes('board_audio_registry') || line.includes('request_rejected')) }));
-      throw new Error('Project audio library failed: ' + await audioTracksResponse.text());
-    }
+    if (!audioTracksResponse.ok()) throw new Error('Project audio library failed: ' + await audioTracksResponse.text());
     await page.locator('#cutDialog').waitFor({ state: 'visible', timeout: 15000 });
     await auditUntranslatedThai(page, 'cut-editor-dialog-en');
     await scan(page, 'cut-editor-dialog-en');
@@ -546,10 +541,7 @@ async function scan(page, label) {
     await page.locator('#cutDialog').waitFor({ state: 'hidden' });
 
     if (httpFailures.some(item => item.url.includes('127.0.0.1:9'))) throw new Error('AI Provider form audit unexpectedly sent a generation request');
-    if (httpFailures.length) {
-      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split(/\r?\n/).filter(line => line.includes('board_root_missing') || line.includes('request_rejected')) }));
-      throw new Error('Unexpected HTTP failures: ' + JSON.stringify(httpFailures));
-    }
+    if (httpFailures.length) throw new Error('Unexpected HTTP failures: ' + JSON.stringify(httpFailures));
     if (errors.length) throw new Error('Browser errors:\n' + errors.join('\n'));
     const blocking = violations.filter(item => item.impact === 'critical' || item.impact === 'serious');
     if (blocking.length) {
