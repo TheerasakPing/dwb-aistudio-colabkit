@@ -22,7 +22,7 @@ async function api(path, body) {
   const r = await fetch(path, body===undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await r.json(); if(!r.ok) throw Error(data.error || 'เปิดข้อมูลไม่ได้'); return data;
 }
-function message(s=''){ $('message').textContent=s; $('message').hidden=!s; }
+function message(s=''){ $('message').textContent=window.t?.(s)||s; $('message').hidden=!s; }
 function error(e){if($('editor').open) $('error').textContent=e.message; else if(document.body.classList.contains('at-home')) $('catalogMessage').textContent=e.message; else message(e.message);}
 async function select(key){
   if(decodeURIComponent(location.hash.slice(1))!==key){location.hash=key;return;}
