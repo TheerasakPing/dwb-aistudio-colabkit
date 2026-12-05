@@ -176,6 +176,45 @@ class LiveQueueRecoveryTests(unittest.TestCase):
         self.assertEqual(state["jobs"][0]["id"], REQUEST)
         self.assertEqual(first["jobs"][0]["id"], second["jobs"][0]["id"])
 
+    def test_enqueue_persists_valid_priority_and_rejects_invalid_values(self):
+        body = dict(self.body, priority=1)
+        live_queue.action(self.root, self.drive, body)
+        self.assertEqual(live_queue.load(self.root)["jobs"][0]["priority"], 1)
+        with self.assertRaisesRegex(ValueError, "ระดับความสำคัญ"):
+            live_queue.action(self.root, self.drive, dict(self.body, request="d" * 32, priority=2))
+        self.assertEqual(len(live_queue.load(self.root)["jobs"]), 1)
+
+    def test_scheduler_dispatches_priority_then_preserves_fifo_within_level(self):
+        live_queue.action(self.root, self.drive, self.body)
+        state = live_queue.load(self.root)
+        normal = state["jobs"][0]
+        second_normal = dict(normal, id="d" * 32, shot="S02", take=2,
+                             status="queued", created=normal["created"] + 2, priority=0)
+        high = dict(normal, id="e" * 32, shot="S03", take=3,
+                    status="queued", created=normal["created"] + 3, priority=1)
+        low = dict(normal, id="f" * 32, shot="S04", take=4,
+                   status="queued", created=normal["created"] + 4, priority=-1)
+        normal["priority"] = 0
+        state["jobs"].extend([second_normal, high, low])
+        live_queue.save(self.root, state)
+
+        with patch.dict("os.environ", {"DWBKIT_MAX_CONCURRENT": "1"}):
+            live_queue.reconcile(self.root, self.drive)
+            state = live_queue.load(self.root)
+            self.assertEqual([job["status"] for job in state["jobs"]], ["queued", "queued", "sending", "queued"])
+            high_box = self.drive.folder(SESSION) / "to" / WORKER / high["id"]
+            self.assertTrue((high_box / "request.json").is_file())
+
+            dwb.save(high_box / "result.json", dwb.encoded({
+                "id": high["id"], "status": "failed", "error": "controlled test completion",
+            }))
+            live_queue.reconcile(self.root, self.drive)
+            live_queue.reconcile(self.root, self.drive)
+            state = live_queue.load(self.root)
+            self.assertEqual(state["jobs"][0]["status"], "sending")
+            self.assertEqual(state["jobs"][1]["status"], "queued")
+            self.assertEqual(state["jobs"][3]["status"], "queued")
+
     def test_concurrent_duplicate_requests_are_serialized_by_production_locks(self):
         barrier = threading.Barrier(3)
 
