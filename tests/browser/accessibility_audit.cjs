@@ -26,16 +26,26 @@ async function waitForServer(child) {
 
 async function auditUntranslatedThai(page, label, strict = true) {
   const rows = await page.evaluate(() => {
-    const excluded = 'script,style,input,textarea,select,option,code,pre,#projectGrid,#world,#title,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const userContent = '#projectGrid,#world,#title,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
+    const textExcluded = 'script,style,input,textarea,select,option,code,pre,' + userContent;
     const found = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       const value = node.nodeValue.trim();
-      if (!value || !/[\u0E00-\u0E7F]/.test(value) || parent.closest(excluded)) continue;
+      if (!value || !/[\u0E00-\u0E7F]/.test(value) || parent.closest(textExcluded)) continue;
       if (!parent.getClientRects().length) continue;
-      found.push({ tag: parent.tagName.toLowerCase(), text: value.slice(0, 120) });
+      found.push({ kind: 'text', tag: parent.tagName.toLowerCase(), text: value.slice(0, 120) });
+    }
+    for (const element of document.querySelectorAll('[title],[aria-label],[placeholder]')) {
+      if (element.closest(userContent) || !element.getClientRects().length) continue;
+      for (const attr of ['title', 'aria-label', 'placeholder']) {
+        const value = element.getAttribute(attr) || '';
+        if (/[\u0E00-\u0E7F]/.test(value)) {
+          found.push({ kind: attr, tag: element.tagName.toLowerCase(), text: value.slice(0, 120) });
+        }
+      }
     }
     return found;
   });
