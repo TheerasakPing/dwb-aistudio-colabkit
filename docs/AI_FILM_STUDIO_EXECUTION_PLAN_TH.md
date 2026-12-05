@@ -21,11 +21,11 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code snapshot on `dev`: `45c5d3a4bbca99f4246846a1a78844b3ff761d69` (Workflow #217)
+- Latest verified code/CI snapshot on `dev`: `84f5672e04eb5ff9854b1183bb674156b1a41e8e` (Workflow #217)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
-- Phase 3: provider contract และ H3 adapter compatibility มี offline coverage; Queue 2.0 ยังมีรายการค้าง และ real Colab GPU render ยังไม่ผ่านการตรวจรับ
+- Phase 3: provider contract, H3 adapter compatibility และ Queue 2.0 offline readiness ผ่าน; เหลือ live Colab GPU render acceptance ซึ่งผู้ใช้กำหนดให้เป็นการทดสอบขั้นสุดท้าย
 - Phase 6: ทุก sub-phase ยังมี release gates ค้างตามเอกสาร Phase 6 reports
 
 ### CI ล่าสุดที่ตรวจได้
@@ -76,7 +76,7 @@ Workflow #217, commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 - [x] แก้ failure-injection test โดยไม่ลด security/data-integrity assertions
 - [x] ตรวจ Python tests และ JavaScript syntax (`node --check` สำหรับ locale/app/dashboard/graph)
 - [x] รัน GitHub Actions matrix 3 OS × Python 3.11/3.12
-- [x] ยืนยัน 6/6 jobs PASS บน commit `84f5672` (Workflow #173)
+- [x] ยืนยัน 6/6 OS/Python jobs และ 3/3 package OS jobs PASS บน commit `84f5672` (Workflow #217)
 - [x] บันทึก commit SHA, run URL และผลแต่ละ job
 
 Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job ที่ถูกนับเป็น PASS
@@ -85,31 +85,31 @@ Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job
 
 - [x] Skip links และ semantic landmarks มี implementation
 - [x] Reduced-motion support มี implementation
-- [x] Chromium accessibility E2E ผ่านใน Workflow #173
-- [x] ตรวจ axe WCAG 2.0/2.1/2.2 A/AA และ responsive/mobile checks ใน Workflow #173; zero violations
+- [x] Chromium accessibility E2E ผ่านใน Workflow #217
+- [x] ตรวจ axe WCAG 2.0/2.1/2.2 A/AA และ responsive/mobile checks ใน Workflow #217; zero violations
 - [ ] ตรวจ keyboard-only navigation ทุก workflow สำคัญ (ยังผ่านเฉพาะ skip-link และ Timeline dialog)
 - [x] ตรวจ skip-link focus, route preservation และ Timeline keyboard open/close; [ ] ตรวจ focus trap/return ครบทุก dialog
 - [x] ตรวจ Board accessible name และ axe accessible-name/rule checks; [ ] manual control review
 - [ ] ทำ manual screen-reader review บน platform ที่รองรับ
-- [x] บันทึก axe WCAG 2.2 A/AA findings; zero critical/serious violations
+- [x] บันทึก axe WCAG 2.2 A/AA findings; zero violations ใน 30 scans
 - [ ] Reviewer sign-off
 
 Exit: browser audit ครบทุกหน้าและ viewport, ไม่มี critical/serious violation ที่ยังไม่แก้, keyboard และ screen-reader review มีหลักฐาน
 
 ### Gate C — Phase 6.3 Thai / English Localization
 
-- [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal
-- [ ] ตรวจ Project Library, Story, Fountain, Story Bible, Scene/Shot, Character/Location/Prop/Wardrobe
-- [ ] ตรวจ Storyboard, Continuity, Story Assistant, Agent Dashboard, QC, Timeline, Review Cut และ Export
-- [ ] ตรวจ Live Colab, Drive picker, Queue, Worker status และ generation errors
-- [ ] ตรวจ dialogs, forms, tooltips, placeholders, validation, toast, notifications และ empty/error states
-- [ ] แปล UI ที่ยัง hard-code; ไม่แปล user-authored story/script/project content
-- [ ] ตรวจ missing translation keys และ fallback behavior
+- [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal (ปัจจุบัน audited 27 surfaces)
+- [x] ตรวจ Project Library, Story, Fountain, Story Bible, Scene/Shot, Character/Location/Prop/Wardrobe ใน 27 surfaces ที่กำหนด
+- [x] ตรวจ Storyboard, Continuity, Story Assistant, Agent Dashboard, QC, Timeline, Review Cut และ Export
+- [x] ตรวจ Live Colab, Drive settings, folder picker และ static status labels; [ ] dynamic Queue/Worker errors
+- [x] ตรวจ dialogs, forms, placeholders และ accessible attributes ใน 27 surfaces; [ ] tooltips, validation, toast, notifications และ empty/error states ทั้งหมด
+- [x] แปล UI strings ที่พบใน audit และ preserve user-authored story/script/project content; [ ] remaining UI states
+- [x] ตรวจ static accessibility attribute mapping และ JS syntax; [ ] exhaustive missing-key/fallback audit
 - [x] ตรวจ locale persistence หลัง reload และการเปลี่ยนภาษาโดยไม่ reload
 - [ ] ตรวจ date/number/plural formatting และ HTML lang
 - [ ] ทดสอบ text overflow, clipping, wrapping บน desktop/mobile
 - [ ] เพิ่ม automated coverage ให้ครอบคลุม UI strings ทั้งแอป
-- [x] Chromium E2E ไทย/อังกฤษบน commit `45c5d3a` สำหรับ 27 surfaces
+- [x] Chromium E2E ไทย/อังกฤษบน commit `84f5672` สำหรับ 27 surfaces
 - [ ] Thai linguistic review และ reviewer sign-off
 
 Exit: ไม่มี UI string ที่ตกหล่นโดยไม่จัดประเภท, locale คงอยู่หลัง reload, E2E ทั้งสองภาษา PASS และผ่าน human review
@@ -120,18 +120,18 @@ Performance:
 - [x] Existing example performance smoke
 - [x] Synthetic 1,000-shot catalog
 - [x] Concurrent catalog reads 8 workers / 32 requests
-- [ ] ทบทวน CI performance artifacts และกำหนด budgets จากข้อมูล baseline จริง
+- [x] ทบทวน CI performance artifact #217; [ ] กำหนด budgets จาก target-machine baseline จริง
 - [x] เพิ่ม fixture 512 assets + 128 renders (12 MiB); [ ] multi-GB render fixture
-- [ ] วัด cold/warm load, memory, backup/verify, catalog latency และ concurrent workload
+- [x] วัด memory, backup/verify, catalog latency และ concurrent workload บน CI; [ ] cold/warm และ target-machine workloads
 - [ ] วัดบนเครื่องเป้าหมายจริงแยกจาก GitHub-hosted runner
 
 Security:
 - [x] Security headers/CSP และ Origin/Host policy มี tests
 - [x] Image import validation, size/dimension limits, metadata stripping และ symlink checks มี tests
 - [x] Source review local server loopback binding และ browser/CLI trust boundary; [ ] native OS review
-- [ ] ทบทวน path traversal, symlink, archive extraction, ZIP bomb, collision และ file permission cases
+- [x] ทดสอบ Colab worker traversal/absolute/reserved/symlink escape และ existing archive/path regression; [ ] native OS residual review
 - [x] Source review FFmpeg argv/no-shell และ bounded timeout; [ ] native OS/cancellation review
-- [ ] ทบทวน Colab/Drive credentials, secrets, logs และ diagnostic redaction
+- [x] ตรวจว่า Drive mapping เก็บเฉพาะ local/relative paths และ worker session ID; [ ] exhaustive secret/log redaction review
 - [ ] ตรวจ dependency/security advisories และ document residual risk
 - [ ] ทำ security review บน macOS/Windows target environments
 - [ ] Reviewer sign-off
@@ -144,8 +144,8 @@ Exit: performance budgets มีหลักฐาน, large-asset stress tests 
 - [x] Restore staging และ atomic promotion implementation
 - [x] Backup-first manifest migration และ guarded rollback implementation
 - [x] Focused backup/restore/migration regression tests
-- [ ] Chromium backup/restore E2E PASS บน exact latest HEAD
-- [ ] Full 6-job CI PASS บน exact same HEAD
+- [x] Chromium backup/restore E2E PASS บน commit `84f5672` (Workflow #217)
+- [x] Full 6-job OS/Python matrix PASS บน commit `84f5672` (Workflow #217)
 - [ ] ทดสอบกับสำเนา project representative ที่มี Story, screenplay, assets, history และ renders
 - [x] มี test exception ที่ staging-to-destination promotion boundary
 - [ ] ทดสอบ process termination จริงในแต่ละ promotion boundary และ recovery
@@ -162,7 +162,7 @@ Exit: browser E2E, CI, interruption recovery และ target-machine upgrade/ro
 - [x] Versioned portable source package
 - [x] SHA-256 manifest และ sidecar checksum generation
 - [x] Exclude workspace data, backups, renders, runtime state, caches, logs และ secret files
-- [ ] ตรวจ archive และ checksum บน Windows, macOS และ Ubuntu
+- [x] Build portable archive + checksum บน Windows, macOS และ Ubuntu (Workflow #217, 3/3)
 - [ ] Clean install และ dependency bootstrap บนทุก OS
 - [ ] เปิด Workspace เดิมและยืนยันข้อมูลไม่สูญหาย
 - [ ] Upgrade/rollback และ backup/restore acceptance
