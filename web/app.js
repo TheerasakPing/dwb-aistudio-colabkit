@@ -212,7 +212,10 @@ function modal(title,fields,action,handler){
   window.localizeUiFragment?.($('dialogTitle'));
   window.localizeUiFragment?.($('fields'));
   window.localizeUiFragment?.($('formActions'));
-  submit=handler;if(!$('editor').open)$('editor').showModal();
+  const editor=$('editor'),wasOpen=editor.open;
+  submit=handler;if(!wasOpen)editor.showModal();
+  const focusTarget=$('fields').querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')||$('close');
+  requestAnimationFrame(()=>{if(editor.open&&focusTarget.isConnected)focusTarget.focus({preventScroll:true});});
 }
 $('close').onclick=()=>$('editor').close();
 
