@@ -467,13 +467,9 @@ class Handler(BaseHTTPRequestHandler):
             root = safe_project(workspace,*parts[2:4])
             tail = parts[4:]
             if not root.is_dir():
-                LOGGER.warning("board_root_missing workspace=%s root=%s group=%s project=%s", workspace, root, parts[2], parts[3])
                 raise FileNotFoundError()
             if tail != ["audio-tracks"] and not (root / "shots.json").is_file():
-                LOGGER.warning("board_shots_missing root=%s shots=%s tail=%s", root, root / "shots.json", "/".join(tail))
                 raise FileNotFoundError()
-            if tail == ["audio-tracks"]:
-                LOGGER.warning("board_audio_registry root=%s renders_exists=%s audio_exists=%s", root, (root / "renders").exists(), (root / "renders" / "audio").exists())
 
             if tail and tail[0] == "agents":
                 if tail == ["agents"] and not post:
@@ -550,6 +546,9 @@ class Handler(BaseHTTPRequestHandler):
                     review_cut.validate_export_approval(result)
                     result["manifest"] = review_cut.export(root, result)
                     result["ready"] = True
+                self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
+                return
+            if tail == ["audio-tracks"]:
                 self.send_data(200, dwb.encoded(result), "application/json; charset=utf-8")
                 return
             if not post and len(tail) == 2 and tail[0] == "cuts" and re.fullmatch("[a-f0-9]{64}", tail[1]):
@@ -794,9 +793,8 @@ class Handler(BaseHTTPRequestHandler):
             return  # The browser closed a request during navigation.
         except (OSError, ValueError, KeyError, TypeError, ImportError, binascii.Error) as exc:
             code = 409 if isinstance(exc,FileExistsError) else 404 if isinstance(exc,FileNotFoundError) else 403 if isinstance(exc,PermissionError) else 400
-            LOGGER.warning("request_rejected method=%s path=%s error_type=%s status=%s filename=%s detail=%s",
-                           self.command, urlsplit(self.path).path[:240], type(exc).__name__, code,
-                           getattr(exc, "filename", None), str(exc)[:180])
+            LOGGER.warning("request_rejected method=%s path=%s error_type=%s status=%s",
+                           self.command, urlsplit(self.path).path[:240], type(exc).__name__, code)
             try:
                 self.send_data(code,dwb.encoded({"error":str(exc) or "ไม่พบข้อมูล"}),"application/json")
             except ConnectionError:
