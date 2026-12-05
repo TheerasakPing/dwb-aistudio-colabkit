@@ -127,6 +127,17 @@ class LocalizationContractTests(unittest.TestCase):
             self.assertIn(f"window.t('{key}')", dashboard)
 
 
+    def test_static_accessibility_attributes_have_english_mappings(self):
+        html = (ROOT / 'web/index.html').read_text(encoding='utf-8')
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        values = {
+            value for value in re.findall(r'(?:aria-label|placeholder|title)=[\"\\']([^\"\\']+)', html)
+            if re.search(r'[\\u0E00-\\u0E7F]', value)
+        }
+        for value in values:
+            self.assertRegex(locale, r'[\"\\']' + re.escape(value) + r'[\"\\']\\s*:',
+                             f'missing English accessibility attribute translation: {value}')
+
     def test_dynamic_workspace_dialogs_have_english_ui_translations(self):
         locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
         app = (ROOT / 'web/app.js').read_text(encoding='utf-8')
