@@ -402,6 +402,7 @@ async function scan(page, label) {
       });
       if (!focusInsideDialog) throw new Error('Dialog did not move focus to its active content: ' + label);
       await auditUntranslatedThai(page, label);
+      await scan(page, label);
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
       await page.waitForFunction(selector => {
