@@ -49,6 +49,22 @@ CI run: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/4699
 - ปรับ test ล่าสุดให้ patch `os.rename` โดยตรง และเทียบ `Path(destination).resolve()` กับ `target.resolve()`; คง assertion ว่า promotion ถูกขัดจังหวะและ destination เดิมต้องถูกคืนสภาพ
 - การแก้ล่าสุด commit `c44f9b2b4f3d70b07d2bff12180d9be317568a25`; Workflow #145 กำลังทำ cross-platform matrix และ browser jobs จึงยังไม่ถือว่า Gate A ผ่าน
 
+## 2.1 ลำดับดำเนินงานที่ผู้ใช้ยืนยันล่าสุด
+
+ผู้ใช้กำหนดให้ **การทดสอบ Google Colab GPU จริงเป็นขั้นตอนสุดท้าย** ห้ามเริ่ม live GPU render, H3 take จริง หรือ RelayVSR 2× ระหว่างปิดงานส่วนอื่น
+
+ลำดับปฏิบัติการที่ต้องยึด:
+1. ปิด CI / Regression และ automated checks ที่รันแบบ offline
+2. ปิด Accessibility และ Localization
+3. ปิด Performance และ Security Review
+4. ปิด Backup / Restore / Migration / Recovery
+5. ปิด Packaging, Release Candidate และเอกสาร
+6. ปิด Queue 2.0 และตรวจ Production Engine แบบ offline โดยไม่เริ่ม GPU job
+7. ทำ Final Pre-GPU Readiness Review: ตรวจ credentials handling, notebook, Drive mapping, manifests, queue state, cancellation/recovery และ runbook โดยไม่เชื่อมต่อหรือใช้ GPU จริง
+8. **ขั้นตอนสุดท้ายของการทดสอบ:** ผู้ใช้อนุมัติ Live Colab Runtime แล้วจึงทำ H3 GPU render จริงและ RelayVSR 2× พร้อมเก็บหลักฐาน
+
+การสร้าง Release Candidate และตรวจแพ็กเกจแบบ offline ทำได้ก่อน GPU test; ห้ามเผยแพร่ public Production Release หรือประกาศ end-to-end production acceptance จนกว่า GPU gate ขั้นสุดท้ายจะผ่าน
+
 ## 3. ลำดับการดำเนินงาน
 
 ### Gate A — ทำให้ CI บน exact HEAD กลับมาเขียว
