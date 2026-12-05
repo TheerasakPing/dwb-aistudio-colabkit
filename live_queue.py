@@ -209,6 +209,7 @@ def action(root, drive, body):
             drive.create(session["id"])
             session["relative"] = drive.settings()["relative"]
     elif op in ("enqueue","upscale"):
+        priority = queue_priority(body.get("priority", 0))
         key = body["request"]
         if not TOKEN.fullmatch(key):
             raise ValueError("รหัสคำขอไม่ถูกต้อง")
@@ -237,7 +238,7 @@ def action(root, drive, body):
             if not source.get("sha256"):
                 source["sha256"] = checksum(root/"renders"/(source["id"]+".mp4"))
             upscale = upscale_job(source,key,session,pulse["worker"])
-            upscale["priority"] = queue_priority(body.get("priority", 0))
+            upscale["priority"] = priority
             state["jobs"].append(upscale)
             save(root,state)
             return public(state,drive)
@@ -251,7 +252,6 @@ def action(root, drive, body):
         if any(j["session"] == session["id"] and j["version"] == current["number"] and
                j["status"] in IN_FLIGHT | {"queued"} for j in takes):
             return public(state, drive)
-        priority = queue_priority(body.get("priority", 0))
         seed = secrets.randbits(63)
         prepared = get_provider("h3-colab").prepare(root, shot, job_id=key, seed=seed, gpu_profile=gpu)
         state["jobs"].append(dict(id=key, session=session["id"], relative=session.get("relative"), worker=session["worker"],
@@ -430,6 +430,7 @@ def sync_job(root, drive, state, j, current, available):
                 j.update(status="done", sha256=result["sha256"])
                 if j.get("then_upscale") and j["session"] == current:
                     child = upscale_job(j,uuid4().hex,state["session"],j["worker"])
+                    child["priority"] = queue_priority(j.get("priority", 0))
                     state["jobs"].insert(state["jobs"].index(j)+1,child)
         else:
             return
