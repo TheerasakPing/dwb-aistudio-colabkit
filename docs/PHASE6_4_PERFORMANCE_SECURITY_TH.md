@@ -92,6 +92,7 @@ Reviewed `app.py`, `review_cut.py`, `animatic.py`, and `ffmpeg_setup.py`:
 - FFmpeg/ffprobe calls use argument arrays with no `shell=True`; render/animatic subprocesses have bounded timeouts (600s and 900s; probe calls use 60s) and non-interactive `-nostdin`.
 - Windows FFmpeg installer pins the 9.1 release URL, expected archive size (119,467,219 bytes) and SHA-256; it downloads to a temporary directory, verifies before publishing, and extracts only the two expected executable members rather than calling `extractall`.
 - Existing HTTP tests cover CSP/security headers, cross-origin POST rejection, spoofed Host, missing Origin, non-JSON POST and diagnostics path disclosure.
+- Colab worker session storage now requires a 32-hex session token, rejects traversal/absolute/Windows-reserved path components, and resolves the destination under the mounted Drive root to block symlink escapes; `tests/test_live_worker_paths.py` passes on Windows/macOS/Ubuntu × Python 3.11/3.12.
 
 This is a source review plus automated regression evidence, not a third-party penetration test. Native macOS/Windows review and dependency/supply-chain review remain release tasks. macOS/Linux do not use the Windows auto-installer; they require a system FFmpeg/ffprobe installation.
 
