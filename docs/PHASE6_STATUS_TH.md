@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest inspected branch head before this status update: `56287c0704cad1ccf07891caf1f27dd0d18e40a2`  
+Latest verified code snapshot: `45c5d3a4bbca99f4246846a1a78844b3ff761d69` (workflow #173)  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -10,24 +10,27 @@ Latest inspected branch head before this status update: `56287c0704cad1ccf07891c
 | Sub-phase | Current status | Evidence / remaining gate |
 |---|---|---|
 | 6.1 Runtime Diagnostics | Implemented; automated local HTTP tests reported passing | Still needs complete browser/OS release verification |
-| 6.2 Accessibility | Partial implementation | Chromium audit on commit `8153bab` passed the Project Library axe scan (41 passes, zero violations) but failed when the board canvas was not visible. CSS layout fix is in `d054899`; latest-HEAD browser verification is pending. Screen-reader/manual review remains. |
-| 6.3 Thai / English Localization | In progress | Locale controller, persistence and multiple workspace translations exist. Application-wide browser audit has not completed; dynamic UI, dialogs, notifications and mobile overflow must pass on latest HEAD. |
-| 6.4 Performance & Security | In progress | Security headers, Origin/Host checks, diagnostics privacy, import hardening and real-example performance smoke exist. Latest-HEAD CI and representative large-project/stress evidence remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
-| 6.5 Backup / Migration / Upgrade | In progress | Backup/restore and backup-first migration foundations plus focused tests exist. Browser E2E, recovery-boundary testing and target-machine upgrade/rollback remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
+| 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #173 verifies skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog, responsive checks and axe WCAG 2.0/2.1/2.2 A/AA with zero violations. Manual VoiceOver/NVDA and full keyboard-only review remain. |
+| 6.3 Thai / English Localization | 19 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI nodes on 19 pages/forms, including nested Story/Bible/Proposal forms. More dialogs, dynamic states, AI Provider, Live Colab/Drive and Thai linguistic review remain. |
+| 6.4 Performance & Security | Automated checks and 12 MiB asset stress PASS; phase remains open | Workflow #173: 1,000-shot catalog, 8-worker/32-request test, 512-asset/128-render backup+SHA-256 verification PASS. Source review confirms loopback server and bounded no-shell FFmpeg execution. Multi-GB and native OS review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
+| 6.5 Backup / Migration / Upgrade | Browser E2E and cross-platform matrix PASS; phase remains open | Workflow #173 creates a project, backs up, verifies SHA-256, restores isolated copy and compares source/restore while preserving original. Native upgrade/rollback, representative project and process-kill recovery remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
 | 6.6 Production Packaging & Release | Packaging foundation implemented; release blocked | Versioned source package and SHA-256 manifest/sidecar are built in CI. Native clean install, upgrade, rollback, human reviews and final sign-off remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
 
 ## Verified CI snapshot
 
-Workflow run #111 tested commit `8153bab495af905ac741f11be5ccc53386d34361`:
+Workflow run #173 tested commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`:
 
-- Ubuntu Python 3.11 / 3.12: PASS
 - Windows Python 3.11 / 3.12: PASS
-- macOS Python 3.11 / 3.12: queued at the time inspected
-- Real-example performance smoke: PASS; report artifact uploaded
+- macOS Python 3.11 / 3.12: PASS
+- Ubuntu Python 3.11 / 3.12: PASS
+- Chromium Accessibility E2E: PASS
+- Chromium Backup/Restore E2E: PASS
+- Real-example + synthetic asset/render performance smoke: PASS
 - Portable source package and checksum: PASS
-- Chromium accessibility E2E: FAIL at board canvas visibility; backup/restore browser E2E was skipped because the prior step failed
 
-This result is **not** a full green matrix and does not certify later commits.
+**10/10 workflow jobs PASS on the same exact commit.** This is an offline/CI acceptance snapshot, not native desktop installation acceptance and not Colab GPU production acceptance.
+
+Evidence: [Workflow #173](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323).
 
 ## Changes made during the current continuation
 
@@ -40,16 +43,17 @@ The CSS fix and documentation commits are not yet covered by a same-HEAD success
 
 ## Remaining work, ordered
 
-1. Run Chromium accessibility E2E against latest `dev`; fix actual UI defects rather than weakening visibility/axe assertions.
-2. Finish application-wide Thai/English audit across board, Story, Bible, continuity, Agent QC, Story Assistant, Storyboard, Fountain, Export, review, timeline, Live Colab, Drive picker and all dialogs.
-3. Complete keyboard-only interaction checks, axe WCAG 2.2 A/AA scans and manual screen-reader review.
-4. Review the real-example performance artifact; add representative large-project and concurrent-request stress measurements and explicit budgets.
-5. Complete security review of local server exposure, file/process boundaries, credentials and logs on supported OSes.
-6. Pass backup/restore browser E2E; test interrupted staging/promotion and restore from a copied project with assets/history/renders.
-7. Pass all six OS/Python jobs on one exact HEAD; resolve any macOS failures.
-8. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
-9. Obtain Thai linguistic/accessibility review and final reviewer sign-off.
-10. Only then approve a version and public Release. Phase 3 Colab GPU remains a separate production integration gate and cannot be simulated by offline CI.
+1. Extend strict localization coverage to remaining Bible entity forms, Beat edit, AI Provider generation, proposal detail, Live Colab, Drive picker, notifications, tooltips and error states.
+2. Complete Thai linguistic review, mobile overflow/date/number formatting and manual screen-reader/keyboard-only review.
+3. Complete large-asset/multi-GB render, progress/cancellation and sustained performance measurements; set budgets from target-machine evidence.
+4. Finish native macOS/Windows security and dependency/supply-chain review.
+5. Exercise Backup/Restore/Migration against a representative project copy with Story, screenplay, assets, history and renders.
+6. Test extraction interruption and real process termination at each restore boundary; verify progress/cancel-safe behavior.
+7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
+8. Complete Release Candidate packaging, release docs, known limitations and reviewer sign-off.
+9. Complete Queue 2.0 and final offline Production Engine readiness review.
+10. **As the final test stage only:** user-approved live Colab GPU H3 render and RelayVSR 2× validation. Do not start GPU jobs before all preceding offline and release gates are closed.
+11. Only after the final GPU gate passes, request approval for public Production Release.
 
 ## Non-negotiable release rules
 
