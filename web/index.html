@@ -72,23 +72,23 @@
 </dialog>
 <dialog id="driveDialog" aria-labelledby="driveTitle"><form id="driveForm">
 <div class="dialoghead"><h2 id="driveTitle">ตั้งค่า Drive ของโปรเจกต์</h2><button type="button" id="closeDrive" aria-label="ปิด">×</button></div>
-<p id="driveProject"></p>
+<p id="driveProject" data-user-content></p>
 <label for="driveLocal">1. เลือก My Drive ที่ซิงก์บนเครื่องนี้</label>
 <p>เปิด Google Drive for desktop แล้วเลือกโฟลเดอร์หลักของ My Drive ในบัญชีที่จะใช้กับ Colab</p>
 <div class="drive-field"><input id="driveLocal" placeholder="เลือกโฟลเดอร์หรือวางพาธจากเครื่องนี้" required><button type="button" data-pick="root">เลือก My Drive…</button></div>
 <label for="driveRelative">2. โฟลเดอร์งานของโปรเจกต์ภายใน My Drive</label>
 <p>ใช้ชื่อที่แนะนำ พิมพ์ชื่อใหม่ หรือเลือกโฟลเดอร์เดิม เว็บสร้างโฟลเดอร์งานเมื่อกดเตรียม Notebook</p>
 <div class="drive-field"><input id="driveRelative" required><button type="button" data-pick="project">เลือกโฟลเดอร์งาน…</button></div>
-<dl class="drive-preview"><dt>คิวบนเครื่อง</dt><dd id="driveLocalPreview"></dd><dt>คิวใน Notebook</dt><dd id="driveRemotePreview"></dd></dl>
+<dl class="drive-preview"><dt>คิวบนเครื่อง</dt><dd id="driveLocalPreview" data-user-content></dd><dt>คิวใน Notebook</dt><dd id="driveRemotePreview" data-user-content></dd></dl>
 <p id="driveNote"></p><p id="driveError" role="alert"></p><button class="primary" type="submit">บันทึกการตั้งค่า Drive</button>
 </form></dialog>
-<dialog id="backupDialog" aria-labelledby="backupTitle"><form id="backupForm"><div class="dialoghead"><h2 id="backupTitle">สำรอง / กู้คืนโปรเจกต์</h2><button type="button" id="closeBackup" aria-label="ปิด">×</button></div><label for="backupProject">โปรเจกต์</label><select id="backupProject" required></select><label class="backup-check"><input type="checkbox" id="backupRenders"> รวมไฟล์ renders และวิดีโอ</label><button type="submit" class="primary" id="createBackup">สร้างไฟล์สำรอง</button><p id="backupMessage" role="status"></p><section class="backup-library"><h3>ไฟล์สำรองในเครื่อง</h3><div id="backupList"></div></section></form></dialog>
+<dialog id="backupDialog" aria-labelledby="backupTitle"><form id="backupForm"><div class="dialoghead"><h2 id="backupTitle">สำรอง / กู้คืนโปรเจกต์</h2><button type="button" id="closeBackup" aria-label="ปิด">×</button></div><label for="backupProject">โปรเจกต์</label><select id="backupProject" required></select><label class="backup-check"><input type="checkbox" id="backupRenders"> รวมไฟล์ renders และวิดีโอ</label><button type="submit" class="primary" id="createBackup">สร้างไฟล์สำรอง</button><p id="backupMessage" role="status"></p><section class="backup-library"><h3>ไฟล์สำรองในเครื่อง</h3><div id="backupList" data-user-content></div></section></form></dialog>
 <dialog id="folderDialog" aria-labelledby="folderTitle"><div class="folder-content">
 <div class="dialoghead"><h2 id="folderTitle">เลือกโฟลเดอร์</h2><button type="button" id="cancelFolder" aria-label="ยกเลิก">×</button></div>
 <form id="folderPathForm"><label for="folderPath">ตำแหน่งบนเครื่อง</label>
 <div class="drive-field"><input id="folderPath" placeholder="เลือกจากรายการ หรือวางพาธเต็ม"><button type="submit">ไปที่โฟลเดอร์</button></div></form>
 <nav class="folder-nav"><button id="folderHome">ตำแหน่งเริ่มต้น</button><button id="folderUp">ขึ้นหนึ่งระดับ</button></nav>
-<div id="folderList"></div><p id="folderStatus" role="status"></p><button type="button" class="primary" id="useFolder" disabled>ใช้โฟลเดอร์นี้</button>
+<div id="folderList" data-user-content></div><p id="folderStatus" role="status"></p><button type="button" class="primary" id="useFolder" disabled>ใช้โฟลเดอร์นี้</button>
 </div></dialog>
 <link rel="stylesheet" href="/live.css"><script defer src="/live.js"></script><script defer src="/review-cut.js"></script>
 </body></html>
