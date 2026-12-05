@@ -476,7 +476,7 @@ async function scan(page, label) {
     const [cutResponse, audioTracksResponse] = await Promise.all([cutResponsePromise, audioTracksResponsePromise]);
     if (!cutResponse.ok()) throw new Error('Cut editor initial load failed: ' + await cutResponse.text());
     if (!audioTracksResponse.ok()) {
-      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split(/\\r?\\n/).filter(line => line.includes('board_root_missing') || line.includes('board_shots_missing') || line.includes('request_rejected')) }));
+      console.log(JSON.stringify({ serverRouteWarnings: serverOutput.split(/\r?\n/).filter(line => line.includes('board_root_missing') || line.includes('board_shots_missing') || line.includes('request_rejected')) }));
       throw new Error('Project audio library failed: ' + await audioTracksResponse.text());
     }
     await page.locator('#cutDialog').waitFor({ state: 'visible', timeout: 15000 });
