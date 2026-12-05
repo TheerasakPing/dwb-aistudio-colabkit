@@ -95,30 +95,30 @@ Reviewed `app.py`, `review_cut.py`, `animatic.py`, and `ffmpeg_setup.py`:
 
 This is a source review plus automated regression evidence, not a third-party penetration test. Native macOS/Windows review and dependency/supply-chain review remain release tasks. macOS/Linux do not use the Windows auto-installer; they require a system FFmpeg/ffprobe installation.
 
-## Latest verified performance baseline — workflow #173
+## Latest verified performance baseline — workflow #217
 
-Commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`, GitHub-hosted Ubuntu / Python 3.12, performance job PASS:
+Commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`, GitHub-hosted Ubuntu / Python 3.12, performance job PASS:
 
 | Measurement | Result |
 |---|---:|
-| HTTP catalog (2 projects), p95 | 11.785 ms |
-| Concurrent catalog (8 workers / 32 requests), p95 | 77.271 ms |
-| Synthetic 1,000-shot catalog, p95 | 8.951 ms |
+| HTTP catalog (2 projects), p95 | 9.845 ms |
+| Concurrent catalog (8 workers / 32 requests), p95 | 60.409 ms |
+| Synthetic 1,000-shot catalog, p95 | 6.984 ms |
 | Synthetic assets / renders | 512 / 128 |
 | Synthetic source payload | 12,582,912 bytes (12 MiB) |
 | Verified archive files | 643 |
-| Backup create / verify | 854.499 / 132.434 ms |
+| Backup create / verify | 755.889 / 131.679 ms |
 | Archive size | 12,696,591 bytes |
 | SHA-256 verification | PASS |
 | Python traced peak memory | 5,091,765 bytes |
 
-Artifact: [performance-smoke-45c5d3a](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323/artifacts/15932514746).
+Artifact: [performance-smoke-84f5672](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079/artifacts/15934675227).
 
 This is a repeatable 12 MiB synthetic fixture. It does not certify multi-GB projects, sustained workloads or end-user SLOs.
 
 ## Latest cross-platform evidence
 
-Workflow #173 on commit `45c5d3a`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; portable source package PASS.
+Workflow #217 on commit `84f5672`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
 
 ## Acceptance checklist
 
@@ -127,8 +127,8 @@ Workflow #173 on commit `45c5d3a`: all six OS/Python regression jobs PASS; Chrom
 - [x] Diagnostics avoid disclosing sensitive local configuration.
 - [x] Image import size, format, metadata and symlink protections have focused tests.
 - [x] Read-only real-example performance smoke tool and CI artifact are implemented.
-- [x] Commit `45c5d3a` passes the complete 6-job OS/Python matrix (workflow #173).
-- [x] Chromium accessibility audit completes Board, dialog, responsive/mobile and localization checks on workflow #173.
+- [x] Commit `84f5672` passes the complete 6-job OS/Python matrix (workflow #217).
+- [x] Chromium accessibility audit completes Board, dialog, responsive/mobile and localization checks on workflow #217.
 - [ ] Review the performance artifact and define measured budgets for representative small/medium/large projects; do not infer budgets from runner timings.
 - [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
 - [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).\n- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
