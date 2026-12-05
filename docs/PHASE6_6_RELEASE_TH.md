@@ -11,8 +11,8 @@
 
 ## Release package acceptance
 
-- [x] Build a versioned source archive from the exact Git commit (CI portable source package smoke passed on commit `8153bab`).
-- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (covered by `tests/test_release_package.py` and CI package smoke).
+- [x] Build a versioned source archive from the exact Git commit (portable package smoke PASS on commit `45c5d3a`, Workflow #173).
+- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (tests and Workflow #173 PASS).
 - [ ] Verify the archive on Windows, macOS and Ubuntu.
 - [ ] Verify launchers and dependency bootstrap on each OS.
 - [ ] Verify clean install, existing Workspace open, upgrade and rollback.
@@ -27,7 +27,15 @@
 - `.env.example` remains eligible for packaging.
 - `tests/test_release_package.py` now checks excluded and allowed path classes.
 - Commits: `83586ae` (implementation), `56287c0` (regression tests).
-- This hardening still requires a green test run on the exact latest HEAD.
+- This hardening is covered by the Python OS matrix in Workflow #173; native installation and rollback remain open.
+
+## Latest CI evidence — 5 December 2026
+
+- Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`: portable source package and checksum job PASS.
+- The same workflow passed all six Python OS/version jobs, Chromium Accessibility E2E, Chromium Backup/Restore E2E and performance smoke.
+- This proves the source package build and checksum tests pass in CI; it does not prove that the archive launches cleanly on a physical macOS Apple Silicon or Windows desktop.
+
+Evidence: [Workflow #173](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323).
 
 ## Current blockers
 
