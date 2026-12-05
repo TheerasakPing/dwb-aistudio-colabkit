@@ -34,13 +34,13 @@
 
 ## Latest strict localization audit — 5 December 2026
 
-- Workflow #237, commit `fbea6008`: Chromium Accessibility E2E PASS.
+- Workflow #257, commit `8c061016`: Chromium Accessibility E2E PASS; strict English localization sweep remains 28 surfaces.
 - English UI scan reports zero visible Thai text nodes and Thai UI attributes on 28 audited surfaces: Project Library, Board, Timeline dialog, Story Workspace, Story Bible, Continuity, Asset Browser, Agent QC, Story Assistant, Storyboard, Screenplay/Fountain, Export, Review, Script Editor, Story metadata form, Act form, Scene form, Bible character/location/prop/wardrobe forms, Story proposal form, AI Provider generation form, Live Colab, Drive settings, Drive folder picker, Cut editor and Backup manager.
 - Nested forms are audited in strict mode. User-authored review content is explicitly marked `data-user-content` and excluded from UI-string assertions; the localizer translates only exact known UI text nodes and selected UI attributes.
 - Locale switch is reversible in both directions (including Story form labels and accessibility attributes) and persists after reload. JavaScript syntax checks cover `locale.js`, `app.js`, `dashboard.js`, `graph.js`, `live.js` and `review-cut.js`.
 - The audit is intentionally not a blanket scan of story/script text; user-authored content must remain unchanged.
 
-Evidence: [Workflow #237](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524686670).
+Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
 
 ### Remaining coverage before acceptance
 
