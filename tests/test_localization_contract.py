@@ -114,5 +114,31 @@ class LocalizationContractTests(unittest.TestCase):
             self.assertIn(f"window.t('{key}')", dashboard)
 
 
+    def test_dynamic_workspace_dialogs_have_english_ui_translations(self):
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        app = (ROOT / 'web/app.js').read_text(encoding='utf-8')
+        self.assertIn('function localizeUiFragment(root)', locale)
+        self.assertIn('window.localizeUiFragment = localizeUiFragment', locale)
+        self.assertIn("window.localizeUiFragment?.($('fields'))", app)
+        self.assertIn("window.localizeUiFragment?.($('dialogTitle'))", app)
+        for thai, english in {
+            'โครงสร้างองก์และบีต': 'Act & Beat Structure',
+            'Story Bible · ตัวละคร': 'Story Bible · Characters',
+            'ตรวจสอบความต่อเนื่อง': 'Continuity Check',
+            'AI Director · Agent QC': 'AI Director · Agent QC',
+            'Storyboard · ลำดับเฟรม': 'Storyboard · Frame Order',
+            'บทภาพยนตร์ · Fountain': 'Screenplay · Fountain',
+            'ส่งออกโปรเจกต์': 'Export Project',
+        }.items():
+            self.assertIn(thai, locale)
+            self.assertIn(english, locale)
+
+    def test_dynamic_localization_only_translates_exact_ui_text_nodes(self):
+        locale = (ROOT / 'web/locale.js').read_text(encoding='utf-8')
+        self.assertIn('doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)', locale)
+        self.assertIn("if (current !== 'en' || !root) return", locale)
+        self.assertIn("if (translated) node.nodeValue = raw.replace(trimmed, translated)", locale)
+
+
 if __name__ == '__main__':
     unittest.main()
