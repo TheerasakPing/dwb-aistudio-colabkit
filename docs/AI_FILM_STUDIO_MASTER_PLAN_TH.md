@@ -1,6 +1,6 @@
 # แผนแม่บท AI Film Studio
 > เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
-> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | สถานะเอกสาร: Draft ที่ใช้เป็นแผนดำเนินงาน
+> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `84f5672e04eb5ff9854b1183bb674156b1a41e8e` | Workflow #217: 12/12 PASS
 > หลักการ: Local-first, evidence-driven, preserve upstream, no fake product data, human approval at critical steps
 
 ## 1. วิสัยทัศน์ผลิตภัณฑ์
@@ -18,13 +18,23 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - แยกสถานะ: Planned / In Progress / Implemented / Verified / Deferred
 - การมี UI หรือโค้ดไม่ถือว่า Verified จนกว่าจะมีหลักฐานทดสอบ
 
-## 3. สถานะเริ่มต้นที่ยืนยันได้
-- GitHub compare ล่าสุด: `dev` นำ `main` 26 commits, behind 0; `main` ไม่เปลี่ยน
-- Phase 0 เพิ่ม regression tests 6 รายการ และ offline CI matrix 3 OS × Python 3.11/3.12
-- Workflow run 46127535709 ผ่าน 6/6 jobs
-- แต่ละ job ผ่าน compile, unittest และ JavaScript syntax checks
-- ยังไม่มีหลักฐานยืนยัน GPU/Colab end-to-end หรือ full production render
-- Audit เป็น static review ไม่ใช่ security certification
+## 3. สถานะล่าสุดที่ยืนยันได้ — 5 ธันวาคม 2026
+
+- Workflow #217 บน commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e` ผ่าน 12/12 jobs:
+  - Windows/macOS/Ubuntu × Python 3.11/3.12: 6/6 PASS
+  - Chromium Accessibility E2E: PASS
+  - Chromium Backup/Restore E2E: PASS
+  - Performance smoke: PASS
+  - Portable package build + checksum: Windows/macOS/Ubuntu 3/3 PASS
+- Strict localization browser audit: 27 surfaces, zero untranslated Thai UI text/attribute nodes; locale switch reverses correctly and persists.
+- axe: 30 scans, zero violations; manual VoiceOver/NVDA and full keyboard-only review remain.
+- Backup/Restore browser E2E creates a temporary project, verifies SHA-256, restores to an isolated project and confirms the original is unchanged.
+- Synthetic performance fixture: 512 assets + 128 renders (12 MiB), 643 archive files; create/verify and SHA-256 PASS.
+- Colab worker path hardening: strict session token, relative path validation and symlink containment; cross-platform Python matrix PASS.
+- ยังไม่มีหลักฐาน Live Colab GPU H3 render หรือ RelayVSR 2×; ผู้ใช้กำหนดให้ทดสอบ GPU จริงเป็นขั้นตอนสุดท้าย
+- Source review และ axe scan ไม่ใช่ native security certification หรือ manual assistive-technology sign-off.
+
+Evidence: [Workflow #217](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079).
 
 ## 4. Feature Inventory — ความสามารถเดิมที่ต้องรักษา
 สถานะในรายการนี้หมายถึงพบจาก README/Source baseline; ต้องทำ runtime verification แยกต่างหาก
@@ -184,12 +194,13 @@ Exit: PASS — legacy examples remain compatible; migration dry-run/apply/verify
 Exit: Implementation PASS — local integrated suite 188/188 and cross-platform GitHub Actions run `46150433505` passed 6/6 jobs (188 tests/job) on Windows/macOS/Ubuntu with Python 3.11/3.12. Real FFmpeg 9.0.2 Animatic E2E passed with silent and AAC-audio output. Real-browser visual E2E passed (Chromium 148 / Playwright 1.60); real AI calls still require user-supplied credentials.
 
 ### Phase 3 — Production Engine
-- [x] Provider adapter contract (offline contract tests)
-- [x] H3 adapter compatibility (legacy request contract; live GPU run pending)
-- [ ] Queue 2.0, cancellation, retry and recovery
-- [x] Generation manifest and take lineage (hash-pinned, idempotent)
-เอกสาร: [Phase 3 Production Engine](PHASE3_PRODUCTION_ENGINE_TH.md)
-Exit: jobs survive restart, results map to exact inputs, and existing H3 workflow remains usable.
+- [x] Provider adapter contract and H3 adapter compatibility (offline contract tests)
+- [x] Queue 2.0 offline acceptance: manual retry, idempotency, cancellation handshake, concurrency limits, dispatch lease, timeout and restart recovery
+- [x] Generation manifest, input/output hashes and take lineage
+- [x] Colab worker session/Drive path hardening (32-hex session ID, traversal/absolute/reserved path and symlink containment tests)
+- [ ] Live Colab GPU H3 render and RelayVSR 2× — explicitly deferred to the final test stage
+เอกสาร: [Phase 3 Production Engine](PHASE3_PRODUCTION_ENGINE_TH.md) · [Colab GPU Runbook](COLAB_GPU_INTEGRATION_RUNBOOK_TH.md)
+Exit: Offline queue/worker gates are verified; end-to-end production certification remains blocked on user-approved live GPU validation.
 
 ### Phase 4 — Review, Edit & Delivery
 - [x] Take review, take selection, comparison and Review Cut timeline
@@ -206,12 +217,18 @@ Exit: project produces a validated final master with approved source takes and r
 Exit: local bounded agent tasks complete with revision-pinned evidence, human review and no unauthorized side effects. See [Phase 5 acceptance report](PHASE5_AI_DIRECTOR_MULTI_AGENT_TH.md).
 
 ### Phase 6 — Production Release
-- [ ] UX and localization polish
-- [ ] Performance and resource profiling
-- [ ] Security review and threat-model closure
-- [ ] Cross-platform install/upgrade/data-preservation tests
-- [ ] Release notes, checksums and recovery guide
-Exit: release candidate passes platform matrix and preserves user data during upgrade.
+- [x] Automated accessibility/browser audit baseline: 30 axe scans, zero violations; nested dialog focus entry/return checks
+- [x] Strict Thai/English localization audit across 27 workspace/dialog surfaces; dynamic UI and remaining forms still need coverage
+- [x] Performance baseline: 1,000-shot catalog, 8-worker/32-request concurrency and 12 MiB synthetic asset/render backup stress
+- [x] Source-level security review: loopback server, bounded no-shell FFmpeg invocation, Colab worker path containment
+- [x] Cross-platform Python matrix: Windows/macOS/Ubuntu × Python 3.11/3.12
+- [x] Portable source package + SHA-256 build on Windows, macOS and Ubuntu
+- [ ] Manual VoiceOver/NVDA, full keyboard-only and Thai linguistic review
+- [ ] Multi-GB project/render performance and target-machine budgets
+- [ ] Native macOS Apple Silicon / Windows clean install, existing-workspace preservation, upgrade and rollback
+- [ ] Native OS security/dependency review, release notes and recovery guide
+- [ ] Final reviewer sign-off and user approval
+Exit: release candidate passes platform matrix and preserves user data during native install/upgrade. Public Production Release remains gated on final live GPU test and user approval.
 
 ## 7. Architecture Principles
 - Local-first application; local project files are the source of truth.
