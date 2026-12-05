@@ -238,6 +238,7 @@ function livePanel(state) {
     const reason=active?tr('liveTakePrefix')+' '+active.take+' · '+activity:past?tr('liveReturnCurrent'):event.review.status!=='approved'?tr('liveApproveFirst'):!ready?tr('liveWaitNotebook'):longPreview?tr('liveT4Limit'):'';
     const caption=activity || (latest?tr('liveRunAgain'):tr('liveRunTake'));
     html += '<section class="live-run"><div><label class="upscale-option"><input type="checkbox" id="thenUpscale" '+(dual&&thenUpscale?'checked ':'')+(dual&&!reason?'':'disabled')+'>'+tr('liveUpscaleAfter')+'</label>'+
+      '<label class="queue-priority"><span>'+tr('livePriority')+'</span><select id="queuePriority" aria-label="'+tr('livePriority')+'"><option value="0">'+tr('livePriorityNormal')+'</option><option value="1">'+tr('livePriorityHigh')+'</option><option value="-1">'+tr('livePriorityLow')+'</option></select></label>'+
       (reason?'<small>'+esc(reason)+'</small>':'')+'</div><button class="primary" data-op="enqueue" data-phase="'+esc(active?.status||'')+'" '+(reason?'disabled':'')+'>'+esc(caption)+'</button></section>';
   }
   const pending = sessionQueue(state);
@@ -396,6 +397,7 @@ $('liveBody').addEventListener('click',async e=>{
     const request=sessionStorage.getItem(retryKey)||crypto.randomUUID().replaceAll('-','');
     sessionStorage.setItem(retryKey,request);
     Object.assign(body,{session:liveState.session.id,shot:liveShot,version:live,request,
+      priority:op==='enqueue'?Number($('queuePriority')?.value||0):0,
       then_upscale:op==='enqueue'&&thenUpscale&&liveState.pulse?.gpu!=='t4'&&liveState.pulse?.upscale===true});
     b.textContent=tr('liveEnqueueing');b.dataset.phase='queued';
   }
