@@ -392,6 +392,14 @@ async function scan(page, label) {
       await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
       await page.locator(actionSelector).click();
       await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector('#editor');
+        return !!dialog && dialog.contains(document.activeElement);
+      }, null, { timeout: 3000 });
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector('#editor');
+        return !!dialog && dialog.contains(document.activeElement);
+      }, null, { timeout: 3000 });
       const focusInsideDialog = await page.evaluate(() => {
         const dialog = document.querySelector('#editor');
         return !!dialog && dialog.contains(document.activeElement);
@@ -400,6 +408,10 @@ async function scan(page, label) {
       await auditUntranslatedThai(page, label);
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
+      await page.waitForFunction(selector => {
+        const element = document.querySelector(selector);
+        return !!element && element === document.activeElement;
+      }, parentSelector, { timeout: 3000 });
       const focusReturned = await page.locator(parentSelector).evaluate(element => element === document.activeElement);
       if (!focusReturned) throw new Error('Dialog did not restore focus to its invoking control: ' + label);
     }
