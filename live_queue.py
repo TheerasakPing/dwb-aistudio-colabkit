@@ -209,12 +209,12 @@ def action(root, drive, body):
             drive.create(session["id"])
             session["relative"] = drive.settings()["relative"]
     elif op in ("enqueue","upscale"):
-        priority = queue_priority(body.get("priority", 0))
         key = body["request"]
         if not TOKEN.fullmatch(key):
             raise ValueError("รหัสคำขอไม่ถูกต้อง")
         if any(j["id"] == key for j in state["jobs"]):
             return public(state, drive)
+        priority = queue_priority(body.get("priority", 0))
         if not session or body.get("session") != session["id"]:
             raise FileExistsError("เปิด Live session ปัจจุบันก่อน")
         pulse = worker_status(drive, session)

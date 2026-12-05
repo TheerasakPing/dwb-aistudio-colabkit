@@ -170,10 +170,11 @@ class LiveQueueRecoveryTests(unittest.TestCase):
 
     def test_duplicate_request_id_is_idempotent(self):
         first = live_queue.action(self.root, self.drive, self.body)
-        second = live_queue.action(self.root, self.drive, self.body)
+        second = live_queue.action(self.root, self.drive, dict(self.body, priority=1))
         state = live_queue.load(self.root)
         self.assertEqual(len(state["jobs"]), 1)
         self.assertEqual(state["jobs"][0]["id"], REQUEST)
+        self.assertEqual(state["jobs"][0]["priority"], 0)
         self.assertEqual(first["jobs"][0]["id"], second["jobs"][0]["id"])
 
     def test_enqueue_persists_valid_priority_and_rejects_invalid_values(self):
