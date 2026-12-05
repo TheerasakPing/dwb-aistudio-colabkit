@@ -465,9 +465,11 @@ class Handler(BaseHTTPRequestHandler):
                         result.append(catalog_entry(root,group+"/"+root.name))
         elif len(parts) >= 4 and parts[:2] == ["api","boards"]:
             root = safe_project(workspace,*parts[2:4])
-            if not (root / "shots.json").is_file():
-                raise FileNotFoundError()
             tail = parts[4:]
+            if not root.is_dir():
+                raise FileNotFoundError()
+            if tail != ["audio-tracks"] and not (root / "shots.json").is_file():
+                raise FileNotFoundError()
             if tail and tail[0] == "agents":
                 if tail == ["agents"] and not post:
                     result = {"tasks": agent_orchestrator.list_tasks(root),
