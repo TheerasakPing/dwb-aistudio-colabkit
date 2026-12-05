@@ -21,7 +21,13 @@
 - [ ] Attach test evidence and obtain final reviewer sign-off.
 - [ ] User approves the version and public Release publication.
 
-## Related Phase 6 acceptance reports\n\n- [Phase 6 consolidated status](PHASE6_STATUS_TH.md)\n- [Phase 6.4 Performance & Security](PHASE6_4_PERFORMANCE_SECURITY_TH.md)\n- [Phase 6.5 Backup / Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)\n\n## Source package data-exclusion hardening
+## Related Phase 6 acceptance reports
+
+- [Phase 6 consolidated status](PHASE6_STATUS_TH.md)
+- [Phase 6.4 Performance & Security](PHASE6_4_PERFORMANCE_SECURITY_TH.md)
+- [Phase 6.5 Backup / Migration](PHASE6_5_BACKUP_MIGRATION_TH.md)
+
+## Source package data-exclusion hardening
 
 - `tools/package_release.py` now excludes local workspace/project data, backups, renders, runtime state, caches, logs and environment-secret files even if such paths are accidentally tracked.
 - `.env.example` remains eligible for packaging.
@@ -53,7 +59,11 @@ Evidence: [Workflow #231](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 This verifies source-package integrity and extractability. It does not replace native macOS app launch, Windows launcher execution, dependency bootstrap, or upgrade/rollback acceptance.
 
-## Latest exact-HEAD regression evidence — Workflow #257\n\nCommit `8c0610168a33c4fab651231d57a0be481748f491` passed 12/12 jobs: six OS/Python jobs, Chromium accessibility, Chromium backup/restore, performance smoke and three portable package jobs. [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).\n\n## Current blockers
+## Latest exact-HEAD regression evidence — Workflow #257
+
+Commit `8c0610168a33c4fab651231d57a0be481748f491` passed 12/12 jobs: six OS/Python jobs, Chromium accessibility, Chromium backup/restore, performance smoke and three portable package jobs. [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
+
+## Current blockers
 
 1. Native macOS Apple Silicon (M-series) clean install and upgrade / rollback have not been physically tested on the user's Mac.
 2. Native Windows clean install and upgrade / rollback need a real user-machine acceptance run; GitHub-hosted matrix is not a substitute.
