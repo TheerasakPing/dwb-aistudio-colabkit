@@ -188,7 +188,7 @@
         if (title) translated = title[1] + ' · ' + title[2] + ' shots';
       }
       if (!translated) {
-        const structure = trimmed.match(/^(เพิ่ม|แก้ไข)(Act|Beat) · ([A-Z]+\\d+)$/);
+        const structure = trimmed.match(/^(เพิ่ม|แก้ไข)(Act|Beat) · ([A-Z]+\d+)$/);
         if (structure) translated = (structure[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + structure[2] + ' · ' + structure[3];
       }
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
