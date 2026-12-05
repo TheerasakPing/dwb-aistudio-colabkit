@@ -1,5 +1,6 @@
 """Versioned project backup and safe restore tests."""
 from contextlib import redirect_stdout
+import os
 import hashlib
 import io
 import json
@@ -327,15 +328,14 @@ class ProjectBackupTests(unittest.TestCase):
         target = self.base / "existing"
         target.mkdir()
         (target / "keep.txt").write_text("old data")
-        path_type = type(target)
-        original_rename = path_type.rename
+        original_rename = os.rename
 
         def fail_staging_promotion(source, destination):
-            if source.name.startswith(".existing.restore-") and path_type(destination) == target:
+            if Path(source).name.startswith(".existing.restore-") and Path(destination) == target:
                 raise OSError("simulated interruption before staging promotion")
             return original_rename(source, destination)
 
-        with patch.object(path_type, "rename", fail_staging_promotion):
+        with patch.object(os, "rename", fail_staging_promotion):
             with self.assertRaisesRegex(OSError, "simulated interruption"):
                 restore_backup(self.backup, target, overwrite=True)
 
