@@ -14,7 +14,7 @@ class LiveWorkerSessionPathTests(unittest.TestCase):
             base = live_worker.session_folder(mount, "a" * 32, r"DWBKit\Project", False)
             self.assertTrue(base.is_dir())
             self.assertTrue(base.resolve().is_relative_to(mount.resolve()))
-            self.assertEqual(base.relative_to(mount), Path("DWBKit") / "Project" / "live" / ("a" * 32))
+            self.assertEqual(base.relative_to(mount.resolve()), Path("DWBKit") / "Project" / "live" / ("a" * 32))
 
     def test_rejects_invalid_session_ids_before_creating_paths(self):
         with tempfile.TemporaryDirectory() as temp:
