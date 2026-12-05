@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code/CI snapshot on `dev`: `84f5672e04eb5ff9854b1183bb674156b1a41e8e` (Workflow #217)
+- Latest verified code/CI snapshot on `dev`: `fbea6008` (Workflow #237)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,7 +30,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #217, commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
+Workflow #237, commit `fbea6008`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
@@ -39,7 +39,7 @@ Workflow #217, commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 - Real-example + synthetic asset/render performance smoke: PASS
 - Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524686670
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
@@ -91,7 +91,7 @@ Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job
 - [x] ตรวจ skip-link focus, route preservation และ Timeline keyboard open/close; [ ] ตรวจ focus trap/return ครบทุก dialog
 - [x] ตรวจ Board accessible name และ axe accessible-name/rule checks; [ ] manual control review
 - [ ] ทำ manual screen-reader review บน platform ที่รองรับ
-- [x] บันทึก axe WCAG 2.2 A/AA findings; zero violations ใน 30 scans
+- [x] บันทึก axe WCAG 2.2 A/AA findings; zero violations ใน 31 scans
 - [ ] Reviewer sign-off
 
 Exit: browser audit ครบทุกหน้าและ viewport, ไม่มี critical/serious violation ที่ยังไม่แก้, keyboard และ screen-reader review มีหลักฐาน
