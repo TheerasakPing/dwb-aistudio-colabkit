@@ -61,6 +61,14 @@
     'แก้ไข Story Overview':'Edit Story Overview',
     'Themes (คั่นแต่ละธีมด้วยเครื่องหมาย ,)':'Themes (separate each theme with a comma)',
     'บันทึก Story Overview':'Save Story Overview',
+    'ชื่อองก์':'Act title',
+    'ชื่อบีต':'Beat title',
+    'ลำดับ':'Order',
+    'สรุปองก์':'Act summary',
+    'รายละเอียดบีต':'Beat description',
+    'Act ที่สังกัด':'Parent act',
+    'Scene ที่เกี่ยวข้อง':'Related scene',
+    'บันทึก':'Save',
     'ยังไม่ผูกฉาก':'Unassigned scene',
     'ข้อแก้ไข':'Requested changes',
     'บทของโปรเจกต์':'Project script',
@@ -178,6 +186,10 @@
       if (!translated) {
         const title = trimmed.match(/^(.*) · (\d+) ช็อต$/);
         if (title) translated = title[1] + ' · ' + title[2] + ' shots';
+      }
+      if (!translated) {
+        const structure = trimmed.match(/^(เพิ่ม|แก้ไข)(Act|Beat) · ([A-Z]+\\d+)$/);
+        if (structure) translated = (structure[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + structure[2] + ' · ' + structure[3];
       }
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
     }
