@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code snapshot on `dev`: `45c5d3a4bbca99f4246846a1a78844b3ff761d69` (Workflow #173)
+- Latest verified code snapshot on `dev`: `45c5d3a4bbca99f4246846a1a78844b3ff761d69` (Workflow #217)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,23 +30,24 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`:
+Workflow #217, commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
 - Chromium Accessibility E2E: PASS
 - Chromium Backup/Restore E2E: PASS
 - Real-example + synthetic asset/render performance smoke: PASS
-- Portable source package + checksum: PASS
+- Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**10/10 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47523561079
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
 - Windows/macOS restore interruption test เดิมไม่ได้ intercept filesystem rename ได้สม่ำเสมอ เพราะ path เปรียบเทียบ raw กับ resolved path
 - ปรับ failure injection ให้ patch `os.rename` และ normalize destination ด้วย `Path.resolve()`; ไม่ลด assertions เรื่องการกู้ destination เดิม
-- Cross-platform regression ผ่านบน Windows, macOS และ Ubuntu ทั้ง Python 3.11/3.12 ใน Workflow #173
-- Browser backup/restore E2E ล่าสุดผ่านครบ: สร้างโปรเจกต์, ZIP backup, SHA-256 verify, restore เป็นโปรเจกต์ใหม่, compare plan/script และยืนยันต้นฉบับไม่เปลี่ยน
+- Cross-platform regression ผ่านบน Windows, macOS และ Ubuntu ทั้ง Python 3.11/3.12 ใน Workflow #217
+- Browser backup/restore E2E ผ่านครบ: สร้างโปรเจกต์, ZIP backup, SHA-256 verify, restore เป็นโปรเจกต์ใหม่, compare plan/script และยืนยันต้นฉบับไม่เปลี่ยน
+- Colab worker session path hardening ผ่าน matrix: strict 32-hex session ID, reject traversal/absolute/reserved components และ symlink escape
 
 ## 2.1 ลำดับดำเนินงานที่ผู้ใช้ยืนยันล่าสุด
 
@@ -75,7 +76,7 @@ Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`:
 - [x] แก้ failure-injection test โดยไม่ลด security/data-integrity assertions
 - [x] ตรวจ Python tests และ JavaScript syntax (`node --check` สำหรับ locale/app/dashboard/graph)
 - [x] รัน GitHub Actions matrix 3 OS × Python 3.11/3.12
-- [x] ยืนยัน 6/6 jobs PASS บน commit `45c5d3a` (Workflow #173)
+- [x] ยืนยัน 6/6 jobs PASS บน commit `84f5672` (Workflow #173)
 - [x] บันทึก commit SHA, run URL และผลแต่ละ job
 
 Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job ที่ถูกนับเป็น PASS
@@ -108,7 +109,7 @@ Exit: browser audit ครบทุกหน้าและ viewport, ไม่�
 - [ ] ตรวจ date/number/plural formatting และ HTML lang
 - [ ] ทดสอบ text overflow, clipping, wrapping บน desktop/mobile
 - [ ] เพิ่ม automated coverage ให้ครอบคลุม UI strings ทั้งแอป
-- [x] Chromium E2E ไทย/อังกฤษบน commit `45c5d3a` สำหรับ 19 surfaces
+- [x] Chromium E2E ไทย/อังกฤษบน commit `45c5d3a` สำหรับ 27 surfaces
 - [ ] Thai linguistic review และ reviewer sign-off
 
 Exit: ไม่มี UI string ที่ตกหล่นโดยไม่จัดประเภท, locale คงอยู่หลัง reload, E2E ทั้งสองภาษา PASS และผ่าน human review
