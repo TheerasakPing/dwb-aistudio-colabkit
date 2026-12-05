@@ -59,6 +59,13 @@
     'ยังไม่มีฉาก เริ่มจากเพิ่มฉากแรกของเรื่อง':'No scenes yet. Add the first scene to begin.',
     '＋ เพิ่มฉาก':'+ Add scene',
     'แก้ไข Story Overview':'Edit Story Overview',
+    'ยังไม่ผูกฉาก':'Unassigned scene',
+    'ข้อแก้ไข':'Requested changes',
+    'บทของโปรเจกต์':'Project script',
+    'ชื่อโปรเจกต์':'Project title',
+    'บท':'Script',
+    'บันทึกบท':'Save script',
+    'บท Fountain, Story Bible, Storyboard PDF/CSV, BOARD, continuity report, JSON และภาพพร้อม manifest SHA-256':'Fountain screenplay, Story Bible, Storyboard PDF/CSV, board, continuity report, JSON, and images with a SHA-256 manifest',
     'Story Bible · ตัวละคร':'Story Bible · Characters',
     'Story Bible · สถานที่':'Story Bible · Locations',
     'Story Bible · พร็อพ':'Story Bible · Props',
@@ -157,6 +164,18 @@
       if (!translated) {
         const count = trimmed.match(/^(ตัวละคร|สถานที่|พร็อพ|เครื่องแต่งกาย) \((\d+)\)$/);
         if (count) translated = ({'ตัวละคร':'Characters','สถานที่':'Locations','พร็อพ':'Props','เครื่องแต่งกาย':'Wardrobe'})[count[1]] + ' (' + count[2] + ')';
+      }
+      if (!translated) {
+        const count = trimmed.match(/^(ไฟล์|อ้างอิง|ปัญหา) (\\d+)$/);
+        if (count) translated = ({'ไฟล์':'Files','อ้างอิง':'References','ปัญหา':'Issues'})[count[1]] + ' ' + count[2];
+      }
+      if (!translated) {
+        const revision = trimmed.match(/^ไฟล์ทั้งหมดอ้างอิงจาก Revision (.+) · History #(\\d+)$/);
+        if (revision) translated = 'All files are based on revision ' + revision[1] + ' · History #' + revision[2];
+      }
+      if (!translated) {
+        const title = trimmed.match(/^(.*) · (\\d+) ช็อต$/);
+        if (title) translated = title[1] + ' · ' + title[2] + ' shots';
       }
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
     }
