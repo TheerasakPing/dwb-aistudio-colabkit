@@ -29,7 +29,7 @@ async function waitForServer(child) {
 
 async function auditUntranslatedThai(page, label, strict = true) {
   const rows = await page.evaluate(() => {
-    const userContent = '#projectGrid,#world,#title,#sequence,#liveBody,#liveSubtitle,#dialogTake,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
+    const userContent = '#projectGrid,#world,#title,#sequence,#liveBody,#liveSubtitle,#dialogTake,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
     const textExcluded = 'script,style,input,textarea,select,option,code,pre,' + userContent;
     const found = [];
     const nodePath = element => {
@@ -534,6 +534,26 @@ async function scan(page, label) {
       await scan(page, 'story-beat-edit-form-en');
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
+
+      await page.locator('#storyAssistant').click();
+      await page.locator('#newStoryProposal').waitFor({ state: 'visible' });
+      await page.locator('#newStoryProposal').click();
+      await page.locator('#f-proposalTitle').fill('E2E Story Proposal');
+      await page.locator('#f-proposalRationale').fill('A concise rationale for the proposed logline.');
+      await page.locator('#proposalValue').fill('A new logline for the temporary story.');
+      await page.locator('#formActions button[type="submit"]').click();
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+
+      await page.locator('#storyAssistant').click();
+      await page.locator('[data-proposal]').first().click();
+      await page.locator('#dialogTitle').waitFor({ state: 'visible' });
+      if (await page.locator('#dialogTitle').innerText() !== 'E2E Story Proposal') {
+        throw new Error('Story proposal detail did not open the expected proposal');
+      }
+      await auditUntranslatedThai(page, 'story-proposal-detail-en');
+      await scan(page, 'story-proposal-detail-en');
+      await page.keyboard.press('Escape');
+      await page.locator('#editor').waitFor({ state: 'hidden' });
     }
 
     const cutResponsePromise = page.waitForResponse(response =>
@@ -629,7 +649,7 @@ async function scan(page, label) {
         'timeline dialog opens and closes with keyboard',
         'nested Story/Bible dialogs move focus in and restore focus to invoking controls',
         'AI Provider generation form is audited without sending a generation request',
-        '29 workspace/dialog surfaces have no untranslated Thai UI text or attributes, including the disposable Story Beat edit form',
+        '30 workspace/dialog surfaces have no untranslated Thai UI text or attributes, including disposable Story Beat edit and proposal detail forms',
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,

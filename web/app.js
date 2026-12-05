@@ -684,10 +684,10 @@ async function storyProposalDetail(pid){
   try{
     const data=await api(url()+'/proposals/'+pid),p=data.proposal;
     const states={pending:'รอตรวจ',approved:'อนุมัติแล้ว',rejected:'ปฏิเสธ'};
-    const patches=p.patches.map((patch,i)=>'<section class="proposal-diff"><strong>'+esc(proposalTargets[patch.target]||patch.target)+'</strong><div><small>ก่อนแก้</small><pre>'+esc(JSON.stringify(patch.before,null,2))+'</pre></div><div><small>ข้อเสนอ</small><pre>'+esc(JSON.stringify(patch.after,null,2))+'</pre></div></section>').join('');
-    const audit=data.audit.map(row=>'<li><strong>'+esc(row.action)+'</strong><small>'+esc(new Date(row.time).toLocaleString('th-TH'))+' · '+esc(row.actor)+'</small></li>').join('');
+    const patches=p.patches.map((patch,i)=>'<section class="proposal-diff"><strong>'+esc(proposalTargets[patch.target]||patch.target)+'</strong><div><small>ก่อนแก้</small><pre data-user-content>'+esc(JSON.stringify(patch.before,null,2))+'</pre></div><div><small>ข้อเสนอ</small><pre data-user-content>'+esc(JSON.stringify(patch.after,null,2))+'</pre></div></section>').join('');
+    const audit=data.audit.map(row=>'<li><strong>'+esc(row.action)+'</strong><small>'+esc(new Date(row.time).toLocaleString(window.getLocale?.()==='en'?'en-US':'th-TH'))+' · '+esc(row.actor)+'</small></li>').join('');
     const actions=p.status==='pending'?'<button type="button" class="primary" id="approveStoryProposal">อนุมัติและเขียนลง Story</button><label for="proposalRejectReason">เหตุผลที่ปฏิเสธ</label><input id="proposalRejectReason" value="ไม่ตรงกับทิศทางของเรื่อง"><button type="button" id="rejectStoryProposal">ปฏิเสธข้อเสนอ</button>':'<p class="note">สถานะ: '+esc(states[p.status]||p.status)+'</p>';
-    modal(p.title,'<p>'+esc(p.rationale)+'</p><p class="note">อ้างอิง Revision '+esc(p.base_revision_number)+' · '+esc(p.base_revision)+'</p>'+patches+actions+'<h3>Audit Trail</h3><ol class="proposal-audit">'+audit+'</ol>','',null);
+    modal(p.title,'<p data-user-content>'+esc(p.rationale)+'</p><p class="note">อ้างอิง Revision '+esc(p.base_revision_number)+' · '+esc(p.base_revision)+'</p>'+patches+actions+'<h3>Audit Trail</h3><ol class="proposal-audit">'+audit+'</ol>','',null);
     $('editor').classList.add('wide');
     $('fields').onclick=async e=>{
       if(e.target.closest('#approveStoryProposal')){

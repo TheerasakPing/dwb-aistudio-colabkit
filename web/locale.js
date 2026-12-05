@@ -73,6 +73,11 @@
     'บันทึก':'Save',
     'ยังไม่ผูกฉาก':'Unassigned scene',
     'ข้อแก้ไข':'Requested changes',
+    'ก่อนแก้':'Before',
+    'ข้อเสนอ':'Proposal',
+    'รอตรวจ':'Pending review',
+    'อนุมัติแล้ว':'Approved',
+    'ปฏิเสธ':'Rejected',
     'บทของโปรเจกต์':'Project script',
     'ชื่อโปรเจกต์':'Project title',
     'บท':'Script',
@@ -351,6 +356,14 @@
         const label = ({'ตัวละคร':'character','สถานที่':'location','พร็อพ':'prop','เครื่องแต่งกาย':'wardrobe'})[entity[2]];
         translated = (entity[1] === 'เพิ่ม' ? 'Add ' : 'Edit ') + label + ' · ' + entity[3];
       }
+    }
+    if (!translated) {
+      const proposalStatus = trimmed.match(/^สถานะ: (รอตรวจ|อนุมัติแล้ว|ปฏิเสธ)$/);
+      if (proposalStatus) translated = 'Status: ' + ({'รอตรวจ':'Pending review','อนุมัติแล้ว':'Approved','ปฏิเสธ':'Rejected'})[proposalStatus[1]];
+    }
+    if (!translated) {
+      const proposalRevision = trimmed.match(/^อ้างอิง Revision (\\d+) · (.+)$/);
+      if (proposalRevision) translated = 'Based on Revision ' + proposalRevision[1] + ' · ' + proposalRevision[2];
     }
     return translated || null;
   }
