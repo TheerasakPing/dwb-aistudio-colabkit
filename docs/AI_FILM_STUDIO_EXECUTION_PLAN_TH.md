@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code/CI snapshot on `dev`: `fbea6008` (Workflow #237)
+- Latest verified code/CI snapshot on `dev`: `8c061016` (Workflow #257)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,7 +30,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #237, commit `fbea6008`:
+Workflow #257, commit `8c061016`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
@@ -39,7 +39,7 @@ Workflow #237, commit `fbea6008`:
 - Real-example + synthetic asset/render performance smoke: PASS
 - Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47524686670
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
@@ -98,7 +98,7 @@ Exit: browser audit ครบทุกหน้าและ viewport, ไม่�
 
 ### Gate C — Phase 6.3 Thai / English Localization
 
-- [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal (ปัจจุบัน audited 27 surfaces)
+- [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal (ปัจจุบัน audited 28 surfaces)
 - [x] ตรวจ Project Library, Story, Fountain, Story Bible, Scene/Shot, Character/Location/Prop/Wardrobe ใน 27 surfaces ที่กำหนด
 - [x] ตรวจ Storyboard, Continuity, Story Assistant, Agent Dashboard, QC, Timeline, Review Cut และ Export
 - [x] ตรวจ Live Colab, Drive settings, folder picker และ static status labels; [ ] dynamic Queue/Worker errors
@@ -162,7 +162,7 @@ Exit: browser E2E, CI, interruption recovery และ target-machine upgrade/ro
 - [x] Versioned portable source package
 - [x] SHA-256 manifest และ sidecar checksum generation
 - [x] Exclude workspace data, backups, renders, runtime state, caches, logs และ secret files
-- [x] Build portable archive + checksum บน Windows, macOS และ Ubuntu (Workflow #217, 3/3)
+- [x] Build, extract, verify manifest/checksums และ compile packaged Python sources บน Windows, macOS และ Ubuntu (Workflow #231, 3/3)
 - [ ] Clean install และ dependency bootstrap บนทุก OS
 - [ ] เปิด Workspace เดิมและยืนยันข้อมูลไม่สูญหาย
 - [ ] Upgrade/rollback และ backup/restore acceptance
