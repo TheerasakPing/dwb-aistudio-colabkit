@@ -26,7 +26,7 @@ async function waitForServer(child) {
 
 async function auditUntranslatedThai(page, label, strict = true) {
   const rows = await page.evaluate(() => {
-    const excluded = 'script,style,input,textarea,select,option,code,pre,#projectGrid,#world,#title,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes';
+    const excluded = 'script,style,input,textarea,select,option,code,pre,#projectGrid,#world,#title,#sequence,#liveBody,#cutList,#cutAudioList,#cutAudioLibrary,.story-overview,.bible-row,.frame-copy,.proposal-diff,.proposal-row,.asset-browser-info,.continuity-finding,.fountain-scenes,[data-user-content]';
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const found = [];
     let node;
@@ -352,7 +352,7 @@ async function scan(page, label) {
     for (const [selector, label] of modalAudits) {
       await page.locator(selector).click();
       await page.locator('#editor').waitFor({ state: 'visible', timeout: 15000 });
-      await auditUntranslatedThai(page, label, label !== 'review-en');
+      await auditUntranslatedThai(page, label);
       await page.keyboard.press('Escape');
       await page.locator('#editor').waitFor({ state: 'hidden' });
     }
