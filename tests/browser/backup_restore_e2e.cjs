@@ -53,6 +53,8 @@ async function readProject(page, id) {
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
   });
+  page.on('requestfailed', request => errors.push('Request failed: ' + request.method() + ' ' + request.url() + ' · ' + request.failure()?.errorText));
+  page.on('response', response => { if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.request().method() + ' ' + response.url()); });
 
   try {
     await page.goto(baseURL, { waitUntil: 'networkidle' });
@@ -60,7 +62,22 @@ async function readProject(page, id) {
     await page.locator('#f-title').fill('Backup Restore E2E Temporary');
     await page.locator('#f-script').fill('A verified local backup must preserve this screenplay and its revision history.');
     await page.locator('#formActions button[type=submit]').click();
-    await page.waitForFunction(() => location.hash.startsWith('#projects/'));
+    try {
+      await page.waitForFunction(() => location.hash.startsWith('#projects/'), null, { timeout: 10000 });
+    } catch (cause) {
+      const state = await page.evaluate(() => ({
+        hash: location.hash,
+        editorOpen: document.querySelector('#editor')?.open,
+        dialogTitle: document.querySelector('#dialogTitle')?.textContent,
+        error: document.querySelector('#error')?.textContent,
+        catalogMessage: document.querySelector('#catalogMessage')?.textContent,
+        formValid: document.querySelector('#form')?.checkValidity(),
+        formActionText: document.querySelector('#formActions')?.innerText,
+        titleValue: document.querySelector('#f-title')?.value,
+        scriptLength: document.querySelector('#f-script')?.value?.length,
+      }));
+      throw new Error('Project creation did not navigate: ' + JSON.stringify({ state, browserErrors: errors, cause: cause.message }));
+    }
     sourceId = decodeURIComponent(new URL(page.url()).hash.slice(1));
     const source = await readProject(page, sourceId);
     if (!source.script.includes('verified local backup')) throw new Error('Source project was not saved');
