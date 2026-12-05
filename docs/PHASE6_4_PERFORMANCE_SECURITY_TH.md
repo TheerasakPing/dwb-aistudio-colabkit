@@ -61,6 +61,40 @@ Observed on GitHub-hosted Linux x86_64, Python 3.12.16 (8 repeats unless noted):
 
 These are runner baselines for regression comparison only. They are not user-device SLOs and do not certify multi-GB projects, sustained workloads or native desktop performance.
 
+## Latest offline performance and security review — 5 December 2026
+
+### Synthetic asset/render backup stress
+
+Commit `8e308c9927ab1c5574e24cfa94a3517c66eafbb8`, workflow #160, performance job PASS:
+
+| Measurement | Result |
+|---|---:|
+| Synthetic assets | 512 files |
+| Synthetic renders | 128 files |
+| Source payload | 12,582,912 bytes (12 MiB) |
+| Archive | 12,696,591 bytes |
+| Files in verified archive | 643 |
+| Backup create | 914.232 ms |
+| Backup verify | 132.600 ms |
+| SHA-256 manifest verification | PASS |
+
+Additional same-run metrics: HTTP catalog p95 9.463 ms (2 projects), 8-worker/32-request concurrent catalog p95 64.946 ms, synthetic 1,000-shot catalog p95 6.926 ms, Python traced peak 5,092,446 bytes.
+
+Artifact: [performance-smoke-8e308c9](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47519777226/artifacts/15932117907)
+
+This is a 12 MiB synthetic fixture, not a multi-GB test and not an end-user SLO. The run is useful as a reproducible backup/verification regression baseline.
+
+### Source-level security review
+
+Reviewed `app.py`, `review_cut.py`, `animatic.py`, and `ffmpeg_setup.py`:
+
+- Local HTTP server binds explicitly to `127.0.0.1`; `tests/test_http_security_headers.py::test_server_binds_only_to_loopback_interface` asserts the bind address.
+- FFmpeg/ffprobe calls use argument arrays with no `shell=True`; render/animatic subprocesses have bounded timeouts (600s and 900s; probe calls use 60s) and non-interactive `-nostdin`.
+- Windows FFmpeg installer pins the 9.1 release URL, expected archive size (119,467,219 bytes) and SHA-256; it downloads to a temporary directory, verifies before publishing, and extracts only the two expected executable members rather than calling `extractall`.
+- Existing HTTP tests cover CSP/security headers, cross-origin POST rejection, spoofed Host, missing Origin, non-JSON POST and diagnostics path disclosure.
+
+This is a source review plus automated regression evidence, not a third-party penetration test. Native macOS/Windows review and dependency/supply-chain review remain release tasks. macOS/Linux do not use the Windows auto-installer; they require a system FFmpeg/ffprobe installation.
+
 ## Acceptance checklist
 
 - [x] Security headers and restrictive CSP are implemented and have focused regression tests.
@@ -72,8 +106,8 @@ These are runner baselines for regression comparison only. They are not user-dev
 - [ ] Chromium accessibility audit completes all board, dialog and mobile checks after the canvas layout fix.
 - [ ] Review the performance artifact and define measured budgets for representative small/medium/large projects; do not infer budgets from runner timings.
 - [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
-- [ ] Add/verify stress tests for large asset collections and multi-GB render sets.
-- [ ] Review local process/port exposure and secret/logging boundaries on the target desktop OSes.
+- [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).\n- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
+- [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.\n- [ ] Complete native macOS/Windows security review and dependency/supply-chain review.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
 ## Residual limitations
