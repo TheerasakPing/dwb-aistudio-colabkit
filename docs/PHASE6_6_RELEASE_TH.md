@@ -11,7 +11,7 @@
 
 ## Release package acceptance
 
-- [x] Build a versioned source archive from the exact Git commit (portable package smoke PASS on commit `45c5d3a`, Workflow #173).
+- [x] Build a versioned source archive from the exact Git commit (portable package smoke PASS on commit `84f5672`, Workflow #217 on Ubuntu, Windows and macOS (3/3)).
 - [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (tests and Workflow #217 PASS on all three OSes).
 - [ ] Verify the archive on Windows, macOS and Ubuntu.
 - [ ] Verify launchers and dependency bootstrap on each OS.
@@ -27,7 +27,7 @@
 - `.env.example` remains eligible for packaging.
 - `tests/test_release_package.py` now checks excluded and allowed path classes.
 - Commits: `83586ae` (implementation), `56287c0` (regression tests).
-- This hardening is covered by the Python OS matrix in Workflow #173; native installation and rollback remain open.
+- This hardening is covered by the Python OS matrix and portable package matrix in Workflow #217; native installation and rollback remain open.
 
 ## Latest CI evidence — 5 December 2026
 
