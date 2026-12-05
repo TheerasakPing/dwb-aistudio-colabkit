@@ -54,7 +54,7 @@ async function openHash(){
   await loadCatalog();
 }
 window.addEventListener('hashchange',()=>openHash().catch(error));
-window.addEventListener('localechange', () => { if (event) document.title = event.plan.title + ' · DWB Colab Kit'; else document.title = window.t('homeTitle')+' · DWB Colab Kit'; });
+window.addEventListener('localechange', () => { if (event) document.title = event.plan.title + ' · DWB Colab Kit'; else document.title = window.t('homeTitle')+' · DWB Colab Kit'; if ($('editor').open) window.localizeUiFragment?.($('editor')); });
 function coords(key,i){return event.plan.layout?.[key] || (key==='@script'?[26,28]:[350+(i%3)*372,28+Math.floor(i/3)*625]);}
 function card(key,i,content,heading,cls=''){
   const [x,y]=coords(key,i);
@@ -209,6 +209,9 @@ function modal(title,fields,action,handler){
   $('fields').onclick=null; $('editor').classList.remove('wide');
   $('dialogTitle').textContent=title;$('fields').innerHTML=fields;$('error').textContent='';
   $('formActions').innerHTML=action?'<button class="primary" type="submit">'+esc(action)+'</button>':'';
+  window.localizeUiFragment?.($('dialogTitle'));
+  window.localizeUiFragment?.($('fields'));
+  window.localizeUiFragment?.($('formActions'));
   submit=handler;if(!$('editor').open)$('editor').showModal();
 }
 $('close').onclick=()=>$('editor').close();
