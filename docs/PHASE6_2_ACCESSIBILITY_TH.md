@@ -1,6 +1,6 @@
 # Phase 6.2 — Keyboard Navigation & Reduced Motion
 
-สถานะ: **Implemented — static/HTTP accessibility smoke checks passed**
+สถานะ: **Automated Chromium acceptance PASS on commit `45c5d3a`; manual accessibility review remains**
 
 ## สิ่งที่ส่งมอบ
 
@@ -34,8 +34,18 @@ The browser audit exposed a real routing defect: activating the Board skip link 
 - Commit `9251001`: assert both dashboard and board skip links preserve the current route.
 - The latest Chromium run for this fix is pending; do not mark this acceptance item complete until the browser E2E passes on the same HEAD.
 
+## Latest Chromium acceptance — 5 December 2026
+
+- Workflow #173, commit `45c5d3a4bbca99f4246846a1a78844b3ff761d69`: Chromium Accessibility E2E PASS.
+- Verified: dashboard skip link receives first keyboard focus; skip link moves focus to project grid without changing the project route; reduced-motion disables smooth scrolling; Thai/English language switch and persistence work; board canvas has an accessible name; timeline dialog opens and closes with keyboard.
+- axe scan covers WCAG 2.0/2.1/2.2 A/AA and best-practice rules; final report has `violations: []` and no browser errors.
+- The same run also completed the strict English UI localization scan for the main workspaces and nested forms.
+- The CI run includes desktop Chromium plus responsive/mobile viewport checks. It does not replace native VoiceOver/NVDA testing.
+
+Evidence: [Workflow #173](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47520642323).
+
 ## Known limitations
 
 - ยังไม่ได้รับรอง WCAG 2.2 AA ทั้งระบบ
-- ยังไม่มี screen-reader audit, automated axe scan หรือการทดสอบ keyboard interaction ด้วย browser จริงใน environment นี้
+- ยังไม่มี manual screen-reader review ด้วย VoiceOver/NVDA และยังไม่ได้ตรวจ keyboard-only workflow ครบทุกฟอร์ม/ทุกหน้า
 - Dynamic controls ที่สร้างจาก JavaScript ต้องผ่าน audit แยกตาม workflow
