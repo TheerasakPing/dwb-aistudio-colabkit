@@ -446,7 +446,7 @@ async function scan(page, label) {
       if (!focusReturned) throw new Error('Bible form did not restore focus to the Bible control: ' + collection);
     }
 
-    await page.locator('#uiLanguage').selectOption('th');
+    await page.evaluate(() => window.setLocale('th'));
     await page.waitForFunction(() => document.documentElement.lang === 'th');
     await page.locator('#world [data-live-shot]').first().click();
     await page.locator('#liveDialog').waitFor({ state: 'visible', timeout: 15000 });
@@ -458,7 +458,7 @@ async function scan(page, label) {
     if (JSON.stringify(thaiPriorityLabels) !== JSON.stringify(['ปกติ', 'สูง', 'ต่ำ'])) throw new Error('Thai queue priority labels are incomplete: ' + JSON.stringify(thaiPriorityLabels));
     await page.locator('#closeLive').click();
     await page.locator('#liveDialog').waitFor({ state: 'hidden' });
-    await page.locator('#uiLanguage').selectOption('en');
+    await page.evaluate(() => window.setLocale('en'));
     await page.waitForFunction(() => document.documentElement.lang === 'en');
     await page.locator('#world [data-live-shot]').first().click();
     await page.locator('#liveDialog').waitFor({ state: 'visible', timeout: 15000 });
