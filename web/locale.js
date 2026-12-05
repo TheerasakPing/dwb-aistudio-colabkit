@@ -264,6 +264,7 @@
     'เลือกจากรายการ หรือวางพาธเต็ม':'Choose from the list or paste a full path',
 
     'กำลังตรวจสถานะ…':'Checking status…',
+    'ตรวจสถานะ…':'Checking status…',
     'ตั้งค่า Drive ของโปรเจกต์':'Configure project Drive',
     '1. เลือก My Drive ที่ซิงก์บนเครื่องนี้':'1. Choose My Drive synced on this device',
     'เปิด Google Drive for desktop แล้วเลือกโฟลเดอร์หลักของ My Drive ในบัญชีที่จะใช้กับ Colab':'Open Google Drive for desktop and choose the My Drive root for the account used with Colab',
