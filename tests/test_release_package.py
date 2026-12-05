@@ -1,8 +1,9 @@
 """Verify deterministic release archive contents and integrity."""
+import compileall
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,11 @@ class ReleasePackageTests(unittest.TestCase):
             with zipfile.ZipFile(archive) as bundle:
                 self.assertIsNone(bundle.testzip())
                 names = bundle.namelist()
+                self.assertEqual(len(names), len(set(names)), "archive contains duplicate entries")
+                for name in names:
+                    member = PurePosixPath(name)
+                    self.assertFalse(member.is_absolute() or ".." in member.parts or "\\" in name,
+                                     f"unsafe archive member: {name}")
                 prefix = "dwb-aistudio-colabkit-test-1/"
                 manifest_name = prefix + "manifest.json"
                 self.assertIn(manifest_name, names)
@@ -60,6 +66,13 @@ class ReleasePackageTests(unittest.TestCase):
                     self.assertIn(path, records)
                     mode = bundle.getinfo(path).external_attr >> 16
                     self.assertTrue(mode & 0o111, f"{launcher} lost executable mode")
+
+                with tempfile.TemporaryDirectory(prefix="dwb-release-extract-") as extracted:
+                    bundle.extractall(extracted)
+                    source_root = Path(extracted) / prefix.rstrip("/")
+                    self.assertTrue(source_root.is_dir())
+                    self.assertTrue(compileall.compile_dir(source_root, quiet=1),
+                                    "packaged Python sources did not compile after extraction")
 
     def test_source_bundle_excludes_workspace_runtime_and_secrets(self):
         excluded = (
