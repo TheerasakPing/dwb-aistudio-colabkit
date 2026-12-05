@@ -120,7 +120,7 @@ function openBackupManager(projectId='') {
   if (projectId && catalog.some(p => p.id === projectId)) select.value = projectId;
   $('createBackup').disabled = !catalog.length;
   $('backupMessage').textContent = '';
-  $('backupDialog').showModal();
+  $('backupDialog').showModal();window.localizeUiFragment?.($('backupDialog'));
   loadBackupList().catch(e => { $('backupMessage').textContent = e.message; });
 }
 
