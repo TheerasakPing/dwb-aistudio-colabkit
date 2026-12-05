@@ -294,7 +294,7 @@ async function showLive(shot=''){
   $('liveTitle').textContent=shot?tr('liveShotTake')+' '+shot:tr('liveTitle');
   $('liveSubtitle').textContent=shot?event.plan.shots.find(s=>s.id===shot)?.title||'':'Colab L4 / T4';
   $('liveBody').textContent=tr('liveReadingQueue');$('takePlayer').replaceChildren();$('liveError').textContent='';
-  liveDialog.showModal();
+  liveDialog.showModal();window.localizeUiFragment?.(liveDialog);
   try{await refreshLive();}catch(err){$('liveError').textContent=err.message;}
 }
 $('openLive').onclick=()=>showLive();
@@ -441,7 +441,7 @@ function openDriveSettings(){
   $('driveRelative').value=liveState.settings.relative;
   $('driveError').textContent='';
   $('driveNote').textContent=liveState.session?tr('liveDriveNewSession'):tr('liveSavedLocally');
-  previewDrive();driveDialog.showModal();
+  previewDrive();driveDialog.showModal();window.localizeUiFragment?.(driveDialog);
 }
 $('closeDrive').onclick=()=>driveDialog.close();
 driveForm.oninput=previewDrive;
@@ -488,7 +488,7 @@ driveForm.onclick=e=>{
   if(folderKind==='project'&&!local){$('driveError').textContent=tr('folderChooseDriveFirst');return;}
   $('driveError').textContent='';
   $('folderTitle').textContent=folderKind==='root'?tr('folderChooseMyDrive'):tr('folderChooseWork');
-  folderDialog.showModal();
+  folderDialog.showModal();window.localizeUiFragment?.(folderDialog);
   browseFolder(folderKind==='root'?local:'');
 };
 $('folderPathForm').onsubmit=e=>{e.preventDefault();browseFolder($('folderPath').value.trim());};
