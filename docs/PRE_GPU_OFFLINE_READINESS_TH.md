@@ -12,6 +12,7 @@
 | Offline network isolation | Local `test_offline_e2e` with non-loopback socket connections blocked | PASS; complete local workflow uses loopback only |
 | Multi-GiB backup/restore | Local isolated 2 GiB synthetic assets+renders fixture | PASS; 131 files, 0 SHA-256 mismatches, 32 MiB traced peak; real media/cancellation still open |
 | Root dependency audit | [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482) | `pip-audit` reports no known vulnerabilities in resolved root requirements |
+| Colab dependency partial audit | `pip-audit 2.9.0` fresh resolver snapshot | VideoHelperSuite/KJNodes full graphs and H3/Relay non-GPU subsets report no known vulnerabilities; GPU stack excluded and no lockfile yet |
 | Reproducible source package | [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482) + artifact verification | Three OS artifacts share identical inner ZIP SHA-256; 185 manifest files verified |
 | macOS launcher smoke | Local isolated temporary workspace | Clean install, Workspace reopen, legacy `.venv` recovery and source-version upgrade/rollback PASS with exact 8-file project-tree hash preserved; signed native installer upgrade/rollback not tested |
 | Backup + restore stress | [Workflow #302](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599449372) | 512 assets + 128 renders, 12 MiB; 643 file hashes ตรงกันหลัง Restore |

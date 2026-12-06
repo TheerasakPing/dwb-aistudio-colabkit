@@ -40,6 +40,17 @@ Other entries use lower bounds or compatible-release ranges rather than exact ve
 - `ffmpeg` and `ffprobe` are currently checked for presence, not pinned to a version or verified by checksum.
 - No live Colab runtime or GPU was started during this audit.
 
+## Fresh resolver vulnerability scan — 6 December 2026
+
+Using `pip-audit 2.9.0` against the exact pinned-commit requirement files, with a fresh PyPI resolver snapshot:
+
+- VideoHelperSuite full requirements graph: **no known vulnerabilities found**.
+- KJNodes full requirements graph: **no known vulnerabilities found**.
+- ComfyUI H3 non-GPU subset (26 direct requirements): **no known vulnerabilities found**.
+- ComfyUI Relay non-GPU subset (26 direct requirements): **no known vulnerabilities found**.
+
+For the H3/Relay subset scans, GPU/model stack packages were deliberately excluded: `torch`, `torchvision`, `torchsde`, `kornia`, `spandrel`, `comfy-angle`, `comfy-kitchen` and `comfy-aimdo`. The scans used current resolver results and did not produce a committed lockfile or hash-pinned Colab runtime. These are useful partial results, not proof that the live Colab environment is vulnerability-free.
+
 ## Required closure before GPU
 1. Resolve H3, Relay and T4 dependency sets separately for the intended Colab Python/CUDA/Torch baseline; do not combine incompatible recipes into one lock.
 2. Produce exact per-recipe constraints/lock data, including transitive versions and hashes where supported.
