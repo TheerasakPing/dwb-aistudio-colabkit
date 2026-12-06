@@ -70,6 +70,7 @@ body:not(.at-home) button { background:#182a42; border-color:var(--line); color:
 body:not(.at-home) button:hover { background:#203a54; border-color:#598198; }
 body:not(.at-home) :focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
 body:not(.at-home) .primary { background:var(--signal); border-color:var(--signal); color:var(--navy); font-weight:700; }
+body:not(.at-home) button.primary:hover { background:var(--ice); border-color:var(--ice); color:var(--navy); }
 body:not(.at-home) .library { background:#0b172b; color:var(--paper); border-right:1px solid var(--line); padding:22px 14px 12px; }
 .board-brand { padding-inline:4px; }
 .library .wordmark { align-items:flex-start; flex-direction:column; gap:4px; white-space:nowrap; }.library .studio-logo { width:min(100%,174px); }.library .wordmark span { color:var(--mist); border:0; font-size:13px; padding-left:6px; }
