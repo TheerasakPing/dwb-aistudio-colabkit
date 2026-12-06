@@ -68,6 +68,29 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 Evidence: [Workflow #298](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599026695) for the representative fixture round-trip; [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136) for process-termination recovery.
 
+## Local 2 GiB synthetic backup/restore stress — 6 December 2026
+
+A temporary fixture on `/Volumes/Data` contained 64 pseudo-random asset files and 64 pseudo-random render files (2.00 GiB total), plus project metadata. The temporary source, backup and restored copy were removed automatically; no user Workspace was touched.
+
+| Measurement | Result |
+|---|---:|
+| Source payload / data files | 2.00 GiB / 128 |
+| Total archived files | 131 |
+| Archive size | 2,148,161,055 bytes |
+| Backup create | 37.7 s |
+| Inspect / verify | 1.3 s |
+| Restore | 5.0 s |
+| Restored file SHA-256 mismatches | 0 |
+| Python traced peak memory | 32.0 MiB |
+
+Reusable opt-in runner: `tools/multigb_backup_smoke.py`. It was also smoke-tested at 1 GiB (67 files, 19.1 s backup, 0.5 s verify, 1.9 s restore, zero hash mismatches). These are synthetic pseudo-random files, not valid MP4 renders; real media, progress/cancellation, sustained load and target-machine measurements remain open.
+
+## Latest exact-HEAD backup/restore evidence — Workflow #310
+
+Commit `90fadea8b3fda56240aa4fe88aa095d39e889127`: 13/13 CI jobs PASS. Chromium backup/restore E2E, cross-platform process-recovery tests and all 322-test matrix jobs pass (one platform-inapplicable launcher test skipped per OS).
+
+Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643).
+
 ## Acceptance checklist
 
 - [x] Backup service, CLI, HTTP endpoints and dashboard wizard are implemented.
@@ -83,7 +106,8 @@ Evidence: [Workflow #298](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - [ ] If target-machine acceptance requires it, repeat against a sanitized copy of a real user project; never use the only copy of user data.
 - [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (cross-platform CI PASS on workflow #217).
 - [x] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary (Workflow #289, 12/12 PASS).
-- [ ] Benchmark backup/restore for large asset and render collections and record progress/cancellation behavior.
+- [x] Benchmark a 2 GiB synthetic asset+render collection with backup, inspect, restore and exact SHA-256 comparison (131 files; zero mismatches; 32 MiB traced peak).
+- [ ] Benchmark real multi-GB media and record progress/cancellation behavior on target hardware.
 - [ ] Verify launcher upgrade/rollback on actual macOS Apple Silicon and Windows user machines.
 - [ ] Reviewer signs off that project IDs, revisions, assets and selected renders survive the tested migration/restore path.
 

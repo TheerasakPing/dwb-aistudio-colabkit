@@ -10,6 +10,7 @@
 |---|---|---|
 | Cross-platform regression | [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643) | 13/13 jobs PASS; Windows/macOS/Ubuntu × Python 3.11/3.12; 322 tests per matrix job; Windows CMD recovery test PASS |
 | Offline network isolation | Local `test_offline_e2e` with non-loopback socket connections blocked | PASS; complete local workflow uses loopback only |
+| Multi-GiB backup/restore | Local isolated 2 GiB synthetic assets+renders fixture | PASS; 131 files, 0 SHA-256 mismatches, 32 MiB traced peak; real media/cancellation still open |
 | Root dependency audit | [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643) | `pip-audit` reports no known vulnerabilities in resolved root requirements |
 | Reproducible source package | [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643) + artifact verification | Three OS artifacts share identical inner ZIP SHA-256; 183 manifest files verified |
 | macOS launcher smoke | Local isolated temporary workspace | Clean install, Workspace reopen, exact project hash preservation and legacy `.venv` recovery PASS; signed installer/version rollback not tested |

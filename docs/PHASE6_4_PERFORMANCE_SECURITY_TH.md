@@ -155,6 +155,25 @@ Evidence: [Workflow #302](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 This closes the repeatable 12 MiB backup/verify/restore regression gate. Multi-GB data, sustained workloads, cancellation/progress and target-machine performance remain open.
 
+## Local 2 GiB synthetic backup/restore stress — 6 December 2026
+
+A temporary fixture was created on `/Volumes/Data` and removed automatically after the run. It contained 64 pseudo-random asset files and 64 pseudo-random render files (2.00 GiB total), plus the three project metadata files. No user Workspace or project was touched.
+
+| Measurement | Result |
+|---|---:|
+| Source payload | 2.00 GiB / 128 data files |
+| Total archived files | 131 |
+| Backup archive | 2,148,161,055 bytes |
+| Backup create | 37.7 s |
+| Archive inspect/verification | 1.3 s |
+| Restore | 5.0 s |
+| Restored file SHA-256 comparison | PASS; 0 mismatches |
+| Python traced peak memory | 32.0 MiB |
+
+A reusable opt-in runner, `tools/multigb_backup_smoke.py`, was added and smoke-tested with a 1 GiB fixture: 67 files, 19.1 s backup, 0.5 s inspect, 1.9 s restore, 0 hash mismatches and 32 MiB traced peak.
+
+This closes a synthetic 2 GiB streaming/archive stress check, not a real MP4 render workload. Real media, cancellation/progress, sustained operation and target-machine SLOs remain open.
+
 ## Latest cross-platform evidence
 
 Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
@@ -172,15 +191,16 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 - [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
 - [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).
 - [x] Measure restore of the same fixture and compare exact source/restored SHA-256 across all 643 files; Project Inspector PASS (Workflow #302, 12/12 jobs).
-- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
+- [x] Run a 2 GiB synthetic assets+renders backup/verify/restore stress on the local macOS environment: 131 files, 0 restored SHA-256 mismatches, 32 MiB traced peak; reusable tool `tools/multigb_backup_smoke.py` also passed a 1 GiB smoke.
+- [ ] Validate real multi-GB render files, cancellation/progress, sustained load and target-machine performance on actual desktop hardware.
 - [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.
-- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #306.
+- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #310.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
 ## Residual limitations
 
 - Automated image tests are focused hardening, not a security certification of Pillow or every decoder.
-- The performance smoke profiles checked-in examples plus a 12 MiB synthetic asset/render backup + restore fixture; it does not certify multi-GB user projects, sustained concurrent use, progress/cancellation or target-machine SLOs.
+- Performance evidence now includes a 12 MiB CI fixture and a 2 GiB synthetic local assets+renders backup/restore fixture; neither certifies real MP4 media projects, sustained concurrent use, progress/cancellation or target-machine SLOs.
 - GitHub-hosted runners do not replace measurements on the user's actual macOS/Windows hardware.
 - A passing axe scan does not replace manual keyboard and screen-reader review.
 
