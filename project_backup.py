@@ -315,18 +315,23 @@ def recover_interrupted_restore(destination):
     if target.exists():
         return None
 
-    replaced = sorted(parent.glob(f".{target.name}.replaced-*"))
-    replaced = [path for path in replaced if path.is_dir() and not path.is_symlink()]
-    if len(replaced) > 1:
+    prefix = f".{target.name}.replaced-"
+    candidates = sorted(path for path in parent.iterdir() if path.name.startswith(prefix))
+    if any(path.is_symlink() or not path.is_dir() for path in candidates):
+        raise RuntimeError(
+            "Unsafe previous restore candidate needs manual recovery; "
+            "no files were changed"
+        )
+    if len(candidates) > 1:
         raise RuntimeError(
             "Multiple previous restore destinations need manual recovery; "
             "no files were changed"
         )
-    if not replaced:
+    if not candidates:
         return None
     if target.exists():
         raise FileExistsError("Restore destination appeared during recovery")
-    replaced[0].rename(target)
+    candidates[0].rename(target)
     return {
         "status": "previous_destination_recovered",
         "destination": str(target),
