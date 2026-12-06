@@ -40,6 +40,7 @@ class LauncherContractTests(unittest.TestCase):
         self.assertIn(":legacy_collision", windows)
         self.assertIn(":incompatible_venv", windows)
 
+    @unittest.skipIf(os.name == "nt", "requires a POSIX shell interpreter")
     def test_shell_launcher_preserves_incompatible_venv_before_recreating(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
