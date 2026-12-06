@@ -106,16 +106,20 @@ class ProjectBackupTests(unittest.TestCase):
         self.assertEqual(detail["audit"][0]["action"], "created")
 
     def test_backup_verify_and_restore_round_trip(self):
-        result = self.create()
+        renders = self.project / "renders"
+        renders.mkdir(exist_ok=True)
+        (renders / "representative-preview.mp4").write_bytes(b"representative render fixture")
+        result = self.create(include_renders=True)
         self.assertEqual(result["status"], "created")
         self.assertTrue(result["verified"])
+        self.assertTrue(result["include_renders"])
         verified = inspect_backup(self.backup)
         self.assertTrue(verified["valid"])
         restored = restore_backup(self.backup, self.base / "restored")
         self.assertEqual(restored["status"], "restored")
         self.assertTrue(restored["project_valid"])
         destination = Path(restored["destination"])
-        for relative in ("shots.json", "SCRIPT.md", "review.json", "history/00000001.json"):
+        for relative in ("shots.json", "SCRIPT.md", "review.json", "history/00000001.json", "renders/representative-preview.mp4"):
             self.assertEqual((self.project / relative).read_bytes(),
                              (destination / relative).read_bytes())
         source_assets = sorted((self.project / "assets").glob("*"))
