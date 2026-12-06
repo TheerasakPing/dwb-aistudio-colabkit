@@ -1,6 +1,6 @@
 # DWB Colab Kit
 
-Windows: double-click `Open-Board.cmd` · macOS: double-click `Open-Board.command` · Linux: run `./Open-Board.sh` (use `chmod +x Open-Board.sh` if needed). The launcher creates a local `.venv` and installs `requirements.txt` dependencies on first start. Python 3.10+ is required; set `DWB_PYTHON` to choose a specific interpreter.
+Windows: double-click `Open-Board.cmd` · macOS: double-click `Open-Board.command` · Linux: run `./Open-Board.sh` (use `chmod +x Open-Board.sh` if needed). The launcher creates a local `.venv` and installs `requirements.txt` dependencies on first start. Python 3.10+ is required; set `DWB_PYTHON` to choose a specific interpreter. If an old `.venv` uses an unsupported Python version, it is preserved as `.venv-legacy*` before a compatible environment is created. See the [installation and recovery guide](docs/INSTALLATION_RECOVERY_TH.md).
 
 เปิดกระดานและลองตัวอย่างได้บนเครื่องที่ไม่มีการ์ดจอ ตัว Kit ไม่ต้องใช้ AI API key ส่วนการเรนเดอร์ใช้ GPU ในบัญชี Colab ของคุณ
 

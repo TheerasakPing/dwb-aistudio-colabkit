@@ -140,6 +140,7 @@
     'Storyboard · ลำดับเฟรม':'Storyboard · Frame Order',
     'สร้างวิดีโอร่างจาก First Frame ของทุกช็อตตามลำดับและระยะเวลาจริง สามารถแนบ Scratch audio เพื่อใช้ตรวจจังหวะได้':'Create a draft video from each shot’s First Frame using the actual order and duration. Optional scratch audio can be added to review timing.',
     'ไม่พบ FFmpeg/ffprobe บนเครื่อง ต้องติดตั้งก่อนสร้าง Animatic':'FFmpeg/ffprobe was not found. Install it before creating an animatic.',
+    'ยังไม่มี Animatic สำหรับ Revision นี้':'No animatic for this revision yet.',
     'สัดส่วนวิดีโอ':'Video aspect ratio',
     'Scratch audio (ไม่บังคับ · WAV/MP3/M4A/AAC/OGG · ไม่เกิน 20 MB)':'Scratch audio (optional · WAV/MP3/M4A/AAC/OGG · up to 20 MB)',
     'สร้าง / อัปเดต Animatic':'Create / Update Animatic',

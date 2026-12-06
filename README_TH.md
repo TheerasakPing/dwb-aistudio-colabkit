@@ -1,6 +1,6 @@
 # DWB Colab Kit · เว็บกระดานเตรียมงาน
 
-Windows: ดับเบิลคลิก `Open-Board.cmd` · macOS: ดับเบิลคลิก `Open-Board.command` · Linux: รัน `./Open-Board.sh` (หากจำเป็นให้ `chmod +x Open-Board.sh`). Launcher จะสร้าง `.venv` และติดตั้ง dependencies จาก `requirements.txt` ในการเปิดครั้งแรก ต้องใช้ Python 3.10 ขึ้นไป; หากต้องการใช้ Python เฉพาะ ให้กำหนด `DWB_PYTHON` ก่อนเปิดโปรแกรม.
+Windows: ดับเบิลคลิก `Open-Board.cmd` · macOS: ดับเบิลคลิก `Open-Board.command` · Linux: รัน `./Open-Board.sh` (หากจำเป็นให้ `chmod +x Open-Board.sh`). Launcher จะสร้าง `.venv` และติดตั้ง dependencies จาก `requirements.txt` ในการเปิดครั้งแรก ต้องใช้ Python 3.10 ขึ้นไป; หากต้องการใช้ Python เฉพาะ ให้กำหนด `DWB_PYTHON` ก่อนเปิดโปรแกรม หากพบ `.venv` เดิมที่ใช้ Python เก่า ระบบจะเก็บไว้เป็น `.venv-legacy*` ก่อนสร้าง environment ใหม่โดยไม่ลบข้อมูลโปรเจกต์ ดู [คู่มือติดตั้งและกู้คืน](docs/INSTALLATION_RECOVERY_TH.md).
 
 ## Story Workspace และ AI Story Assistant
 

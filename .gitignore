@@ -14,7 +14,9 @@ reviewed-*.zip
 *.p12
 *.pfx
 
-# Local Python environment and caches
+# Local Python environments, Node test dependencies and agent runtime state
 __pycache__/
 *.py[cod]
-.venv/
+.venv*/
+node_modules/
+.agents/

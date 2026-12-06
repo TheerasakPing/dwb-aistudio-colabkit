@@ -815,4 +815,14 @@ setInterval(async()=>{
     else await select(key);}
   }catch(e){message('เชื่อมต่อกระดานไม่ได้ กำลังลองใหม่');}finally{polling=false;}
 },2000);
+for(const [selector,targetId] of [['.skip-dashboard','projectGrid'],['.skip-board','canvas']]){
+  const link=document.querySelector(selector);
+  link?.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=$(targetId);
+    if(!target)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+  });
+}
 openHash().catch(error);
