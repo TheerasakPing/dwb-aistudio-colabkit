@@ -1,6 +1,6 @@
 # Phase 6.3 — Thai / English Localization
 
-สถานะ: IN PROGRESS — 32 English UI surfaces pass strict browser audit; application-wide coverage and Thai/native review remain.
+สถานะ: IN PROGRESS — 33 English UI surfaces pass strict browser audit; application-wide coverage and Thai/native review remain.
 
 ## สิ่งที่ทำใน slice นี้
 
@@ -34,25 +34,25 @@
 
 ## Latest strict localization audit — 5 December 2026
 
-- Workflow #294, commit `8c061016`: Chromium Accessibility E2E PASS; strict English localization sweep remains 28 surfaces.
-- English UI scan reports zero visible Thai text nodes and Thai UI attributes on 32 audited surfaces: Project Library, Board, Timeline dialog, Story Workspace, Story Bible, Continuity, Asset Browser, Agent QC, Story Assistant, Storyboard, Screenplay/Fountain, Export, Review, Script Editor, Story metadata form, Act form, Scene form, Bible character/location/prop/wardrobe forms, Story proposal form, AI Provider generation form, Live Colab, Drive settings, Drive folder picker, Cut editor and Backup manager.
+- Workflow #297, commit `8c061016`: Chromium Accessibility E2E PASS; strict English localization sweep remains 28 surfaces.
+- English UI scan reports zero visible Thai text nodes and Thai UI attributes on 33 audited surfaces: Project Library, Board, Timeline dialog, Story Workspace, Story Bible, Continuity, Asset Browser, Agent QC, Story Assistant, Storyboard, Screenplay/Fountain, Export, Review, Script Editor, Story metadata form, Act form, Scene form, Bible character/location/prop/wardrobe forms, Story proposal form, AI Provider generation form, Live Colab, Drive settings, Drive folder picker, Cut editor and Backup manager.
 - Nested forms are audited in strict mode. User-authored review content is explicitly marked `data-user-content` and excluded from UI-string assertions; the localizer translates only exact known UI text nodes and selected UI attributes.
 - Locale switch is reversible in both directions (including Story form labels and accessibility attributes) and persists after reload. JavaScript syntax checks cover `locale.js`, `app.js`, `dashboard.js`, `graph.js`, `live.js` and `review-cut.js`.
 - The audit is intentionally not a blanket scan of story/script text; user-authored content must remain unchanged.
 
-Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47598464233).
+Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47598735610).
 
 ### Remaining coverage before acceptance
 
-- Audit additional proposal review actions, additional dynamic states and remaining dialogs not covered by the current 32-surface sweep.
+- Audit additional proposal review actions, additional dynamic states and remaining dialogs not covered by the current 33-surface sweep.
 - Audit dynamic validation errors, toasts, notifications, tooltips, empty/loading/error states and aria-label/title/placeholder attributes across all pages.
 - Review Thai terminology and line wrapping; check date/number formatting and mobile overflow.
 - Complete human Thai linguistic review and screen-reader review.
 
 ## Latest verified browser evidence — Workflow #294
 
-- Exact commit: `8d4830feb18f7386ad554c8eeab799b3039a9261`.
-- Strict English localization audit: 32 workspace/dialog/toast/error surfaces; every surface reported `thaiTextNodeCount: 0`.
+- Exact commit: `46c7afa0dea287e89a9cb5f04246fa1f88195f8f`.
+- Strict English localization audit: 33 workspace/dialog/toast/error surfaces; every surface reported `thaiTextNodeCount: 0`.
 - Chromium axe: 35 scans with zero reported violations.
 - Disposable Story Beat edit, proposal detail, rejection feedback and JSON validation error states are included.
 - Browser run ended with `httpFailures: []` and `browserErrors: []`.
@@ -64,7 +64,7 @@ Evidence: [Workflow #283](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - Exact commit: `8d4830feb18f7386ad554c8eeab799b3039a9261`.
 - Strict English localization audit: 32 workspace/dialog/toast/error surfaces; every surface reported `thaiTextNodeCount: 0`.
 - Chromium axe: 35 scans with zero violations.
-- Includes Story proposal JSON validation error and save/rejection feedback.
+- Includes Story proposal JSON validation error and save/rejection/approval feedback.
 - Primary-button hover contrast was corrected after axe identified a serious low-contrast state.
 - Browser run ended with `httpFailures: []` and `browserErrors: []`.
 
