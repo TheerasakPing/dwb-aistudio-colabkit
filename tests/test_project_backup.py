@@ -349,6 +349,66 @@ class ProjectBackupTests(unittest.TestCase):
         self.assertEqual(list(self.base.glob(".existing.restore-*")), [])
         self.assertEqual(list(self.base.glob(".existing.replaced-*")), [])
 
+    def test_process_termination_during_extraction_keeps_existing_destination(self):
+        self.create()
+        target = self.base / "existing"
+        target.mkdir()
+        (target / "keep.txt").write_text("old data")
+        marker = self.base / "extraction-interrupted.marker"
+        child = r"""
+import shutil
+import sys
+import time
+from pathlib import Path
+from project_backup import restore_backup
+
+backup, target, marker = map(Path, sys.argv[1:4])
+original_copy = shutil.copyfileobj
+
+def stop_after_first_extracted_file(source, destination, length=0):
+    original_copy(source, destination, length)
+    marker.write_text("one file extracted")
+    while True:
+        time.sleep(0.1)
+
+shutil.copyfileobj = stop_after_first_extracted_file
+restore_backup(backup, target, overwrite=True)
+"""
+        process = subprocess.Popen(
+            [sys.executable, "-c", child, str(self.backup), str(target), str(marker)],
+            cwd=REPO,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline and not marker.exists():
+                if process.poll() is not None:
+                    stdout, stderr = process.communicate()
+                    self.fail(
+                        "restore subprocess exited before extraction interruption: "
+                        + stdout.decode(errors="replace")
+                        + stderr.decode(errors="replace")
+                    )
+                time.sleep(0.05)
+            self.assertTrue(marker.exists(), "subprocess did not reach extraction stage")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            process.wait(timeout=10)
+            if process.stdout:
+                process.stdout.close()
+            if process.stderr:
+                process.stderr.close()
+
+        self.assertEqual((target / "keep.txt").read_text(), "old data")
+        orphaned_staging = list(self.base.glob(".existing.restore-*"))
+        self.assertEqual(len(orphaned_staging), 1)
+        restored = restore_backup(self.backup, target, overwrite=True)
+        self.assertTrue(restored["project_valid"])
+        self.assertTrue((target / "shots.json").is_file())
+        self.assertTrue(orphaned_staging[0].is_dir())
+
     def test_process_termination_during_overwrite_recovers_previous_destination(self):
         self.create()
         target = self.base / "existing"
