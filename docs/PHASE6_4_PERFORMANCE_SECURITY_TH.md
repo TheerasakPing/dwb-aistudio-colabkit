@@ -84,6 +84,19 @@ Artifact: [performance-smoke-8e308c9](https://github.com/TheerasakPing/dwb-aistu
 
 This is a 12 MiB synthetic fixture, not a multi-GB test and not an end-user SLO. The run is useful as a reproducible backup/verification regression baseline.
 
+### Python dependency vulnerability audit — Workflow #306
+
+The new `pip-audit -r requirements.txt` CI job initially found 42 advisories affecting Pillow 12.3.0. The reported fixed release was 13.0.0. The application uses only `Image.open`, `thumbnail`, `convert`, `save` and `Image.Exif` in the audited paths; no removed legacy resampling constants were found.
+
+- Updated `requirements.txt` from `Pillow>=10,<13` to `Pillow>=13,<14`.
+- Re-ran `pip-audit`: **No known vulnerabilities found** for the resolved root project requirements.
+- Exact commit: `595c551e3a560a12517b591a678eb8109353179d`.
+- Workflow #306: 13/13 jobs PASS, including the dependency audit and Windows/macOS/Ubuntu × Python 3.11/3.12 matrix.
+
+Evidence: [Workflow #306](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47600186972).
+
+Scope note: this audit covers the repository's root `requirements.txt`. It does not yet audit the transitive dependency sets installed dynamically by the pinned ComfyUI/custom-node repositories inside Colab; those remain part of the live-runtime supply-chain review.
+
 ### Source-level security review
 
 Reviewed `app.py`, `review_cut.py`, `animatic.py`, and `ffmpeg_setup.py`:
@@ -159,7 +172,7 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 - [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
 - [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).
 - [x] Measure restore of the same fixture and compare exact source/restored SHA-256 across all 643 files; Project Inspector PASS (Workflow #302, 12/12 jobs).\n- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
-- [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.\n- [ ] Complete native macOS/Windows security review and dependency/supply-chain review.
+- [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.\n- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #306.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
 ## Residual limitations
