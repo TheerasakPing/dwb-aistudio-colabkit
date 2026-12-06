@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `008fbfccd9e678dae0cd257b51292725b9528805` (workflow #302)  
+Latest verified code/CI snapshot: `46b9c4988ca30b85b24e073b3b367cd354409b43` (workflow #304)  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -30,7 +30,7 @@ Workflow run #217 tested commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 
 **12/12 workflow jobs PASS on the same exact commit**, including portable package builds on Windows, macOS and Ubuntu. This is an offline/CI acceptance snapshot, not native desktop installation acceptance and not Colab GPU production acceptance.
 
-Evidence: [Workflow #302](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599449372).
+Evidence: [Workflow #304](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599750590).
 
 ## Changes made during the current continuation
 
@@ -44,7 +44,8 @@ Evidence: [Workflow #302](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - `f554c4ac` — remove duplicate ReportLab dependency; Workflow #295 12/12 PASS.
 - `cf466385` / `46c7afa0` — add Story proposal approval feedback audit and stabilize asynchronous save/approval waits; Workflow #297 12/12 PASS.
 - `031afc7f` — round-trip checked-in Yuna fixture including Story, screenplay, history, assets and a render file; Workflow #298 12/12 PASS.
-- `ec4703d4` / `ded47d6d` / `bee31a9e` / `008fbfcc` — add restore-time benchmark and exact SHA-256 comparison for 512 assets + 128 renders (12 MiB); correct synthetic fixture target and transient lock exclusion; Workflow #302 12/12 PASS.
+- `ec4703d4` / `ded47d6d` / `bee31a9e` / `008fbfcc` — add restore-time benchmark and exact SHA-256 comparison for 512 assets + 128 renders (12 MiB); Workflow #302 12/12 PASS.
+- `46b9c498` — add offline Colab Notebook Session/path validation and credential-leak regression tests; Workflow #304 12/12 PASS.
 
 The audio-tracks API response fix and Cut Editor initial-load checks are covered by Workflow #283. Crash-safe restore recovery, extraction interruption and both promotion boundaries are covered by Workflow #289. Validation-error localization, primary-button hover contrast, and Story proposal approval feedback are covered by Workflow #297 on the exact code revision.
 
@@ -58,7 +59,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 6. [x] Test extraction interruption and real process termination at both restore promotion boundaries; verify original/new destination preservation. Large-archive progress/cancellation remains a separate open item.
 7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
 8. Complete Release Candidate packaging, release docs, known limitations and reviewer sign-off.
-9. Complete Queue 2.0 and final offline Production Engine readiness review.
+9. Complete final offline Production Engine readiness review; notebook session/path/secret preflight is covered by Workflow #304.
 10. **As the final test stage only:** user-approved live Colab GPU H3 render and RelayVSR 2× validation. Do not start GPU jobs before all preceding offline and release gates are closed.
 11. Only after the final GPU gate passes, request approval for public Production Release.
 
