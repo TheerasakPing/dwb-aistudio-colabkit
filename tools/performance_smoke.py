@@ -236,9 +236,15 @@ def main():
 
             source_hashes = file_hashes(stress_root)
             restored_hashes = file_hashes(restored_root)
+            source_only = sorted(set(source_hashes) - set(restored_hashes))
+            restored_only = sorted(set(restored_hashes) - set(source_hashes))
+            hash_mismatches = sorted(
+                name for name in set(source_hashes) & set(restored_hashes)
+                if source_hashes[name] != restored_hashes[name]
+            )
             restore_verified = (
                 restored["last_result"]["project_valid"]
-                and source_hashes == restored_hashes
+                and not source_only and not restored_only and not hash_mismatches
             )
             report["synthetic_asset_render_backup"] = {
                 "asset_count": asset_count,
@@ -252,11 +258,15 @@ def main():
                 "restore_files": restored["last_result"].get("files"),
                 "verified": checked["last_result"].get("valid"),
                 "restore_verified": restore_verified,
+                "project_valid": restored["last_result"]["project_valid"],
+                "source_only": source_only,
+                "restored_only": restored_only,
+                "hash_mismatches": hash_mismatches,
             }
             if not report["synthetic_asset_render_backup"]["verified"]:
                 raise RuntimeError("Synthetic asset/render backup verification failed")
             if not restore_verified:
-                raise RuntimeError("Synthetic asset/render restore did not preserve exact file hashes")
+                raise RuntimeError("Synthetic asset/render restore mismatch: " + json.dumps(report["synthetic_asset_render_backup"], ensure_ascii=False))
 
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
