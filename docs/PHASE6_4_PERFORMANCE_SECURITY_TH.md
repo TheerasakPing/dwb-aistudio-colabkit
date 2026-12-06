@@ -95,6 +95,8 @@ Reviewed `app.py`, `review_cut.py`, `animatic.py`, and `ffmpeg_setup.py`:
 - Colab worker session storage now requires a 32-hex session token, rejects traversal/absolute/Windows-reserved path components, and resolves the destination under the mounted Drive root to block symlink escapes; `tests/test_live_worker_paths.py` passes on Windows/macOS/Ubuntu × Python 3.11/3.12.
 - AI Provider security tests now cover secret redaction from public status/errors, redirect refusal, HTTPS/loopback endpoint policy and a bounded 2 MiB response body; generation remains proposal-only until a user reviews and approves it. The browser audit opens the generation form using a test-only loopback endpoint and does not submit it.
 
+Dependabot is configured for weekly Python dependency and GitHub Actions update checks via `.github/dependabot.yml`. This provides update visibility but does not replace vulnerability triage or a dependency/supply-chain review.
+
 This is a source review plus automated regression evidence, not a third-party penetration test. Native macOS/Windows review and dependency/supply-chain review remain release tasks. macOS/Linux do not use the Windows auto-installer; they require a system FFmpeg/ffprobe installation.
 
 ## Latest verified performance baseline — workflow #217
