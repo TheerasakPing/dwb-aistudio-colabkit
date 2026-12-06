@@ -409,6 +409,67 @@ restore_backup(backup, target, overwrite=True)
         self.assertEqual((target / "keep.txt").read_text(), "old data")
         self.assertEqual(len(list(self.base.glob(".existing.restore-*"))), 1)
 
+    def test_process_termination_after_promotion_keeps_new_and_previous_destinations(self):
+        self.create()
+        target = self.base / "existing"
+        target.mkdir()
+        (target / "keep.txt").write_text("old data")
+        marker = self.base / "promotion-complete.marker"
+        child = r"""
+import os
+import sys
+import time
+from pathlib import Path
+from project_backup import restore_backup
+
+backup, target, marker = map(Path, sys.argv[1:4])
+original_rename = os.rename
+
+def terminate_after_staging_is_promoted(source, destination):
+    original_rename(source, destination)
+    if (Path(source).name.startswith(".existing.restore-")
+            and Path(destination).resolve() == target.resolve()):
+        marker.write_text("staging promoted")
+        while True:
+            time.sleep(0.1)
+
+os.rename = terminate_after_staging_is_promoted
+restore_backup(backup, target, overwrite=True)
+"""
+        process = subprocess.Popen(
+            [sys.executable, "-c", child, str(self.backup), str(target), str(marker)],
+            cwd=REPO,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline and not marker.exists():
+                if process.poll() is not None:
+                    stdout, stderr = process.communicate()
+                    self.fail(
+                        "restore subprocess exited before promotion: "
+                        + stdout.decode(errors="replace")
+                        + stderr.decode(errors="replace")
+                    )
+                time.sleep(0.05)
+            self.assertTrue(marker.exists(), "subprocess did not reach post-promotion boundary")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            process.wait(timeout=10)
+            if process.stdout:
+                process.stdout.close()
+            if process.stderr:
+                process.stderr.close()
+
+        self.assertTrue((target / "shots.json").is_file())
+        self.assertIsNone(recover_interrupted_restore(target))
+        self.assertTrue((target / "shots.json").is_file())
+        previous = list(self.base.glob(".existing.replaced-*"))
+        self.assertEqual(len(previous), 1)
+        self.assertEqual((previous[0] / "keep.txt").read_text(), "old data")
+
     def test_ambiguous_interrupted_restore_recovery_changes_nothing(self):
         target = self.base / "existing"
         first = self.base / ".existing.replaced-first"
