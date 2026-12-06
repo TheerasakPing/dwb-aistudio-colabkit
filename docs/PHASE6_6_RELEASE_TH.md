@@ -16,6 +16,7 @@
 - [x] Verify archive entries, manifest coverage, file sizes, SHA-256 and sidecar checksum; extract and compile packaged Python sources on Windows, macOS and Ubuntu (Workflow #311 package jobs, 3/3).
 - [x] Verify deterministic cross-platform package bytes: all three inner source ZIPs share SHA-256 `77c62d48f5dae6b962bba51ad0844e522e0cda5106918aa8737df9480a40e831`; all 185 manifest entries match size, SHA-256 and mode.
 - [x] macOS source launcher clean install, local server startup, Workspace reopen and exact project file-hash preservation in an isolated temporary copy.
+- [x] Run `Open-Board.command` from the exact Workflow #311 package; locally rebuilt inner ZIP hash matches CI, fresh `.venv` starts healthy and project SHA-256 remains unchanged after restart.
 - [x] Windows CMD launcher legacy-venv recovery integration on Windows Server 2025 / Python 3.11 and 3.12 (Workflow #311).
 - [ ] Native Linux launcher install/startup on a Linux desktop.
 - [x] Verify source-version upgrade/rollback on macOS using the same isolated Workspace (`d65201a` → `8452e01` → `d65201a`); exact 8-file project-tree SHA-256 preserved.
@@ -76,8 +77,11 @@ Manual smoke test on the local macOS environment, using an isolated temporary co
 - Create a test project, stop/restart the app, reopen the same project and compare its complete file-tree SHA-256: PASS; no file changed.
 - Simulate an incompatible existing `.venv`; the launcher preserves it as `.venv-legacy-1`, leaves a pre-existing `.venv-legacy` backup untouched, installs a fresh environment and starts the local server: PASS.
 - Source-version upgrade/rollback using the same isolated Workspace: `d65201a` → `8452e01` → `d65201a`: PASS. The same project remained listed on all three starts; its 8-file project tree SHA-256 stayed `cd6c857562b737d5af1b53fd50a40224d64195cebf0d5bf57ae10c78a606e15f` before, after upgrade and after rollback.
+- Rebuilt the exact Workflow #311 source artifact (`dev-8452e01`) locally; its 185-file ZIP SHA-256 exactly matches the CI inner archive: `77c62d48f5dae6b962bba51ad0844e522e0cda5106918aa8737df9480a40e831`.
+- Executed `Open-Board.command` from that exact extracted package with its preserved executable mode (775); fresh `.venv` bootstrap completed, `/api/diagnostics` returned `healthy`, and project creation succeeded.
+- Stopped and restarted the exact packaged launcher; the same project remained listed and its 8-file tree SHA-256 stayed `3c968a4c97bf55ec0f48a6846c38291d4ef90e6f15d4a51d96007750b6809a3d` with zero changes.
 
-This verifies source-launcher and source-version data preservation only. It is not a signed `.app`/DMG installer test and does not verify native installer upgrade or rollback.
+This verifies the portable source-package launcher and source-version data preservation. It is not a signed `.app`/DMG installer test and does not verify native installer upgrade or rollback.
 
 ## Latest exact-HEAD CI and artifact evidence — 6 December 2026
 
