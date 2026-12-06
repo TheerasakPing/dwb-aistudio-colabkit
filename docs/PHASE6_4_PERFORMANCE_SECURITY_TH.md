@@ -163,11 +163,11 @@ A temporary fixture was created on `/Volumes/Data` and removed automatically aft
 |---|---:|
 | Source payload | 2.00 GiB / 128 data files |
 | Total archived files | 131 |
-| Backup archive | 2,148,161,055 bytes |
-| Backup create | 37.7 s |
+| Backup archive | 2,148,161,049 bytes |
+| Backup create | 37.3 s |
 | Archive inspect/verification | 1.3 s |
-| Restore | 5.0 s |
-| Restored file SHA-256 comparison | PASS; 0 mismatches |
+| Restore | 5.1 s |
+| Restored file SHA-256 comparison | PASS; 0 mismatches (2.3 s) |
 | Python traced peak memory | 32.0 MiB |
 
 A reusable opt-in runner, `tools/multigb_backup_smoke.py`, was added and smoke-tested with a 1 GiB fixture: 67 files, 19.1 s backup, 0.5 s inspect, 1.9 s restore, 0 hash mismatches and 32 MiB traced peak.
@@ -194,7 +194,7 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 - [x] Run a 2 GiB synthetic assets+renders backup/verify/restore stress on the local macOS environment: 131 files, 0 restored SHA-256 mismatches, 32 MiB traced peak; reusable tool `tools/multigb_backup_smoke.py` also passed a 1 GiB smoke.
 - [ ] Validate real multi-GB render files, cancellation/progress, sustained load and target-machine performance on actual desktop hardware.
 - [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.
-- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #310.
+- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #311.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
 ## Residual limitations
@@ -206,18 +206,19 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 
 ## Latest exact-HEAD security and offline evidence — 6 December 2026
 
-Commit `90fadea8b3fda56240aa4fe88aa095d39e889127`, Workflow #310: **13/13 jobs PASS**.
+Commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`, Workflow #311: **13/13 jobs PASS**.
 
 - Windows, macOS and Ubuntu × Python 3.11/3.12: PASS; 322 tests per matrix job, 321 passed and one platform-inapplicable launcher integration test was skipped (POSIX test on Windows; CMD test on macOS/Ubuntu).
 - Windows CMD launcher recovery integration passed on both Windows/Python 3.11 and 3.12.
 - Root `requirements.txt` pip-audit: PASS, no known vulnerabilities in the resolved root dependency set.
 - Chromium accessibility E2E and backup/restore E2E: PASS.
 - Portable source package and SHA-256 sidecar on Windows/macOS/Ubuntu: PASS (3/3); cross-platform package bytes are identical.
-- Exact artifact verification: outer GitHub digests and inner sidecars match; all three inner ZIPs have SHA-256 `5eb356f3d56031debe8d95a03130b8afa9f2e9fd1415188e44f6686affdf14e9`, and all 183 manifest entries have matching size/SHA-256/mode metadata.
+- Exact artifact verification: outer GitHub digests and inner sidecars match; all three inner ZIPs have SHA-256 `77c62d48f5dae6b962bba51ad0844e522e0cda5106918aa8737df9480a40e831`, and all 185 manifest entries have matching size/SHA-256/mode metadata.
+- Local 2 GiB synthetic backup/restore stress: 131 files, zero restored SHA-256 mismatches and 32 MiB traced peak; reusable tool `tools/multigb_backup_smoke.py` is packaged.
 - Local offline E2E rerun with non-loopback socket connections blocked: PASS; the complete local workflow stayed on loopback.
 - Local Chromium acceptance: 33 audited UI/dialog/error surfaces, zero axe violations, zero browser errors and zero HTTP failures.
 
-Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643).
+Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482).
 
 ### Remaining supply-chain boundary
 

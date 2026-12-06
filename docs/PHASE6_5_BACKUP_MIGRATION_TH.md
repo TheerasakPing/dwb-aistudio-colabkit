@@ -76,20 +76,20 @@ A temporary fixture on `/Volumes/Data` contained 64 pseudo-random asset files an
 |---|---:|
 | Source payload / data files | 2.00 GiB / 128 |
 | Total archived files | 131 |
-| Archive size | 2,148,161,055 bytes |
-| Backup create | 37.7 s |
+| Archive size | 2,148,161,049 bytes |
+| Backup create | 37.3 s |
 | Inspect / verify | 1.3 s |
-| Restore | 5.0 s |
-| Restored file SHA-256 mismatches | 0 |
+| Restore | 5.1 s |
+| Restored file SHA-256 mismatches | 0 (2.3 s comparison) |
 | Python traced peak memory | 32.0 MiB |
 
 Reusable opt-in runner: `tools/multigb_backup_smoke.py`. It was also smoke-tested at 1 GiB (67 files, 19.1 s backup, 0.5 s verify, 1.9 s restore, zero hash mismatches). These are synthetic pseudo-random files, not valid MP4 renders; real media, progress/cancellation, sustained load and target-machine measurements remain open.
 
-## Latest exact-HEAD backup/restore evidence — Workflow #310
+## Latest exact-HEAD backup/restore evidence — Workflow #311
 
-Commit `90fadea8b3fda56240aa4fe88aa095d39e889127`: 13/13 CI jobs PASS. Chromium backup/restore E2E, cross-platform process-recovery tests and all 322-test matrix jobs pass (one platform-inapplicable launcher test skipped per OS).
+Commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`: 13/13 CI jobs PASS. Chromium backup/restore E2E, cross-platform process-recovery tests and all 322-test matrix jobs pass (one platform-inapplicable launcher test skipped per OS). The reusable 2 GiB stress runner is included in the reproducible 185-file source package.
 
-Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643).
+Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482).
 
 ## Acceptance checklist
 

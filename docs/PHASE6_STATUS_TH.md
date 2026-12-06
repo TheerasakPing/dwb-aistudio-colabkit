@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `90fadea8b3fda56240aa4fe88aa095d39e889127` (workflow #310)
+Latest verified code/CI snapshot: `8452e0188cf3a01673c552c8b8ac2133abbddc3a` (workflow #311)
 
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
@@ -13,13 +13,13 @@ Latest verified code/CI snapshot: `90fadea8b3fda56240aa4fe88aa095d39e889127` (wo
 | 6.1 Runtime Diagnostics | Implemented; automated local HTTP tests reported passing | Still needs complete browser/OS release verification |
 | 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #297 includes 36 axe scans with zero violations, skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog and responsive checks. Manual VoiceOver/NVDA and full keyboard-only review remain. |
 | 6.3 Thai / English Localization | 33 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 33 surfaces, including nested Story/Bible forms, AI Provider generation, Live Colab, Drive, folder picker, Cut and Backup dialogs. Story Beat edit, proposal validation/detail/save/rejection/approval states are covered; remaining dynamic notifications/tooltips, Thai linguistic review and mobile formatting remain. |
-| 6.4 Performance & Security | Offline stress and root dependency checks PASS; phase remains open | Workflow #310: 13/13 jobs, root `pip-audit` clean, offline E2E under external socket guard, Chromium accessibility/backup-restore PASS; local 2 GiB synthetic backup/restore has 0 hash mismatches and 32 MiB traced peak. Colab ComfyUI/custom-node transitive dependencies remain unpinned/un-audited; real media/progress and manual native security review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
-| 6.5 Backup / Migration / Upgrade | Backup/restore E2E and 2 GiB synthetic stress PASS; phase remains open | Workflow #310 Chromium backup/restore E2E; Workflow #302 verifies all 643 source/restored hashes; local 2 GiB synthetic fixture verifies 131 files with 0 mismatches. Native application upgrade/rollback, representative user-project acceptance and real-media progress/cancellation remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
-| 6.6 Production Packaging & Release | Reproducible cross-platform source package PASS; release blocked | Workflow #310 builds and verifies packages/checksums on 3 OSes; inner ZIPs byte-identical across platforms (183-file manifest). macOS isolated clean install, Workspace reopen and legacy-venv recovery PASS; Windows CMD recovery integration passes on 3.11/3.12. Real Windows 11 install, application-version upgrade/rollback, native Linux, signed installer and final reviews remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
+| 6.4 Performance & Security | Offline stress and root dependency checks PASS; phase remains open | Workflow #311: 13/13 jobs, root `pip-audit` clean, offline E2E under external socket guard, Chromium accessibility/backup-restore PASS; local 2 GiB synthetic backup/restore has 0 hash mismatches and 32 MiB traced peak. Colab ComfyUI/custom-node transitive dependencies remain unpinned/un-audited; real media/progress and manual native security review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
+| 6.5 Backup / Migration / Upgrade | Backup/restore E2E and 2 GiB synthetic stress PASS; phase remains open | Workflow #311 Chromium backup/restore E2E; Workflow #302 verifies all 643 source/restored hashes; local 2 GiB synthetic fixture verifies 131 files with 0 mismatches. Native application upgrade/rollback, representative user-project acceptance and real-media progress/cancellation remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
+| 6.6 Production Packaging & Release | Reproducible cross-platform source package PASS; release blocked | Workflow #311 builds and verifies packages/checksums on 3 OSes; inner ZIPs byte-identical across platforms (185-file manifest including the multi-GiB smoke tool). macOS isolated clean install, Workspace reopen and legacy-venv recovery PASS; Windows CMD recovery integration passes on 3.11/3.12. Real Windows 11 install, application-version upgrade/rollback, native Linux, signed installer and final reviews remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
 
 ## Latest verified CI snapshot
 
-Workflow #310 tested exact commit `90fadea8b3fda56240aa4fe88aa095d39e889127`:
+Workflow #311 tested exact commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`:
 
 - Windows Python 3.11 / 3.12: PASS, including Windows CMD legacy-venv recovery integration.
 - macOS Python 3.11 / 3.12: PASS.
@@ -28,11 +28,11 @@ Workflow #310 tested exact commit `90fadea8b3fda56240aa4fe88aa095d39e889127`:
 - Chromium Accessibility E2E and Chromium Backup/Restore E2E: PASS.
 - Real-example performance smoke and root Python dependency vulnerability audit: PASS.
 - Portable source package and checksum: PASS on all three OSes.
-- All three inner source ZIPs are byte-identical; SHA-256 `5eb356f3d56031debe8d95a03130b8afa9f2e9fd1415188e44f6686affdf14e9`; 183 manifest entries verified.
+- All three inner source ZIPs are byte-identical; SHA-256 `77c62d48f5dae6b962bba51ad0844e522e0cda5106918aa8737df9480a40e831`; 185 manifest entries verified, including `tools/multigb_backup_smoke.py`.
 
 **13/13 workflow jobs PASS on the same exact commit.** This verifies offline CI and portable source-package integrity; it does not certify a signed native installer, Windows 11 user-machine installation, application-version rollback or Colab GPU production.
 
-Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643).
+Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482).
 
 ## Changes made during the current continuation
 
@@ -53,6 +53,7 @@ Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - `af93e7a` — scope the POSIX launcher integration test to POSIX runners; add a native Windows CMD launcher recovery integration test.
 - `3bad671` — verify Windows CMD legacy-venv preservation on Windows Server 2025 / Python 3.11 and 3.12; exact-HEAD Workflow #309 13/13 PASS.
 - `90fadea` — make source ZIPs reproducible across OSes: disable `core.autocrlf` in `git archive`, use stored ZIP entries and fixed manifest timestamps; add a regression test for both autocrlf modes. Workflow #310 13/13 PASS and all three 183-file package manifests/inner ZIP hashes match.
+- `8452e01` — add opt-in `tools/multigb_backup_smoke.py` for 1–8 GiB fixtures; the 2 GiB run passed with 131 files, zero SHA-256 mismatches and 32 MiB traced peak. Workflow #311 13/13 PASS; all three 185-file release manifests and inner ZIP hashes match.
 
 The audio-tracks API response fix and Cut Editor initial-load checks are covered by Workflow #283. Crash-safe restore recovery, extraction interruption and both promotion boundaries are covered by Workflow #289. Validation-error localization, primary-button hover contrast, and Story proposal approval feedback are covered by Workflow #297 on the exact code revision.
 
@@ -61,7 +62,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 1. **Offline completion:** 2 GiB synthetic backup/verify/restore passes (131 files, zero SHA-256 mismatches, 32 MiB traced peak); still validate real MP4 render sets, cancellation/progress, sustained workloads and target-machine performance budgets. Reproducible runner: `tools/multigb_backup_smoke.py`.
 2. **Security completion:** freeze or constrain and audit the transitive dependencies installed by pinned ComfyUI/custom-node repositories; complete manual macOS/Windows port, process, secrets and logging review. Root `pip-audit` being clean does not close this item. See [Colab Runtime Dependency Audit](COLAB_RUNTIME_DEPENDENCY_AUDIT_TH.md).
 3. **Native installation:** macOS source launcher clean install/Workspace reopen/legacy-venv recovery smoke passed, but application-version upgrade/rollback and any signed native installer remain. Windows CMD recovery passes in CI; perform a real Windows 11 user-machine install/upgrade/rollback. Run a native Linux launcher smoke as well.
-4. **Release Candidate:** inspect the exact Workflow #310 source-package artifacts and SHA-256 sidecars (cross-platform inner ZIP identity is now verified), perform install/restore acceptance from the candidate package, finalize release/troubleshooting/known-limitations docs and obtain reviewer sign-off. Do not create a public Release yet.
+4. **Release Candidate:** inspect the exact Workflow #311 source-package artifacts and SHA-256 sidecars (cross-platform inner ZIP identity is now verified), perform install/restore acceptance from the candidate package, finalize release/troubleshooting/known-limitations docs and obtain reviewer sign-off. Do not create a public Release yet.
 5. **Human acceptance:** complete Thai linguistic review, mobile overflow/date/number formatting, keyboard-only navigation and VoiceOver/NVDA review.
 6. **Only after items 1–5 are closed and the user explicitly approves:** run the final live Colab GPU stage — H3 render first, verify MP4 and Generation Manifest, then RelayVSR 2×. Do not start GPU jobs before that point.
 7. Only after the final GPU gate passes, request approval for public Production Release.
