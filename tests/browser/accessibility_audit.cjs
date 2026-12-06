@@ -569,6 +569,29 @@ async function scan(page, label) {
         null, { timeout: 10000 });
       await auditUntranslatedThai(page, 'story-proposal-rejection-toast-en');
       await scan(page, 'story-proposal-rejection-toast-en');
+
+      await page.locator('#storyAssistant').click();
+      await page.locator('#newStoryProposal').waitFor({ state: 'visible' });
+      await page.locator('#newStoryProposal').click();
+      await page.locator('#f-proposalTitle').fill('E2E Approval Proposal');
+      await page.locator('#f-proposalRationale').fill('Verify the approval feedback in the disposable project.');
+      await page.locator('#proposalValue').fill('A mystery unfolds in the opening scene.');
+      await page.locator('#formActions button[type="submit"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('#message')?.textContent.trim() === 'Suggestion saved — the original Story is unchanged',
+        null, { timeout: 10000 });
+      await page.locator('#storyAssistant').click();
+      await page.locator('[data-proposal]').filter({ hasText: 'E2E Approval Proposal' }).click();
+      await page.waitForFunction(() =>
+        document.querySelector('#dialogTitle')?.textContent.trim() === 'E2E Approval Proposal',
+        null, { timeout: 10000 });
+      await page.locator('#approveStoryProposal').click();
+      await page.locator('#editor').waitFor({ state: 'hidden' });
+      await page.waitForFunction(() =>
+        document.querySelector('#message')?.textContent.trim() === 'Suggestion approved and saved as a new Revision',
+        null, { timeout: 10000 });
+      await auditUntranslatedThai(page, 'story-proposal-approval-toast-en');
+      await scan(page, 'story-proposal-approval-toast-en');
     }
 
     const cutResponsePromise = page.waitForResponse(response =>
@@ -664,7 +687,7 @@ async function scan(page, label) {
         'timeline dialog opens and closes with keyboard',
         'nested Story/Bible dialogs move focus in and restore focus to invoking controls',
         'AI Provider generation form is audited without sending a generation request',
-        '32 workspace/dialog/toast/error surfaces have no untranslated Thai UI text or attributes, including Story Beat edit, proposal validation, detail and rejection feedback',
+        '33 workspace/dialog/toast/error surfaces have no untranslated Thai UI text or attributes, including Story Beat edit, proposal validation, detail, rejection and approval feedback',
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,
