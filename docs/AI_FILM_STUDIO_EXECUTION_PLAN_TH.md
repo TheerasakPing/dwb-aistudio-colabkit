@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code/CI snapshot on `dev`: `46b9c4988ca30b85b24e073b3b367cd354409b43` (Workflow #304)
+- Latest verified code/CI snapshot on `dev`: `595c551e3a560a12517b591a678eb8109353179d` (Workflow #306)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,7 +30,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #304, commit `46b9c4988ca30b85b24e073b3b367cd354409b43`:
+Workflow #306, commit `595c551e3a560a12517b591a678eb8109353179d`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
@@ -39,7 +39,7 @@ Workflow #304, commit `46b9c4988ca30b85b24e073b3b367cd354409b43`:
 - Real-example + synthetic asset/render performance smoke: PASS
 - Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599750590
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47600186972
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
@@ -240,7 +240,7 @@ Runbook: [COLAB_GPU_INTEGRATION_RUNBOOK_TH.md](COLAB_GPU_INTEGRATION_RUNBOOK_TH.
 ## 6. Release checklist — Definition of Done
 
 ถือว่าโครงการพร้อม Release เมื่อครบทุกข้อ:
-- [x] CI 6/6 OS/Python matrix jobs และ 12/12 total workflow jobs PASS บน exact HEAD (Workflow #304)
+- [x] CI 6/6 OS/Python matrix jobs และ 13/13 total workflow jobs PASS บน exact HEAD (Workflow #306)
 - [ ] Accessibility browser + keyboard + screen-reader review ผ่าน
 - [ ] Localization Thai/English ครบทุก workspace
 - [ ] Performance และ security review ผ่าน
