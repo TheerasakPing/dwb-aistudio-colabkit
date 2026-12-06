@@ -118,6 +118,28 @@ Artifact: [performance-smoke-84f5672](https://github.com/TheerasakPing/dwb-aistu
 
 This is a repeatable 12 MiB synthetic fixture. It does not certify multi-GB projects, sustained workloads or end-user SLOs.
 
+## Backup + restore performance acceptance — Workflow #302
+
+Exact commit: `008fbfccd9e678dae0cd257b51292725b9528805`; Real-example Performance Smoke job PASS.
+
+The synthetic fixture contains 512 assets and 128 render files (12,582,912 source bytes / 12 MiB), with 643 archived files. The smoke now measures create, manifest verification and actual restore into a temporary destination, then compares SHA-256 for every source/restored file while excluding the intentionally transient `.edit.lock`.
+
+| Measurement | Result |
+|---|---:|
+| Archive size | 12,696,673 bytes |
+| Backup create | 1,049.835 ms |
+| Manifest verification | 176.123 ms |
+| Restore | 424.846 ms |
+| Restored files | 643 / 643 |
+| Project Inspector | PASS |
+| Exact source/restored SHA-256 comparison | PASS; no missing, extra or mismatched files |
+
+Additional runner metrics: HTTP catalog p95 22.716 ms, 8-worker/32-request concurrent catalog p95 1,062.023 ms, synthetic 1,000-shot catalog p95 10.020 ms, Python traced peak 5,092,390 bytes. The concurrent p95 is a noisy hosted-runner measurement and must not be treated as an end-user SLO.
+
+Evidence: [Workflow #302](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599449372).
+
+This closes the repeatable 12 MiB backup/verify/restore regression gate. Multi-GB data, sustained workloads, cancellation/progress and target-machine performance remain open.
+
 ## Latest cross-platform evidence
 
 Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chromium accessibility and backup/restore E2E PASS; performance smoke PASS; portable package build PASS on Windows, macOS and Ubuntu (3/3).
@@ -133,7 +155,8 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 - [x] Chromium accessibility audit completes Board, dialog, responsive/mobile and localization checks on workflow #217.
 - [ ] Review the performance artifact and define measured budgets for representative small/medium/large projects; do not infer budgets from runner timings.
 - [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
-- [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).\n- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
+- [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).
+- [x] Measure restore of the same fixture and compare exact source/restored SHA-256 across all 643 files; Project Inspector PASS (Workflow #302, 12/12 jobs).\n- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
 - [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.\n- [ ] Complete native macOS/Windows security review and dependency/supply-chain review.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
