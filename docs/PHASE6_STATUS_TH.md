@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `46b9c4988ca30b85b24e073b3b367cd354409b43` (workflow #304)  
+Latest verified code/CI snapshot: `595c551e3a560a12517b591a678eb8109353179d` (workflow #306)  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -30,7 +30,7 @@ Workflow run #217 tested commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 
 **12/12 workflow jobs PASS on the same exact commit**, including portable package builds on Windows, macOS and Ubuntu. This is an offline/CI acceptance snapshot, not native desktop installation acceptance and not Colab GPU production acceptance.
 
-Evidence: [Workflow #304](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599750590).
+Evidence: [Workflow #306](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47600186972).
 
 ## Changes made during the current continuation
 
@@ -46,6 +46,7 @@ Evidence: [Workflow #304](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - `031afc7f` — round-trip checked-in Yuna fixture including Story, screenplay, history, assets and a render file; Workflow #298 12/12 PASS.
 - `ec4703d4` / `ded47d6d` / `bee31a9e` / `008fbfcc` — add restore-time benchmark and exact SHA-256 comparison for 512 assets + 128 renders (12 MiB); Workflow #302 12/12 PASS.
 - `46b9c498` — add offline Colab Notebook Session/path validation and credential-leak regression tests; Workflow #304 12/12 PASS.
+- `e64350c5` / `595c551e` — add pip-audit CI, detect 42 Pillow 12.3.0 advisories, upgrade to Pillow 13.x; pip-audit clean and Workflow #306 13/13 PASS.
 
 The audio-tracks API response fix and Cut Editor initial-load checks are covered by Workflow #283. Crash-safe restore recovery, extraction interruption and both promotion boundaries are covered by Workflow #289. Validation-error localization, primary-button hover contrast, and Story proposal approval feedback are covered by Workflow #297 on the exact code revision.
 
@@ -54,7 +55,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 1. Extend strict localization coverage beyond the current 33 surfaces to remaining dynamic notifications, tooltips, empty/loading/error states and less-used workflows.
 2. Complete Thai linguistic review, mobile overflow/date/number formatting and manual screen-reader/keyboard-only review.
 3. [x] Complete 12 MiB asset/render backup + restore benchmark with exact SHA-256 comparison (Workflow #302); multi-GB render, progress/cancellation and sustained performance measurements remain.
-4. Finish native macOS/Windows security and dependency/supply-chain review.
+4. [x] Add root Python dependency vulnerability audit and upgrade Pillow to 13.x; pip-audit reports no known vulnerabilities on Workflow #306. Native macOS/Windows and Colab ComfyUI/custom-node dependency review remain.
 5. [x] Exercise Backup/Restore round-trip against the checked-in Yuna fixture with Story, screenplay, assets, history and renders (Workflow #298, 12/12 PASS); repeat against a sanitized real user-project copy on target hardware if needed.
 6. [x] Test extraction interruption and real process termination at both restore promotion boundaries; verify original/new destination preservation. Large-archive progress/cancellation remains a separate open item.
 7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
