@@ -62,6 +62,12 @@ Phase 5 เพิ่มระบบ Agent แบบ local-first สำหรั�
 - [x] Python compile + JavaScript syntax + full regression
 - [ ] Live external LLM / Colab GPU agent validation — deliberately out of scope; requires separately approved credentials/runtime
 
+## Latest verification — 6 December 2026
+
+- Targeted `tests.test_agent_contract` + `tests.test_agent_orchestrator`: 14/14 PASS.
+- Exact-HEAD [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482), commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`: 13/13 jobs PASS; Windows/macOS/Ubuntu × Python 3.11/3.12; 322 tests per matrix job (321 passed, one platform-inapplicable launcher test skipped).
+- External LLM/provider invocation and Colab GPU agent validation have not been run; they remain a separately approved final gate after Offline, Security, Native Installation and RC acceptance.
+
 ## การทดสอบซ้ำ
 
 ```bash

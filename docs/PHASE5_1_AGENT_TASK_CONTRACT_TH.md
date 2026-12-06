@@ -1,9 +1,9 @@
 # Phase 5.1 — Agent Task Contract และ Read-only Permission Boundary
 
-สถานะ: Implemented locally; awaiting cross-platform CI and reviewer acceptance.
+สถานะ: Contract increment implemented and integrated into Phase 5; cross-platform CI #311 PASS; reviewer sign-off remains.
 
 ## เป้าหมาย
-วางสัญญาข้อมูลกลางก่อนเพิ่ม Orchestrator หรือเชื่อมโมเดลจริง Agent ต้องได้รับงานที่ระบุบทบาท ประเภทงาน ขอบเขตข้อมูล Revision ต้นทาง และ SHA-256 ของ input อย่างชัดเจน
+วางสัญญาข้อมูลกลางให้ Agent ทุกงานระบุบทบาท ประเภทงาน ขอบเขตข้อมูล Revision ต้นทาง และ SHA-256 ของ input อย่างชัดเจน โดย Contract นี้ถูกนำไปใช้กับ Orchestrator และ local reviewers ใน Phase 5
 
 ## บทบาทและสิทธิ์ใน Increment นี้
 
@@ -29,12 +29,12 @@ Capabilities เป็น allow-list แบบตายตัว ไม่มี
 - ผลตรวจระบุ `requires_human_review=true` และ `project_mutated=false`
 - เก็บ report hash สำหรับตรวจสอบย้อนหลัง
 
-## ขอบเขตที่ยังไม่อ้างว่าทำเสร็จ
-- ยังไม่มี Orchestrator, scheduler, worker execution หรือ model/provider invocation
-- ยังไม่มี UI สำหรับมอบหมาย/ตรวจรับ Agent report
-- ยังไม่มี persistent task store หรือ cross-agent dependency graph
-- ยังไม่ใช่หลักฐานว่า Agent จริงทำงานถูกต้อง; tests ตรวจ contract และ security boundary เท่านั้น
+## ขอบเขตปัจจุบันและข้อจำกัด
+- เอกสารนี้บันทึกเฉพาะ Contract increment 5.1; Orchestrator, persistent task store, deterministic local reviewers, Report Viewer และ Local HTTP API ส่งมอบแล้วตาม [Phase 5 AI Director & Multi-Agent](PHASE5_AI_DIRECTOR_MULTI_AGENT_TH.md)
+- Phase 5 ตั้งใจไม่รวม external LLM/provider invocation, autonomous background scheduler, parallel worker execution หรือ multi-host agents
+- การทดสอบยืนยัน Contract และ local deterministic reviewers เท่านั้น ไม่ใช่หลักฐานว่า external LLM/Colab GPU agent ทำงานถูกต้อง
 
-## Verification
-- `python -m unittest tests.test_agent_contract -v`: 7/7 ผ่าน
-- ต้องรัน full regression, compile, JavaScript syntax, diff check และ cross-platform CI ก่อนรับรอง
+## Verification — 6 December 2026
+- `tests.test_agent_contract` + `tests.test_agent_orchestrator`: 14/14 ผ่าน
+- Full cross-platform Workflow #311: 13/13 jobs PASS; Windows/macOS/Ubuntu × Python 3.11/3.12; 322 tests ต่อ matrix job (321 ผ่าน, 1 platform-specific skip)
+- External LLM/Colab GPU validation ยังคงเป็น final gate แยกต่างหาก หลัง Offline, Security, Native Installation และ RC acceptance ผ่าน
