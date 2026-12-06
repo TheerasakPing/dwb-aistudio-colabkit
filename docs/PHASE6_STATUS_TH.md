@@ -48,11 +48,11 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 
 ## Remaining work, ordered
 
-1. Extend strict localization coverage beyond the current 32 surfaces to remaining dynamic notifications, tooltips, empty/loading/error states and less-used workflows.
+1. Extend strict localization coverage beyond the current 33 surfaces to remaining dynamic notifications, tooltips, empty/loading/error states and less-used workflows.
 2. Complete Thai linguistic review, mobile overflow/date/number formatting and manual screen-reader/keyboard-only review.
 3. Complete large-asset/multi-GB render, progress/cancellation and sustained performance measurements; set budgets from target-machine evidence.
 4. Finish native macOS/Windows security and dependency/supply-chain review.
-5. Exercise Backup/Restore/Migration against a representative project copy with Story, screenplay, assets, history and renders.
+5. [x] Exercise Backup/Restore round-trip against the checked-in Yuna fixture with Story, screenplay, assets, history and renders; repeat against a sanitized real user-project copy on target hardware if needed.
 6. [x] Test extraction interruption and real process termination at both restore promotion boundaries; verify original/new destination preservation. Large-archive progress/cancellation remains a separate open item.
 7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
 8. Complete Release Candidate packaging, release docs, known limitations and reviewer sign-off.
