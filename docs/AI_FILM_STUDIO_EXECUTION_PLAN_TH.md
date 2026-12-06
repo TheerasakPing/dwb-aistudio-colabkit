@@ -194,6 +194,8 @@ Exit: queue job lifecycle ถูกต้องหลัง restart; ไม่�
 
 ### 3.2 Live Colab GPU acceptance
 
+Pre-GPU offline readiness record: [PRE_GPU_OFFLINE_READINESS_TH.md](PRE_GPU_OFFLINE_READINESS_TH.md).
+
 #### Offline notebook preflight — completed before GPU
 
 - [x] Generate Notebook dynamically for the current project and Session ID.
