@@ -6,6 +6,9 @@ import io
 import json
 from pathlib import Path
 import shutil
+import subprocess
+import sys
+import time
 import stat
 import tempfile
 import unittest
@@ -18,6 +21,7 @@ from project_backup import (
     create_backup,
     inspect_backup,
     restore_backup,
+    recover_interrupted_restore,
     read_backup_metadata,
     main as backup_main,
 )
@@ -344,6 +348,80 @@ class ProjectBackupTests(unittest.TestCase):
         self.assertFalse((target / "shots.json").exists())
         self.assertEqual(list(self.base.glob(".existing.restore-*")), [])
         self.assertEqual(list(self.base.glob(".existing.replaced-*")), [])
+
+    def test_process_termination_during_overwrite_recovers_previous_destination(self):
+        self.create()
+        target = self.base / "existing"
+        target.mkdir()
+        (target / "keep.txt").write_text("old data")
+        marker = self.base / "rename-complete.marker"
+        child = r"""
+import os
+import sys
+import time
+from pathlib import Path
+from project_backup import restore_backup
+
+backup, target, marker = map(Path, sys.argv[1:4])
+original_rename = os.rename
+
+def terminate_after_old_target_is_moved(source, destination):
+    original_rename(source, destination)
+    if Path(destination).name.startswith(".existing.replaced-"):
+        marker.write_text("old destination moved")
+        while True:
+            time.sleep(0.1)
+
+os.rename = terminate_after_old_target_is_moved
+restore_backup(backup, target, overwrite=True)
+"""
+        process = subprocess.Popen(
+            [sys.executable, "-c", child, str(self.backup), str(target), str(marker)],
+            cwd=REPO,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline and not marker.exists():
+                if process.poll() is not None:
+                    stdout, stderr = process.communicate()
+                    self.fail(
+                        "restore subprocess exited before interruption point: "
+                        + stdout.decode(errors="replace")
+                        + stderr.decode(errors="replace")
+                    )
+                time.sleep(0.05)
+            self.assertTrue(marker.exists(), "subprocess did not reach the promotion boundary")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            process.wait(timeout=10)
+            if process.stdout:
+                process.stdout.close()
+            if process.stderr:
+                process.stderr.close()
+
+        self.assertFalse(target.exists())
+        self.assertEqual(len(list(self.base.glob(".existing.replaced-*"))), 1)
+        recovered = recover_interrupted_restore(target)
+        self.assertEqual(recovered["status"], "previous_destination_recovered")
+        self.assertEqual((target / "keep.txt").read_text(), "old data")
+        self.assertEqual(len(list(self.base.glob(".existing.restore-*"))), 1)
+
+    def test_ambiguous_interrupted_restore_recovery_changes_nothing(self):
+        target = self.base / "existing"
+        first = self.base / ".existing.replaced-first"
+        second = self.base / ".existing.replaced-second"
+        first.mkdir()
+        second.mkdir()
+        (first / "keep.txt").write_text("first")
+        (second / "keep.txt").write_text("second")
+        with self.assertRaisesRegex(RuntimeError, "Multiple previous restore destinations"):
+            recover_interrupted_restore(target)
+        self.assertFalse(target.exists())
+        self.assertEqual((first / "keep.txt").read_text(), "first")
+        self.assertEqual((second / "keep.txt").read_text(), "second")
 
     def test_restore_rejects_destination_symlink(self):
         self.create()
