@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code/CI snapshot on `dev`: `8c061016` (Workflow #257)
+- Latest verified code/CI snapshot on `dev`: `a74e51c6c037c0c1ef129d9689592e0625063870` (Workflow #283)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,7 +30,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #257, commit `8c061016`:
+Workflow #283, commit `8c061016`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
@@ -39,7 +39,7 @@ Workflow #257, commit `8c061016`:
 - Real-example + synthetic asset/render performance smoke: PASS
 - Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
@@ -91,14 +91,14 @@ Exit: 6/6 jobs PASS บน exact same HEAD; ไม่มี cancelled/queued job
 - [x] ตรวจ skip-link focus, route preservation และ Timeline keyboard open/close; [ ] ตรวจ focus trap/return ครบทุก dialog
 - [x] ตรวจ Board accessible name และ axe accessible-name/rule checks; [ ] manual control review
 - [ ] ทำ manual screen-reader review บน platform ที่รองรับ
-- [x] บันทึก axe WCAG 2.2 A/AA findings; zero violations ใน 31 scans
+- [x] บันทึก axe WCAG 2.2 A/AA findings; zero violations ใน 33 scans
 - [ ] Reviewer sign-off
 
 Exit: browser audit ครบทุกหน้าและ viewport, ไม่มี critical/serious violation ที่ยังไม่แก้, keyboard และ screen-reader review มีหลักฐาน
 
 ### Gate C — Phase 6.3 Thai / English Localization
 
-- [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal (ปัจจุบัน audited 28 surfaces)
+- [ ] ทำ inventory ของ visible UI strings จากทุก workspace และ modal (ปัจจุบัน audited 30 surfaces)
 - [x] ตรวจ Project Library, Story, Fountain, Story Bible, Scene/Shot, Character/Location/Prop/Wardrobe ใน 28 surfaces ที่กำหนด
 - [x] ตรวจ Storyboard, Continuity, Story Assistant, Agent Dashboard, QC, Timeline, Review Cut และ Export
 - [x] ตรวจ Live Colab, Drive settings, folder picker และ static status labels; [ ] dynamic Queue/Worker errors
@@ -186,7 +186,7 @@ Phase 3 เป็น integration gate แยกจาก Phase 6 และต้
 - [x] ทดสอบ queued cancellation และ running cancellation
 - [x] ทดสอบ ambiguous result receipt โดยไม่ dispatch ซ้ำอัตโนมัติ
 - [x] ทดสอบ restart รอบ enqueue, claim/running และ result receipt; published request ที่ผลไม่แน่ชัดต้องไม่ dispatch ซ้ำ
-- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [ ] รอ macOS Python 3.11/3.12 CI jobs ให้ completed/success
+- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [ ] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #283
 
 Exit: queue job lifecycle ถูกต้องหลัง restart; ไม่มี duplicate render โดยไม่ตั้งใจ; retry/cancel state ตรวจสอบย้อนกลับได้
 
@@ -225,7 +225,7 @@ Runbook: [COLAB_GPU_INTEGRATION_RUNBOOK_TH.md](COLAB_GPU_INTEGRATION_RUNBOOK_TH.
 ## 6. Release checklist — Definition of Done
 
 ถือว่าโครงการพร้อม Release เมื่อครบทุกข้อ:
-- [ ] CI 6/6 PASS บน exact HEAD
+- [ ] CI 6/6 PASS บน exact HEAD (Workflow #283)
 - [ ] Accessibility browser + keyboard + screen-reader review ผ่าน
 - [ ] Localization Thai/English ครบทุก workspace
 - [ ] Performance และ security review ผ่าน
