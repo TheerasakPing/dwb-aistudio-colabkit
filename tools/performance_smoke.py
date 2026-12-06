@@ -76,6 +76,7 @@ def main():
             "Uses the checked-in examples/yuna and examples/second-verse projects.",
             "No example project files are changed.",
             "Backup archives are created only inside a temporary directory.",
+            "Runtime .edit.lock files are intentionally excluded from backup and restore hash comparisons.",
             "GitHub-hosted runner timings are comparative smoke measurements, not end-user SLOs.",
         ],
     }
@@ -229,7 +230,8 @@ def main():
             def file_hashes(root):
                 return {
                     path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-                    for path in root.rglob("*") if path.is_file()
+                    for path in root.rglob("*")
+                    if path.is_file() and path.relative_to(root).as_posix() != ".edit.lock"
                 }
 
             source_hashes = file_hashes(stress_root)
