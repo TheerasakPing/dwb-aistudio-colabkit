@@ -18,7 +18,8 @@
 - [x] macOS source launcher clean install, local server startup, Workspace reopen and exact project file-hash preservation in an isolated temporary copy.
 - [x] Windows CMD launcher legacy-venv recovery integration on Windows Server 2025 / Python 3.11 and 3.12 (Workflow #311).
 - [ ] Native Linux launcher install/startup on a Linux desktop.
-- [ ] Verify application-version upgrade and rollback on macOS and Windows 11; signed native installer is not yet built/verified.
+- [x] Verify source-version upgrade/rollback on macOS using the same isolated Workspace (`d65201a` → `8452e01` → `d65201a`); exact 8-file project-tree SHA-256 preserved.
+- [ ] Verify signed native macOS installer upgrade/rollback and a real Windows 11 user-machine install/upgrade/rollback; native installers are not yet built/verified.
 - [x] Verify backup / restore and preserve project revisions, assets and renders (Chromium E2E and exact SHA-256 tests pass in Workflow #311).
 - [x] Update README_TH / README and installation recovery / known-limitations guidance; human linguistic review remains.
 - [ ] Attach final evidence and obtain reviewer sign-off.
@@ -74,8 +75,9 @@ Manual smoke test on the local macOS environment, using an isolated temporary co
 - `Open-Board.command` starts the app on `127.0.0.1`: PASS.
 - Create a test project, stop/restart the app, reopen the same project and compare its complete file-tree SHA-256: PASS; no file changed.
 - Simulate an incompatible existing `.venv`; the launcher preserves it as `.venv-legacy-1`, leaves a pre-existing `.venv-legacy` backup untouched, installs a fresh environment and starts the local server: PASS.
+- Source-version upgrade/rollback using the same isolated Workspace: `d65201a` → `8452e01` → `d65201a`: PASS. The same project remained listed on all three starts; its 8-file project tree SHA-256 stayed `cd6c857562b737d5af1b53fd50a40224d64195cebf0d5bf57ae10c78a606e15f` before, after upgrade and after rollback.
 
-This is source-launcher smoke acceptance only. It is not a signed `.app`/DMG installer test and does not verify application-version upgrade or rollback.
+This verifies source-launcher and source-version data preservation only. It is not a signed `.app`/DMG installer test and does not verify native installer upgrade or rollback.
 
 ## Latest exact-HEAD CI and artifact evidence — 6 December 2026
 
@@ -93,7 +95,7 @@ Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 ## Current blockers
 
-1. macOS local source-launcher clean install, Workspace reopen and incompatible-venv preservation passed in an isolated temporary copy; signed native installer and application-version upgrade/rollback remain unverified.
+1. macOS local source-launcher clean install, Workspace reopen, incompatible-venv preservation and source-version upgrade/rollback passed in isolated temporary copies; signed native installer upgrade/rollback remains unverified.
 2. Windows CMD launcher recovery passed on GitHub Windows Server 2025 with Python 3.11/3.12, but clean install/upgrade/rollback on a real Windows 11 user workstation remains required.
 3. Linux source package builds in CI, but native Linux launcher installation/startup has not been manually accepted.
 4. Root `requirements.txt` audit is clean; transitive requirements installed dynamically by pinned ComfyUI/custom-node repositories are not yet locked or audited. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md).

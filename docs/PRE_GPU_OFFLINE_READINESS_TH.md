@@ -13,7 +13,7 @@
 | Multi-GiB backup/restore | Local isolated 2 GiB synthetic assets+renders fixture | PASS; 131 files, 0 SHA-256 mismatches, 32 MiB traced peak; real media/cancellation still open |
 | Root dependency audit | [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482) | `pip-audit` reports no known vulnerabilities in resolved root requirements |
 | Reproducible source package | [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482) + artifact verification | Three OS artifacts share identical inner ZIP SHA-256; 185 manifest files verified |
-| macOS launcher smoke | Local isolated temporary workspace | Clean install, Workspace reopen, exact project hash preservation and legacy `.venv` recovery PASS; signed installer/version rollback not tested |
+| macOS launcher smoke | Local isolated temporary workspace | Clean install, Workspace reopen, legacy `.venv` recovery and source-version upgrade/rollback PASS with exact 8-file project-tree hash preserved; signed native installer upgrade/rollback not tested |
 | Backup + restore stress | [Workflow #302](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599449372) | 512 assets + 128 renders, 12 MiB; 643 file hashes ตรงกันหลัง Restore |
 | Interrupted restore recovery | [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136) | 12/12 jobs PASS; extraction interruption และทั้งสอง promotion boundaries |
 | Story proposal / localization / accessibility | [Workflow #297](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47598735610) | 33 surfaces, 36 axe scans, zero violations |

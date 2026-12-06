@@ -108,7 +108,8 @@ Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - [x] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary (Workflow #289, 12/12 PASS).
 - [x] Benchmark a 2 GiB synthetic asset+render collection with backup, inspect, restore and exact SHA-256 comparison (131 files; zero mismatches; 32 MiB traced peak).
 - [ ] Benchmark real multi-GB media and record progress/cancellation behavior on target hardware.
-- [ ] Verify launcher upgrade/rollback on actual macOS Apple Silicon and Windows user machines.
+- [x] Verify source-version upgrade/rollback on macOS using the same isolated Workspace (`d65201a` → `8452e01` → `d65201a`); exact 8-file project-tree SHA-256 preserved.
+- [ ] Verify signed native installer upgrade/rollback on actual macOS Apple Silicon and Windows 11 user machines.
 - [ ] Reviewer signs off that project IDs, revisions, assets and selected renders survive the tested migration/restore path.
 
 ## Known limitations
