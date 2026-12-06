@@ -577,6 +577,7 @@ async function scan(page, label) {
       await page.locator('#f-proposalRationale').fill('Verify the approval feedback in the disposable project.');
       await page.locator('#proposalValue').fill('A mystery unfolds in the opening scene.');
       await page.locator('#formActions button[type="submit"]').click();
+      await page.locator('#editor').waitFor({ state: 'hidden' });
       await page.waitForFunction(() =>
         document.querySelector('#message')?.textContent.trim() === 'Suggestion saved — the original Story is unchanged',
         null, { timeout: 10000 });
