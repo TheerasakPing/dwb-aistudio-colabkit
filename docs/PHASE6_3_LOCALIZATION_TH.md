@@ -1,6 +1,6 @@
 # Phase 6.3 — Thai / English Localization
 
-สถานะ: IN PROGRESS — 28 English UI surfaces pass strict browser audit; application-wide coverage and Thai/native review remain.
+สถานะ: IN PROGRESS — 30 English UI surfaces pass strict browser audit; application-wide coverage and Thai/native review remain.
 
 ## สิ่งที่ทำใน slice นี้
 
@@ -34,20 +34,30 @@
 
 ## Latest strict localization audit — 5 December 2026
 
-- Workflow #257, commit `8c061016`: Chromium Accessibility E2E PASS; strict English localization sweep remains 28 surfaces.
-- English UI scan reports zero visible Thai text nodes and Thai UI attributes on 28 audited surfaces: Project Library, Board, Timeline dialog, Story Workspace, Story Bible, Continuity, Asset Browser, Agent QC, Story Assistant, Storyboard, Screenplay/Fountain, Export, Review, Script Editor, Story metadata form, Act form, Scene form, Bible character/location/prop/wardrobe forms, Story proposal form, AI Provider generation form, Live Colab, Drive settings, Drive folder picker, Cut editor and Backup manager.
+- Workflow #283, commit `8c061016`: Chromium Accessibility E2E PASS; strict English localization sweep remains 28 surfaces.
+- English UI scan reports zero visible Thai text nodes and Thai UI attributes on 30 audited surfaces: Project Library, Board, Timeline dialog, Story Workspace, Story Bible, Continuity, Asset Browser, Agent QC, Story Assistant, Storyboard, Screenplay/Fountain, Export, Review, Script Editor, Story metadata form, Act form, Scene form, Bible character/location/prop/wardrobe forms, Story proposal form, AI Provider generation form, Live Colab, Drive settings, Drive folder picker, Cut editor and Backup manager.
 - Nested forms are audited in strict mode. User-authored review content is explicitly marked `data-user-content` and excluded from UI-string assertions; the localizer translates only exact known UI text nodes and selected UI attributes.
 - Locale switch is reversible in both directions (including Story form labels and accessibility attributes) and persists after reload. JavaScript syntax checks cover `locale.js`, `app.js`, `dashboard.js`, `graph.js`, `live.js` and `review-cut.js`.
 - The audit is intentionally not a blanket scan of story/script text; user-authored content must remain unchanged.
 
-Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
+Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050).
 
 ### Remaining coverage before acceptance
 
-- Audit Beat edit, proposal detail/review actions, additional dynamic states and remaining dialogs not covered by the current 28-surface sweep.
+- Audit additional proposal review actions, additional dynamic states and remaining dialogs not covered by the current 30-surface sweep.
 - Audit dynamic validation errors, toasts, notifications, tooltips, empty/loading/error states and aria-label/title/placeholder attributes across all pages.
 - Review Thai terminology and line wrapping; check date/number formatting and mobile overflow.
 - Complete human Thai linguistic review and screen-reader review.
+
+## Latest verified browser evidence — Workflow #283
+
+- Exact commit: `a74e51c6c037c0c1ef129d9689592e0625063870`.
+- Strict English localization audit: 30 workspace/dialog surfaces; every surface reported `thaiTextNodeCount: 0`.
+- Chromium axe: 33 scans with zero reported violations.
+- Disposable Story Beat edit and proposal detail forms are included.
+- Browser run ended with `httpFailures: []` and `browserErrors: []`.
+
+Evidence: [Workflow #283](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050).
 
 ## Acceptance gate
 
