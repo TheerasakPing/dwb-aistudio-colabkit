@@ -11,14 +11,15 @@
 
 ## Release package acceptance
 
-- [x] Build a versioned source archive from exact Git commit `3bad671` on Windows, macOS and Ubuntu (Workflow #309, 3/3).
-- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (Workflow #309, 3/3).
-- [x] Verify archive entries, manifest coverage, file sizes, SHA-256 and sidecar checksum; extract and compile packaged Python sources on Windows, macOS and Ubuntu (Workflow #309 package jobs, 3/3).
+- [x] Build a versioned source archive from exact Git commit `90fadea` on Windows, macOS and Ubuntu (Workflow #310, 3/3).
+- [x] Generate a SHA-256 manifest for every packaged file and a sidecar checksum (Workflow #310, 3/3).
+- [x] Verify archive entries, manifest coverage, file sizes, SHA-256 and sidecar checksum; extract and compile packaged Python sources on Windows, macOS and Ubuntu (Workflow #310 package jobs, 3/3).
+- [x] Verify deterministic cross-platform package bytes: all three inner source ZIPs share SHA-256 `5eb356f3d56031debe8d95a03130b8afa9f2e9fd1415188e44f6686affdf14e9`; all 183 manifest entries match size, SHA-256 and mode.
 - [x] macOS source launcher clean install, local server startup, Workspace reopen and exact project file-hash preservation in an isolated temporary copy.
-- [x] Windows CMD launcher legacy-venv recovery integration on Windows Server 2025 / Python 3.11 and 3.12 (Workflow #309).
+- [x] Windows CMD launcher legacy-venv recovery integration on Windows Server 2025 / Python 3.11 and 3.12 (Workflow #310).
 - [ ] Native Linux launcher install/startup on a Linux desktop.
 - [ ] Verify application-version upgrade and rollback on macOS and Windows 11; signed native installer is not yet built/verified.
-- [x] Verify backup / restore and preserve project revisions, assets and renders (Chromium E2E and exact SHA-256 tests pass in Workflow #309).
+- [x] Verify backup / restore and preserve project revisions, assets and renders (Chromium E2E and exact SHA-256 tests pass in Workflow #310).
 - [x] Update README_TH / README and installation recovery / known-limitations guidance; human linguistic review remains.
 - [ ] Attach final evidence and obtain reviewer sign-off.
 - [ ] User approves the version and public Release publication.
@@ -76,18 +77,19 @@ Manual smoke test on the local macOS environment, using an isolated temporary co
 
 This is source-launcher smoke acceptance only. It is not a signed `.app`/DMG installer test and does not verify application-version upgrade or rollback.
 
-## Latest exact-HEAD CI evidence — 6 December 2026
+## Latest exact-HEAD CI and artifact evidence — 6 December 2026
 
-Commit `3bad671dd57123b6d62dceba5f8ae08bcae7a41e`, Workflow #309: **13/13 jobs PASS**.
+Commit `90fadea8b3fda56240aa4fe88aa095d39e889127`, Workflow #310: **13/13 jobs PASS**.
 
-- Python 3.11 and 3.12 on Windows, macOS and Ubuntu: PASS; each matrix job ran 321 tests with 320 passing and one platform-inapplicable launcher integration test skipped (POSIX on Windows; CMD on macOS/Ubuntu).
+- Python 3.11 and 3.12 on Windows, macOS and Ubuntu: PASS; each matrix job ran 322 tests with 321 passing and one platform-inapplicable launcher integration test skipped (POSIX on Windows; CMD on macOS/Ubuntu).
 - Windows CMD launcher recovery integration: PASS on both Windows/Python 3.11 and 3.12.
 - Chromium accessibility E2E and backup/restore E2E: PASS.
 - Root Python dependency vulnerability audit: PASS; no known vulnerabilities found in the resolved root requirements.
 - Portable source package and SHA-256 sidecar: PASS on Windows, macOS and Ubuntu (3/3).
+- Cross-platform package reproducibility: all three inner ZIPs are byte-identical with SHA-256 `5eb356f3d56031debe8d95a03130b8afa9f2e9fd1415188e44f6686affdf14e9`; all 183 manifest entries match size, SHA-256 and mode.
 - Real-example performance smoke: PASS.
 
-Evidence: [Workflow #309](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47604602828).
+Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643).
 
 ## Current blockers
 

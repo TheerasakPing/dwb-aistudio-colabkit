@@ -186,17 +186,18 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 
 ## Latest exact-HEAD security and offline evidence — 6 December 2026
 
-Commit `3bad671dd57123b6d62dceba5f8ae08bcae7a41e`, Workflow #309: **13/13 jobs PASS**.
+Commit `90fadea8b3fda56240aa4fe88aa095d39e889127`, Workflow #310: **13/13 jobs PASS**.
 
-- Windows, macOS and Ubuntu × Python 3.11/3.12: PASS; 321 tests per matrix job, 320 passed and one platform-inapplicable launcher integration test was skipped (POSIX test on Windows; CMD test on macOS/Ubuntu).
+- Windows, macOS and Ubuntu × Python 3.11/3.12: PASS; 322 tests per matrix job, 321 passed and one platform-inapplicable launcher integration test was skipped (POSIX test on Windows; CMD test on macOS/Ubuntu).
 - Windows CMD launcher recovery integration passed on both Windows/Python 3.11 and 3.12.
 - Root `requirements.txt` pip-audit: PASS, no known vulnerabilities in the resolved root dependency set.
 - Chromium accessibility E2E and backup/restore E2E: PASS.
-- Portable source package and SHA-256 sidecar on Windows/macOS/Ubuntu: PASS (3/3).
+- Portable source package and SHA-256 sidecar on Windows/macOS/Ubuntu: PASS (3/3); cross-platform package bytes are identical.
+- Exact artifact verification: outer GitHub digests and inner sidecars match; all three inner ZIPs have SHA-256 `5eb356f3d56031debe8d95a03130b8afa9f2e9fd1415188e44f6686affdf14e9`, and all 183 manifest entries have matching size/SHA-256/mode metadata.
 - Local offline E2E rerun with non-loopback socket connections blocked: PASS; the complete local workflow stayed on loopback.
 - Local Chromium acceptance: 33 audited UI/dialog/error surfaces, zero axe violations, zero browser errors and zero HTTP failures.
 
-Evidence: [Workflow #309](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47604602828).
+Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47605432643).
 
 ### Remaining supply-chain boundary
 
