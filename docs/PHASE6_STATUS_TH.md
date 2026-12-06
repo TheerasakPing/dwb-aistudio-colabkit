@@ -59,7 +59,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 ## Remaining work, ordered — GPU stays last
 
 1. **Offline completion:** 12 MiB backup/restore and process-kill recovery pass; still measure multi-GB render sets, cancellation/progress, sustained workloads and target-machine performance budgets.
-2. **Security completion:** freeze or constrain and audit the transitive dependencies installed by pinned ComfyUI/custom-node repositories; complete manual macOS/Windows port, process, secrets and logging review. Root `pip-audit` being clean does not close this item.
+2. **Security completion:** freeze or constrain and audit the transitive dependencies installed by pinned ComfyUI/custom-node repositories; complete manual macOS/Windows port, process, secrets and logging review. Root `pip-audit` being clean does not close this item. See [Colab Runtime Dependency Audit](COLAB_RUNTIME_DEPENDENCY_AUDIT_TH.md).
 3. **Native installation:** macOS source launcher clean install/Workspace reopen/legacy-venv recovery smoke passed, but application-version upgrade/rollback and any signed native installer remain. Windows CMD recovery passes in CI; perform a real Windows 11 user-machine install/upgrade/rollback. Run a native Linux launcher smoke as well.
 4. **Release Candidate:** inspect the exact Workflow #310 source-package artifacts and SHA-256 sidecars (cross-platform inner ZIP identity is now verified), perform install/restore acceptance from the candidate package, finalize release/troubleshooting/known-limitations docs and obtain reviewer sign-off. Do not create a public Release yet.
 5. **Human acceptance:** complete Thai linguistic review, mobile overflow/date/number formatting, keyboard-only navigation and VoiceOver/NVDA review.

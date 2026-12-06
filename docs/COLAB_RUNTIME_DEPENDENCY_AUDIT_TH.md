@@ -1,0 +1,50 @@
+# Colab Runtime Dependency Supply-Chain Audit (Thai)
+
+วันที่ตรวจ: 6 ธันวาคม 2026
+สถานะ: OPEN — ยังไม่ใช่ runtime security certification
+
+## ขอบเขต
+ตรวจ source ของ `live_worker.py` เฉพาะ `checkout()` และ `install_comfy()` รวมถึง requirements ของ upstream repositories ที่ pin commit ไว้ ไม่ได้เริ่ม Colab GPU และไม่ได้ติดตั้งโมเดลจริง
+
+## Immutable source references
+- ComfyUI H3: `6b747c0428c343e1417219641db93a4fb7cb69ae`
+- ComfyUI Relay: `b27006af3d753e4a94cd703d9a2432b68a7e6865`
+- VideoHelperSuite: `4ee72c065db22c9d96c2427954dc69e7b908444b`
+- KJNodes (T4 recipe): `60cd6bc1870db94c6eeb05fbe455147a8e91c4e9`
+
+## สิ่งที่ตรวจพบ
+- Source repository และ custom-node checkout ใช้ commit SHA แบบ immutable
+- Model download ตรวจ expected file size และ SHA-256 ก่อนเปลี่ยนชื่อไฟล์ `.part` เป็นไฟล์จริง
+- ComfyUI และ custom nodes ติดตั้ง dependency ด้วย `pip install -r requirements.txt` จาก commit ที่ pin ไว้
+- ไม่มี per-recipe lockfile, constraints file หรือ `--require-hashes` สำหรับ dependency graph ของ Colab
+- Root `requirements.txt` ที่ผ่าน `pip-audit` ไม่ครอบคลุม dependency graph ชุดนี้
+
+## Exact pins ที่พบใน upstream requirements
+- H3: frontend 1.53.6, workflow templates 0.11.70, embedded docs 0.5.12, comfy-kitchen 0.2.36, comfy-aimdo 0.5.5
+- Relay: frontend 1.59.10, workflow templates 0.11.118, embedded docs 0.5.17, comfy-kitchen 0.2.42, comfy-aimdo 0.6.0
+
+## Floating direct requirements
+
+### ComfyUI H3 / Relay
+The following packages have no exact version pin in the checked requirements: `torch`, `torchsde`, `torchvision`, `einops`, `tokenizers`, `sentencepiece`, `pyyaml`, `scipy`, `tqdm`, `psutil`, `alembic`, `filelock`, `requests`, `blake3`, `spandrel`, `comfy-angle`; H3 also lists `Pillow` without a version.
+Other entries use lower bounds or compatible-release ranges rather than exact versions (for example `numpy>=1.25.0`, `transformers>=4.50.3`, `aiohttp>=3.11.8`, `SQLAlchemy>=2.0.0`, `pydantic~=2.0`).
+
+### Custom nodes
+- VideoHelperSuite: `opencv-python`, `imageio-ffmpeg` — unpinned.
+- KJNodes: `color-matcher`, `matplotlib`, `mss`, `opencv-python-headless` — unpinned; `pillow>=10.3.0` is a lower bound.
+- Relay ComfyUI uses `Pillow>=10.1.0`; this is not an exact pin.
+
+## Security impact
+- The upstream source code is reproducible by commit, but the installed Python dependency graph can change as package indexes publish new versions.
+- A clean root `pip-audit` result cannot be interpreted as a clean Colab runtime audit.
+- `ffmpeg` and `ffprobe` are currently checked for presence, not pinned to a version or verified by checksum.
+- No live Colab runtime or GPU was started during this audit.
+
+## Required closure before GPU
+1. Resolve H3, Relay and T4 dependency sets separately for the intended Colab Python/CUDA/Torch baseline; do not combine incompatible recipes into one lock.
+2. Produce exact per-recipe constraints/lock data, including transitive versions and hashes where supported.
+3. Run vulnerability audit against the resolved runtime packages and record the resolver output; explicitly preserve the Colab GPU Torch build.
+4. Record Python, Torch/CUDA, ComfyUI/custom-node commit SHAs, pip freeze and FFmpeg/ffprobe versions in a runtime provenance manifest.
+5. Validate installation in a CPU-only/preflight environment first. The real GPU render remains the final gate after Offline, Security, Native Installation and RC acceptance.
+
+**Decision:** keep Colab runtime supply-chain acceptance OPEN. Do not mark Security complete or Production Ready based only on the root dependency audit.

@@ -201,6 +201,6 @@ Evidence: [Workflow #310](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 ### Remaining supply-chain boundary
 
-`live_worker.py` checks out ComfyUI and custom-node repositories at immutable commit SHAs and verifies model downloads by expected size and SHA-256. However, it installs each repository's `requirements.txt` dynamically; transitive package versions are not yet frozen with a lock/constraints file and hashes. The root `pip-audit` job does not cover those Colab runtime dependency sets. Keep this item open for a dedicated dependency review before the final GPU stage; do not claim the Colab runtime supply chain is fully audited.
+`live_worker.py` checks out ComfyUI and custom-node repositories at immutable commit SHAs and verifies model downloads by expected size and SHA-256. However, it installs each repository's `requirements.txt` dynamically; transitive package versions are not yet frozen with a lock/constraints file and hashes. The root `pip-audit` job does not cover those Colab runtime dependency sets. Keep this item open for a dedicated dependency review before the final GPU stage; do not claim the Colab runtime supply chain is fully audited. See [Colab Runtime Dependency Audit](COLAB_RUNTIME_DEPENDENCY_AUDIT_TH.md) for the pinned source commits and floating requirements inventory.
 
 **Exit rule:** Do not mark Phase 6.4 complete until all unchecked acceptance items are either passed with evidence or explicitly classified as non-blocking by the release reviewer.
