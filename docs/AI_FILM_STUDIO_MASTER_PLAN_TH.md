@@ -1,6 +1,6 @@
 # แผนแม่บท AI Film Studio
 > เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
-> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `46b9c4988ca30b85b24e073b3b367cd354409b43` | Workflow #304: 12/12 PASS
+> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `595c551e3a560a12517b591a678eb8109353179d` | Workflow #306: 13/13 PASS
 > หลักการ: Local-first, evidence-driven, preserve upstream, no fake product data, human approval at critical steps
 
 ## 1. วิสัยทัศน์ผลิตภัณฑ์
@@ -20,7 +20,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 
 ## 3. สถานะล่าสุดที่ยืนยันได้ — 5 ธันวาคม 2026
 
-- Workflow #304 บน commit `46b9c4988ca30b85b24e073b3b367cd354409b43` ผ่าน 12/12 jobs:
+- Workflow #306 บน commit `595c551e3a560a12517b591a678eb8109353179d` ผ่าน 12/12 jobs:
   - Windows/macOS/Ubuntu × Python 3.11/3.12: 6/6 PASS
   - Chromium Accessibility E2E: PASS
   - Chromium Backup/Restore E2E: PASS
@@ -32,6 +32,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - The checked-in Yuna representative fixture round-trips Story, screenplay, review, history, assets and an included render file on Workflow #298.
 - The synthetic 12 MiB asset/render performance fixture now measures backup, verification and restore; all 643 file hashes match after restore on Workflow #302.
 - Offline Colab notebook generation tests verify Session scoping, Drive path traversal rejection and absence of embedded Google credentials on Workflow #304.
+- Root Python dependency audit detected 42 Pillow 12.3.0 advisories, upgraded Pillow to 13.x and now reports no known vulnerabilities on Workflow #306.
 - Story proposal JSON validation errors and save/reject/approval feedback are localized and audited; primary-button hover contrast is fixed and axe-clean.
 - Restore recovery now has real subprocess-termination coverage during extraction, after moving the previous destination aside, and after promoting the new destination; ambiguous recovery states are refused without changing either copy. Workflow #289 passes 12/12 jobs.
 - Synthetic performance fixture: 512 assets + 128 renders (12 MiB), 643 archive files; create/verify and SHA-256 PASS.
@@ -39,7 +40,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - ยังไม่มีหลักฐาน Live Colab GPU H3 render หรือ RelayVSR 2×; ผู้ใช้กำหนดให้ทดสอบ GPU จริงเป็นขั้นตอนสุดท้าย
 - Source review และ axe scan ไม่ใช่ native security certification หรือ manual assistive-technology sign-off.
 
-Evidence: [Workflow #304](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599750590).
+Evidence: [Workflow #306](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47600186972).
 
 ## 4. Feature Inventory — ความสามารถเดิมที่ต้องรักษา
 สถานะในรายการนี้หมายถึงพบจาก README/Source baseline; ต้องทำ runtime verification แยกต่างหาก
