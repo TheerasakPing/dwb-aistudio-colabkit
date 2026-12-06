@@ -64,7 +64,9 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 - `tests/test_project_backup.py` now launches a real child Python process, waits until the existing destination has been renamed to the recovery sibling, terminates that process, and verifies that recovery restores the original destination data. A process-termination test stops during extraction and verifies that the original destination remains untouched; the orphaned staging folder is preserved for inspection. Another test stops immediately after the new staging directory is promoted and verifies that the new destination remains intact while the previous destination is preserved for review.
 - Additional tests create two possible recovery siblings and verify that recovery refuses the ambiguous state without changing either copy, and confirm destination names containing glob metacharacters are matched literally.
-- The first-boundary process-termination test passed on all six OS/Python matrix jobs in Workflow #285 (12/12 jobs PASS on commit `80d03c13`). Post-promotion, extraction-stage interruption, and literal-name matching tests were added afterward and are pending their own exact-HEAD CI run.
+- All recovery tests passed on the exact HEAD in Workflow #289 (12/12 jobs PASS, commit `d5f418e9e5b2570e4d693c3fb8eb88f561974101`): extraction-stage termination, termination after moving the previous destination aside, termination after promoting the new destination, ambiguous recovery refusal, and literal destination-name matching. The six OS/Python jobs cover Windows, macOS and Ubuntu with Python 3.11/3.12.
+
+Evidence: [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136).
 
 ## Acceptance checklist
 
@@ -78,7 +80,7 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - [x] Full 6-job OS/Python regression matrix passes on commit `84f5672` (workflow #217).
 - [ ] Exercise backup/restore against a representative user project copy containing Story, screenplay, assets, history and renders; never use the only copy of user data.
 - [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (cross-platform CI PASS on workflow #217).
-- [ ] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary.
+- [x] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary (Workflow #289, 12/12 PASS).
 - [ ] Benchmark backup/restore for large asset and render collections and record progress/cancellation behavior.
 - [ ] Verify launcher upgrade/rollback on actual macOS Apple Silicon and Windows user machines.
 - [ ] Reviewer signs off that project IDs, revisions, assets and selected renders survive the tested migration/restore path.
