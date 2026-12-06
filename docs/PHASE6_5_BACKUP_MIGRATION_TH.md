@@ -62,9 +62,9 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 ## Process-termination recovery regression
 
-- `tests/test_project_backup.py` now launches a real child Python process, waits until the existing destination has been renamed to the recovery sibling, terminates that process, and verifies that recovery restores the original destination data. A second process-termination test stops immediately after the new staging directory is promoted and verifies that the new destination remains intact while the previous destination is preserved for review.
+- `tests/test_project_backup.py` now launches a real child Python process, waits until the existing destination has been renamed to the recovery sibling, terminates that process, and verifies that recovery restores the original destination data. A process-termination test stops during extraction and verifies that the original destination remains untouched; the orphaned staging folder is preserved for inspection. Another test stops immediately after the new staging directory is promoted and verifies that the new destination remains intact while the previous destination is preserved for review.
 - Additional tests create two possible recovery siblings and verify that recovery refuses the ambiguous state without changing either copy, and confirm destination names containing glob metacharacters are matched literally.
-- The first-boundary process-termination test passed on all six OS/Python matrix jobs in Workflow #285 (12/12 jobs PASS on commit `80d03c13`). The post-promotion termination test and literal-name matching hardening were added afterward and are pending their own exact-HEAD CI run.
+- The first-boundary process-termination test passed on all six OS/Python matrix jobs in Workflow #285 (12/12 jobs PASS on commit `80d03c13`). Post-promotion, extraction-stage interruption, and literal-name matching tests were added afterward and are pending their own exact-HEAD CI run.
 
 ## Acceptance checklist
 
