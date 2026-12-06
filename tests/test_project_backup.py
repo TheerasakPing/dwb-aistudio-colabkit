@@ -484,6 +484,15 @@ restore_backup(backup, target, overwrite=True)
         self.assertEqual((first / "keep.txt").read_text(), "first")
         self.assertEqual((second / "keep.txt").read_text(), "second")
 
+    def test_recovery_matches_destination_names_literally(self):
+        target = self.base / "project[1]"
+        previous = self.base / ".project[1].replaced-crash"
+        previous.mkdir()
+        (previous / "keep.txt").write_text("old data")
+        result = recover_interrupted_restore(target)
+        self.assertEqual(result["status"], "previous_destination_recovered")
+        self.assertEqual((target / "keep.txt").read_text(), "old data")
+
     def test_restore_rejects_destination_symlink(self):
         self.create()
         actual = self.base / "actual"
