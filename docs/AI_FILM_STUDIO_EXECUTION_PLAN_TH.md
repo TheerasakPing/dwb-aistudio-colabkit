@@ -1,6 +1,6 @@
 # แผนดำเนินงานและตรวจรับฉบับปฏิบัติการ — DWB AI Film Studio
 
-วันที่ตรวจสอบ: 2026-12-05  
+วันที่ตรวจสอบ: 2026-12-06  
 Repository: `TheerasakPing/dwb-aistudio-colabkit`  
 Branch พัฒนา: `dev`  
 Baseline: `main` (ห้ามแก้โดยตรง)  
@@ -186,7 +186,7 @@ Phase 3 เป็น integration gate แยกจาก Phase 6 และต้
 - [x] ทดสอบ queued cancellation และ running cancellation
 - [x] ทดสอบ ambiguous result receipt โดยไม่ dispatch ซ้ำอัตโนมัติ
 - [x] ทดสอบ restart รอบ enqueue, claim/running และ result receipt; published request ที่ผลไม่แน่ชัดต้องไม่ dispatch ซ้ำ
-- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [x] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #289
+- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [x] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #297
 
 Exit: queue job lifecycle ถูกต้องหลัง restart; ไม่มี duplicate render โดยไม่ตั้งใจ; retry/cancel state ตรวจสอบย้อนกลับได้
 
@@ -225,7 +225,7 @@ Runbook: [COLAB_GPU_INTEGRATION_RUNBOOK_TH.md](COLAB_GPU_INTEGRATION_RUNBOOK_TH.
 ## 6. Release checklist — Definition of Done
 
 ถือว่าโครงการพร้อม Release เมื่อครบทุกข้อ:
-- [ ] CI 6/6 PASS บน exact HEAD (Workflow #297)
+- [x] CI 6/6 OS/Python matrix jobs และ 12/12 total workflow jobs PASS บน exact HEAD (Workflow #297)
 - [ ] Accessibility browser + keyboard + screen-reader review ผ่าน
 - [ ] Localization Thai/English ครบทุก workspace
 - [ ] Performance และ security review ผ่าน
