@@ -76,9 +76,11 @@ Evidence: [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - [x] Existing destinations are protected; explicit overwrite preserves the previous destination.
 - [x] Backup-first manifest migration and guarded rollback are implemented.
 - [x] Focused backup, HTTP and migration regression tests exist.
+- [x] Round-trip the checked-in Yuna representative project fixture with Story, screenplay, review data, history, assets and an included render file; compare source and restored bytes.
 - [x] Chromium backup/restore E2E passes on commit `8c061016` (workflow #257).
 - [x] Full 6-job OS/Python regression matrix passes on commit `84f5672` (workflow #217).
-- [ ] Exercise backup/restore against a representative user project copy containing Story, screenplay, assets, history and renders; never use the only copy of user data.
+- [x] Exercise backup/restore against the checked-in representative Yuna project fixture containing Story, screenplay, assets, history and renders.
+- [ ] If target-machine acceptance requires it, repeat against a sanitized copy of a real user project; never use the only copy of user data.
 - [x] Inject an exception at the staging-to-destination promotion boundary and verify the previous destination is restored with no orphan staging/replaced folders (cross-platform CI PASS on workflow #217).
 - [x] Verify recovery after extraction-stage interruption and real process termination at each promotion boundary (Workflow #289, 12/12 PASS).
 - [ ] Benchmark backup/restore for large asset and render collections and record progress/cancellation behavior.
