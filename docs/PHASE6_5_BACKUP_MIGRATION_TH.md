@@ -13,6 +13,10 @@ Branch: `dev`
 Backup coverage includes canonical project files, history, assets and optional renders. The manifest records per-file size and SHA-256. A pending transaction blocks backup rather than capturing an ambiguous state.
 
 ### Restore safety
+- Restore now performs a conservative recovery check before starting a new restore. If a process died after moving the old destination aside but before promoting the staging directory, exactly one sibling `.replaced-*` directory is restored to the original destination.
+- If multiple previous-destination candidates exist, recovery stops without changing files and requires manual review; it never guesses which copy is authoritative.
+- An orphaned staging directory is preserved for inspection rather than silently deleted during recovery.
+
 
 - Verify archive format, manifest, file sizes and SHA-256 checksums before promotion.
 - Reject path traversal, absolute paths, Windows ADS/reserved names, duplicate/case-colliding paths, file/directory collisions, symlinks and special files.
@@ -55,6 +59,12 @@ Backup coverage includes canonical project files, history, assets and optional r
 - The cross-platform matrix includes Windows, macOS and Ubuntu with Python 3.11 and 3.12. The promotion-interruption regression test is included in that matrix.
 
 Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
+
+## Process-termination recovery regression
+
+- `tests/test_project_backup.py` now launches a real child Python process, waits until the existing destination has been renamed to the recovery sibling, terminates that process, and verifies that recovery restores the original destination data.
+- A second test creates two possible recovery siblings and verifies that recovery refuses the ambiguous state without changing either copy.
+- These tests exercise process termination rather than only an injected Python exception; CI evidence is pending for the new commit.
 
 ## Acceptance checklist
 
