@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `a74e51c6c037c0c1ef129d9689592e0625063870` (workflow #283)  
+Latest verified code/CI snapshot: `d5f418e9e5b2570e4d693c3fb8eb88f561974101` (workflow #289)  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -13,7 +13,7 @@ Latest verified code/CI snapshot: `a74e51c6c037c0c1ef129d9689592e0625063870` (wo
 | 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #217 verifies skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog, responsive checks and axe WCAG 2.0/2.1/2.2 A/AA with zero violations. Manual VoiceOver/NVDA and full keyboard-only review remain. |
 | 6.3 Thai / English Localization | 30 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 30 surfaces, including nested Story/Bible forms, AI Provider generation, Live Colab, Drive, folder picker, Cut and Backup dialogs. Beat edit, proposal detail/review, remaining dynamic states and Thai linguistic review remain. |
 | 6.4 Performance & Security | Automated checks and 12 MiB asset stress PASS; phase remains open | Workflow #217: 1,000-shot catalog, 8-worker/32-request test, 512-asset/128-render backup+SHA-256 verification PASS. Source review confirms loopback server and bounded no-shell FFmpeg execution. Multi-GB and native OS review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
-| 6.5 Backup / Migration / Upgrade | Browser E2E and cross-platform matrix PASS; phase remains open | Workflow #217 creates a project, backs up, verifies SHA-256, restores isolated copy and compares source/restore while preserving original. Native upgrade/rollback, representative project and process-kill recovery remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
+| 6.5 Backup / Migration / Upgrade | Browser E2E and cross-platform matrix PASS; phase remains open | Workflow #217 creates a project, backs up, verifies SHA-256, restores isolated copy and compares source/restore while preserving original. Native upgrade/rollback, representative user-project acceptance and large-archive progress/cancellation remain; process-kill recovery is now covered by cross-platform CI. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
 | 6.6 Production Packaging & Release | Packaging foundation implemented; release blocked | Versioned source package and SHA-256 manifest/sidecar are built in CI. Native clean install, upgrade, rollback, human reviews and final sign-off remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
 
 ## Verified CI snapshot
@@ -30,7 +30,7 @@ Workflow run #217 tested commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 
 **12/12 workflow jobs PASS on the same exact commit**, including portable package builds on Windows, macOS and Ubuntu. This is an offline/CI acceptance snapshot, not native desktop installation acceptance and not Colab GPU production acceptance.
 
-Evidence: [Workflow #283](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050).
+Evidence: [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136).
 
 ## Changes made during the current continuation
 
@@ -39,8 +39,9 @@ Evidence: [Workflow #283](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - `f682c939f0783f9cdc0e4375ad750fb5fe2c47e4` — Phase 6.5 backup/migration acceptance report.
 - `83586ae2ee83f0101e80063640164229ead8ccf7` / `56287c0704cad1ccf07891caf1f27dd0d18e40a2` — exclude local workspace data/secrets from source packages and add path-policy tests.
 - `ba01b96fd3efbfffca80b830d3013673a0cf917f` — return the Cut Editor audio-track registry JSON response; `8c0610168a33c4fab651231d57a0be481748f491` — make the route regression assertion portable across Windows path canonicalization.
+- `ca523a7c` / `80d03c13` / `c9e199b5` / `53296f99` / `6729d2a8` / `d5f418e9` — conservative interrupted-restore recovery, real subprocess termination tests at extraction and both promotion boundaries, ambiguous-state refusal, and literal path matching; exact-HEAD Workflow #289 PASS.
 
-The audio-tracks API response fix, Cut Editor initial-load checks and cross-platform regression tests are covered by Workflow #283 on the exact HEAD.
+The audio-tracks API response fix and Cut Editor initial-load checks are covered by Workflow #283. Crash-safe restore recovery, extraction interruption and both promotion boundaries are covered by Workflow #289 on the exact HEAD.
 
 ## Remaining work, ordered
 
@@ -49,7 +50,7 @@ The audio-tracks API response fix, Cut Editor initial-load checks and cross-plat
 3. Complete large-asset/multi-GB render, progress/cancellation and sustained performance measurements; set budgets from target-machine evidence.
 4. Finish native macOS/Windows security and dependency/supply-chain review.
 5. Exercise Backup/Restore/Migration against a representative project copy with Story, screenplay, assets, history and renders.
-6. Test extraction interruption and real process termination at each restore boundary; verify progress/cancel-safe behavior.
+6. [x] Test extraction interruption and real process termination at both restore promotion boundaries; verify original/new destination preservation. Large-archive progress/cancellation remains a separate open item.
 7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
 8. Complete Release Candidate packaging, release docs, known limitations and reviewer sign-off.
 9. Complete Queue 2.0 and final offline Production Engine readiness review.
