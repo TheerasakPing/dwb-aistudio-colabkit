@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code/CI snapshot on `dev`: `a74e51c6c037c0c1ef129d9689592e0625063870` (Workflow #283)
+- Latest verified code/CI snapshot on `dev`: `d5f418e9e5b2570e4d693c3fb8eb88f561974101` (Workflow #289)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,7 +30,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #283, commit `8c061016`:
+Workflow #289, commit `d5f418e9e5b2570e4d693c3fb8eb88f561974101`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
@@ -39,7 +39,7 @@ Workflow #283, commit `8c061016`:
 - Real-example + synthetic asset/render performance smoke: PASS
 - Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
@@ -148,8 +148,8 @@ Exit: performance budgets มีหลักฐาน, large-asset stress tests 
 - [x] Full 6-job OS/Python matrix PASS บน commit `84f5672` (Workflow #217)
 - [ ] ทดสอบกับสำเนา project representative ที่มี Story, screenplay, assets, history และ renders
 - [x] มี test exception ที่ staging-to-destination promotion boundary
-- [ ] ทดสอบ process termination จริงในแต่ละ promotion boundary และ recovery
-- [ ] ทดสอบ extraction interruption และ cleanup ของ staging/replaced folders
+- [x] ทดสอบ process termination จริงในแต่ละ promotion boundary และ recovery (Workflow #289, 12/12 PASS)
+- [x] ทดสอบ extraction interruption; ยืนยันต้นฉบับไม่เปลี่ยนและ staging ที่ค้างถูกเก็บไว้เพื่อตรวจสอบ (Workflow #289)
 - [ ] วัด backup/restore large assets และ renders พร้อม progress/cancel behavior
 - [ ] ยืนยัน project IDs, revisions, assets, selected takes/renders และ manifests หลัง restore/migration
 - [ ] ทดสอบ upgrade/rollback ของ launcher บนเครื่อง macOS Apple Silicon และ Windows จริง
@@ -186,7 +186,7 @@ Phase 3 เป็น integration gate แยกจาก Phase 6 และต้
 - [x] ทดสอบ queued cancellation และ running cancellation
 - [x] ทดสอบ ambiguous result receipt โดยไม่ dispatch ซ้ำอัตโนมัติ
 - [x] ทดสอบ restart รอบ enqueue, claim/running และ result receipt; published request ที่ผลไม่แน่ชัดต้องไม่ dispatch ซ้ำ
-- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [ ] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #283
+- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [x] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #289
 
 Exit: queue job lifecycle ถูกต้องหลัง restart; ไม่มี duplicate render โดยไม่ตั้งใจ; retry/cancel state ตรวจสอบย้อนกลับได้
 
@@ -225,11 +225,11 @@ Runbook: [COLAB_GPU_INTEGRATION_RUNBOOK_TH.md](COLAB_GPU_INTEGRATION_RUNBOOK_TH.
 ## 6. Release checklist — Definition of Done
 
 ถือว่าโครงการพร้อม Release เมื่อครบทุกข้อ:
-- [ ] CI 6/6 PASS บน exact HEAD (Workflow #283)
+- [ ] CI 6/6 PASS บน exact HEAD (Workflow #289)
 - [ ] Accessibility browser + keyboard + screen-reader review ผ่าน
 - [ ] Localization Thai/English ครบทุก workspace
 - [ ] Performance และ security review ผ่าน
-- [ ] Backup/restore/migration/interruption recovery ผ่าน
+- [ ] Backup/restore/migration ผ่าน; interruption recovery tests PASS on Workflow #289, native upgrade/rollback and representative user-project acceptance remain
 - [ ] macOS Apple Silicon clean install/upgrade/rollback ผ่าน
 - [ ] Windows clean install/upgrade/rollback ผ่าน
 - [ ] Portable package/checksum verified
