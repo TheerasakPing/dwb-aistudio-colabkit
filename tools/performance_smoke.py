@@ -26,6 +26,7 @@ if not (ROOT / "app.py").is_file():
 sys.path.insert(0, str(ROOT))
 
 import app
+import dwb
 import project_backup
 EXAMPLES = ("yuna", "second-verse")
 
@@ -196,7 +197,10 @@ def main():
             assets_dir.mkdir()
             renders_dir.mkdir()
             (stress_root / "shots.json").write_text(
-                json.dumps({"version": 1, "title": "Synthetic asset stress fixture", "shots": []}),
+                json.dumps({
+                    "version": 1, "target": dwb.DEFAULT_TARGET,
+                    "title": "Synthetic asset stress fixture", "shots": [],
+                }),
                 encoding="utf-8",
             )
             (stress_root / "SCRIPT.md").write_text("# Synthetic asset stress fixture\n", encoding="utf-8")
