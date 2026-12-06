@@ -62,9 +62,9 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 
 ## Process-termination recovery regression
 
-- `tests/test_project_backup.py` now launches a real child Python process, waits until the existing destination has been renamed to the recovery sibling, terminates that process, and verifies that recovery restores the original destination data.
-- A second test creates two possible recovery siblings and verifies that recovery refuses the ambiguous state without changing either copy.
-- These tests exercise process termination rather than only an injected Python exception; CI evidence is pending for the new commit.
+- `tests/test_project_backup.py` now launches a real child Python process, waits until the existing destination has been renamed to the recovery sibling, terminates that process, and verifies that recovery restores the original destination data. A second process-termination test stops immediately after the new staging directory is promoted and verifies that the new destination remains intact while the previous destination is preserved for review.
+- Additional tests create two possible recovery siblings and verify that recovery refuses the ambiguous state without changing either copy, and confirm destination names containing glob metacharacters are matched literally.
+- These tests exercise process termination rather than only an injected Python exception; CI evidence is pending for the latest recovery-test commits.
 
 ## Acceptance checklist
 
