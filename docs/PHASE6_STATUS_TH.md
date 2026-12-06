@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `8c061016` (workflow #257)  
+Latest verified code/CI snapshot: `a74e51c6c037c0c1ef129d9689592e0625063870` (workflow #283)  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -11,7 +11,7 @@ Latest verified code/CI snapshot: `8c061016` (workflow #257)
 |---|---|---|
 | 6.1 Runtime Diagnostics | Implemented; automated local HTTP tests reported passing | Still needs complete browser/OS release verification |
 | 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #217 verifies skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog, responsive checks and axe WCAG 2.0/2.1/2.2 A/AA with zero violations. Manual VoiceOver/NVDA and full keyboard-only review remain. |
-| 6.3 Thai / English Localization | 28 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 28 surfaces, including nested Story/Bible forms, AI Provider generation, Live Colab, Drive, folder picker, Cut and Backup dialogs. Beat edit, proposal detail/review, remaining dynamic states and Thai linguistic review remain. |
+| 6.3 Thai / English Localization | 30 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 30 surfaces, including nested Story/Bible forms, AI Provider generation, Live Colab, Drive, folder picker, Cut and Backup dialogs. Beat edit, proposal detail/review, remaining dynamic states and Thai linguistic review remain. |
 | 6.4 Performance & Security | Automated checks and 12 MiB asset stress PASS; phase remains open | Workflow #217: 1,000-shot catalog, 8-worker/32-request test, 512-asset/128-render backup+SHA-256 verification PASS. Source review confirms loopback server and bounded no-shell FFmpeg execution. Multi-GB and native OS review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
 | 6.5 Backup / Migration / Upgrade | Browser E2E and cross-platform matrix PASS; phase remains open | Workflow #217 creates a project, backs up, verifies SHA-256, restores isolated copy and compares source/restore while preserving original. Native upgrade/rollback, representative project and process-kill recovery remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
 | 6.6 Production Packaging & Release | Packaging foundation implemented; release blocked | Versioned source package and SHA-256 manifest/sidecar are built in CI. Native clean install, upgrade, rollback, human reviews and final sign-off remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
@@ -30,7 +30,7 @@ Workflow run #217 tested commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 
 **12/12 workflow jobs PASS on the same exact commit**, including portable package builds on Windows, macOS and Ubuntu. This is an offline/CI acceptance snapshot, not native desktop installation acceptance and not Colab GPU production acceptance.
 
-Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47536229676).
+Evidence: [Workflow #283](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050).
 
 ## Changes made during the current continuation
 
@@ -40,7 +40,7 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - `83586ae2ee83f0101e80063640164229ead8ccf7` / `56287c0704cad1ccf07891caf1f27dd0d18e40a2` — exclude local workspace data/secrets from source packages and add path-policy tests.
 - `ba01b96fd3efbfffca80b830d3013673a0cf917f` — return the Cut Editor audio-track registry JSON response; `8c0610168a33c4fab651231d57a0be481748f491` — make the route regression assertion portable across Windows path canonicalization.
 
-The audio-tracks API response fix and cross-platform path-normalized regression test are covered by Workflow #257 on the exact HEAD.
+The audio-tracks API response fix, Cut Editor initial-load checks and cross-platform regression tests are covered by Workflow #283 on the exact HEAD.
 
 ## Remaining work, ordered
 
