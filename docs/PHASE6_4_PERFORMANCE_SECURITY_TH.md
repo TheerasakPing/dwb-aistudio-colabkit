@@ -163,7 +163,7 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 ## Residual limitations
 
 - Automated image tests are focused hardening, not a security certification of Pillow or every decoder.
-- The performance smoke currently profiles the checked-in examples, not multi-GB user projects or sustained concurrent use.
+- The performance smoke profiles checked-in examples plus a 12 MiB synthetic asset/render backup + restore fixture; it does not certify multi-GB user projects, sustained concurrent use, progress/cancellation or target-machine SLOs.
 - GitHub-hosted runners do not replace measurements on the user's actual macOS/Windows hardware.
 - A passing axe scan does not replace manual keyboard and screen-reader review.
 
