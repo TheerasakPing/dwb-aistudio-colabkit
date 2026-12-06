@@ -104,6 +104,20 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - GitHub Actions: run `46226681697` พบ Windows Python 3.11/3.12 fail ที่ test fixture timestamp; แก้แล้วใน commit `c718a8cd8f4179f109d39295d7d97aff2e311ba7`; run `46227027250` กำลังตรวจใหม่ (ห้ามนับว่าผ่านจนกว่าจะ completed/success)
 - Real-browser E2E: Chromium / Playwright — Story create/approve/reject, Asset upload/registry/search/preview และ Generation Manifest view จาก fixture ที่ระบุชัดว่าไม่ใช่ GPU run PASS, zero browser errors
 
+## Offline Colab notebook preflight — Workflow #304
+
+Exact commit: `46b9c4988ca30b85b24e073b3b367cd354409b43`; Workflow #304 completed 12/12 jobs PASS across Windows, macOS and Ubuntu with Python 3.11/3.12.
+
+New `tests/test_live_notebook.py` coverage verifies:
+- Generated notebook metadata is scoped to the project and current 32-hex Session ID.
+- Drive folder paths reject traversal and unsafe components.
+- Notebook explicitly mounts Drive and passes the current Session ID / configured relative folder to the Worker.
+- No Google API keys, access tokens, refresh tokens or Cookie headers are embedded in generated notebook source.
+
+Evidence: [Workflow #304](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599750590).
+
+This remains offline generation/security validation only. It does not mount Google Drive, connect to Colab, detect a real GPU, download H3/RelayVSR weights or execute a render. The user-approved live GPU run remains the final Phase 3 gate.
+
 ## 7. ขั้นตอนทดสอบ Colab จริง
 
 - Runbook: [`COLAB_GPU_INTEGRATION_RUNBOOK_TH.md`](COLAB_GPU_INTEGRATION_RUNBOOK_TH.md)
