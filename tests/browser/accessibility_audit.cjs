@@ -540,7 +540,15 @@ async function scan(page, label) {
       await page.locator('#newStoryProposal').click();
       await page.locator('#f-proposalTitle').fill('E2E Story Proposal');
       await page.locator('#f-proposalRationale').fill('A concise rationale for the proposed logline.');
-      await page.locator('#proposalValue').fill('A new logline for the temporary story.');
+      await page.locator('#proposalTarget').selectOption('story.themes');
+      await page.locator('#proposalValue').fill('not-json');
+      await page.locator('#formActions button[type="submit"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('#error')?.textContent.trim() === 'This field must contain valid JSON',
+        null, { timeout: 10000 });
+      await auditUntranslatedThai(page, 'story-proposal-json-validation-en');
+      await scan(page, 'story-proposal-json-validation-en');
+      await page.locator('#proposalValue').fill('["Mystery"]');
       await page.locator('#formActions button[type="submit"]').click();
       await page.locator('#editor').waitFor({ state: 'hidden' });
       await page.waitForFunction(() =>
@@ -656,7 +664,7 @@ async function scan(page, label) {
         'timeline dialog opens and closes with keyboard',
         'nested Story/Bible dialogs move focus in and restore focus to invoking controls',
         'AI Provider generation form is audited without sending a generation request',
-        '31 workspace/dialog/toast surfaces have no untranslated Thai UI text or attributes, including disposable Story Beat edit, proposal detail and rejection feedback',
+        '32 workspace/dialog/toast/error surfaces have no untranslated Thai UI text or attributes, including Story Beat edit, proposal validation, detail and rejection feedback',
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,
