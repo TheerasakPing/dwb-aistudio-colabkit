@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -96,6 +97,66 @@ exit 0
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue((root / ".venv-legacy" / "bin" / "python").is_file())
             self.assertTrue((root / ".venv" / "bin" / "python").is_file())
+
+    @unittest.skipUnless(os.name == "nt", "Windows CMD launcher integration test")
+    def test_windows_launcher_preserves_incompatible_venv_before_recreating(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            launcher = root / "Open-Board.cmd"
+            shutil.copy2(ROOT / "Open-Board.cmd", launcher)
+
+            old_venv = root / ".venv"
+            old_python = old_venv / "Scripts" / "python.exe"
+            old_python.parent.mkdir(parents=True)
+            shutil.copy2(sys.executable, old_python)
+            (old_venv / "pyvenv.cfg").write_text(
+                f"home = {Path(sys.executable).parent}\n"
+                "include-system-site-packages = false\n"
+                f"version = {sys.version.split()[0]}\n",
+                encoding="utf-8",
+            )
+            site_packages = old_venv / "Lib" / "site-packages"
+            site_packages.mkdir(parents=True)
+            (site_packages / "sitecustomize.py").write_text(
+                "import sys\nsys.version_info = (3, 9, 0)\n",
+                encoding="utf-8",
+            )
+
+            previous_backup = root / ".venv-legacy"
+            previous_backup.mkdir()
+            marker = previous_backup / "preserve-me.txt"
+            marker.write_text("previous backup must survive", encoding="utf-8")
+            (root / "requirements.txt").write_text("pip>=1\n", encoding="utf-8")
+            (root / "app.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
+
+            environment = os.environ.copy()
+            environment["PIP_NO_INDEX"] = "1"
+            result = subprocess.run(
+                ["cmd.exe", "/d", "/c", str(launcher)],
+                cwd=root,
+                env=environment,
+                capture_output=True,
+                text=True,
+                stdin=subprocess.DEVNULL,
+                timeout=120,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            legacy_envs = list(root.glob(".venv-legacy-*"))
+            self.assertEqual(len(legacy_envs), 1)
+            self.assertTrue((legacy_envs[0] / "Scripts" / "python.exe").is_file())
+            self.assertTrue((legacy_envs[0] / "Lib" / "site-packages" / "sitecustomize.py").is_file())
+            self.assertEqual(marker.read_text(encoding="utf-8"), "previous backup must survive")
+
+            new_python = root / ".venv" / "Scripts" / "python.exe"
+            self.assertTrue(new_python.is_file())
+            version_check = subprocess.run(
+                [str(new_python), "-c", "import sys; assert sys.version_info >= (3, 10)"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(version_check.returncode, 0, version_check.stdout + version_check.stderr)
 
     def test_shell_launchers_have_valid_syntax(self):
         bash = shutil.which("bash")
