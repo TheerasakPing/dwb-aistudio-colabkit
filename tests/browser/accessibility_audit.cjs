@@ -543,6 +543,11 @@ async function scan(page, label) {
       await page.locator('#proposalValue').fill('A new logline for the temporary story.');
       await page.locator('#formActions button[type="submit"]').click();
       await page.locator('#editor').waitFor({ state: 'hidden' });
+      await page.locator('#message').waitFor({ state: 'visible', timeout: 10000 });
+      const proposalSavedToast = (await page.locator('#message').innerText()).trim();
+      if (proposalSavedToast !== 'Suggestion saved — the original Story is unchanged') {
+        throw new Error('Story proposal save feedback was not localized: ' + proposalSavedToast);
+      }
 
       await page.locator('#storyAssistant').click();
       await page.locator('[data-proposal]').first().click();
@@ -551,8 +556,15 @@ async function scan(page, label) {
         null, { timeout: 10000 });
       await auditUntranslatedThai(page, 'story-proposal-detail-en');
       await scan(page, 'story-proposal-detail-en');
-      await page.keyboard.press('Escape');
+      await page.locator('#rejectStoryProposal').click();
       await page.locator('#editor').waitFor({ state: 'hidden' });
+      await page.locator('#message').waitFor({ state: 'visible', timeout: 10000 });
+      const proposalRejectedToast = (await page.locator('#message').innerText()).trim();
+      if (proposalRejectedToast !== 'Suggestion rejected — the Story is unchanged') {
+        throw new Error('Story proposal rejection feedback was not localized: ' + proposalRejectedToast);
+      }
+      await auditUntranslatedThai(page, 'story-proposal-rejection-toast-en');
+      await scan(page, 'story-proposal-rejection-toast-en');
     }
 
     const cutResponsePromise = page.waitForResponse(response =>
@@ -648,7 +660,7 @@ async function scan(page, label) {
         'timeline dialog opens and closes with keyboard',
         'nested Story/Bible dialogs move focus in and restore focus to invoking controls',
         'AI Provider generation form is audited without sending a generation request',
-        '30 workspace/dialog surfaces have no untranslated Thai UI text or attributes, including disposable Story Beat edit and proposal detail forms',
+        '31 workspace/dialog/toast surfaces have no untranslated Thai UI text or attributes, including disposable Story Beat edit, proposal detail and rejection feedback',
         'axe WCAG 2.0/2.1/2.2 A/AA and best-practice scan has no critical/serious findings',
       ],
       violations,
