@@ -3,6 +3,7 @@ import compileall
 import hashlib
 import importlib.util
 import json
+import os
 import re
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -44,6 +45,7 @@ class ReleasePackageTests(unittest.TestCase):
 
             with zipfile.ZipFile(archive) as bundle:
                 self.assertIsNone(bundle.testzip())
+                self.assertTrue(all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in bundle.infolist()))
                 names = bundle.namelist()
                 self.assertEqual(len(names), len(set(names)), "archive contains duplicate entries")
                 for name in names:
@@ -76,6 +78,39 @@ class ReleasePackageTests(unittest.TestCase):
                     self.assertTrue(source_root.is_dir())
                     self.assertTrue(compileall.compile_dir(source_root, quiet=1),
                                     "packaged Python sources did not compile after extraction")
+
+    def test_archive_is_identical_when_git_autocrlf_differs(self):
+        archives = []
+        checksums = []
+        for autocrlf in ("false", "true"):
+            with tempfile.TemporaryDirectory(prefix="dwb-release-autocrlf-") as temporary:
+                archive = Path(temporary) / "DWB-AI-Film-Studio-autocrlf.zip"
+                environment = os.environ.copy()
+                for key in tuple(environment):
+                    if key.startswith("GIT_CONFIG_"):
+                        environment.pop(key)
+                environment.update({
+                    "GIT_CONFIG_COUNT": "1",
+                    "GIT_CONFIG_KEY_0": "core.autocrlf",
+                    "GIT_CONFIG_VALUE_0": autocrlf,
+                })
+                subprocess.run(
+                    [
+                        sys.executable, str(ROOT / "tools" / "package_release.py"),
+                        "--version", "autocrlf-test", "--output", str(archive),
+                    ],
+                    cwd=ROOT,
+                    env=environment,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                archives.append(archive.read_bytes())
+                checksums.append(archive.with_suffix(archive.suffix + ".sha256").read_text(encoding="ascii"))
+                with zipfile.ZipFile(archive) as bundle:
+                    self.assertTrue(all(info.compress_type == zipfile.ZIP_STORED for info in bundle.infolist()))
+        self.assertEqual(archives[0], archives[1], "package bytes changed with core.autocrlf")
+        self.assertEqual(checksums[0], checksums[1], "package checksum changed with core.autocrlf")
 
     def test_source_bundle_excludes_workspace_runtime_and_secrets(self):
         excluded = (

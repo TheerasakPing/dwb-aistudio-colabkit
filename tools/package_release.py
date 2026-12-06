@@ -58,8 +58,9 @@ def main():
         capture_output=True, text=True,
     ).stdout.strip()
     prefix = f"dwb-aistudio-colabkit-{args.version}/"
+    # Keep Git's raw blob line endings regardless of a Windows checkout's autocrlf setting.
     archive = subprocess.run(
-        ["git", "archive", "--format=tar", f"--prefix={prefix}", "HEAD"],
+        ["git", "-c", "core.autocrlf=false", "archive", "--format=tar", f"--prefix={prefix}", "HEAD"],
         cwd=ROOT, check=True, capture_output=True,
     ).stdout
 
@@ -68,7 +69,8 @@ def main():
     entries = []
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
         members = sorted((item for item in source.getmembers() if item.isfile()), key=lambda item: item.name)
-        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as target:
+        # Stored entries avoid zlib-version differences changing the package hash across OSes.
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as target:
             for member in members:
                 relative = PurePosixPath(member.name)
                 if relative.is_absolute() or ".." in relative.parts:
@@ -87,7 +89,7 @@ def main():
                     "mode": oct(member.mode & 0o777),
                 })
                 info = zipfile.ZipInfo(member.name)
-                info.compress_type = zipfile.ZIP_DEFLATED
+                info.compress_type = zipfile.ZIP_STORED
                 info.create_system = 3
                 info.external_attr = (stat.S_IFREG | (member.mode & 0o777)) << 16
                 target.writestr(info, data)
@@ -100,8 +102,13 @@ def main():
                 "archive_type": "portable-source",
                 "files": entries,
             }
+            # Passing a filename string to writestr() uses the current time; fix metadata explicitly.
+            manifest_info = zipfile.ZipInfo(prefix + "manifest.json")
+            manifest_info.compress_type = zipfile.ZIP_STORED
+            manifest_info.create_system = 3
+            manifest_info.external_attr = (stat.S_IFREG | 0o664) << 16
             target.writestr(
-                prefix + "manifest.json",
+                manifest_info,
                 json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
             )
 
