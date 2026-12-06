@@ -188,11 +188,22 @@ Phase 3 เป็น integration gate แยกจาก Phase 6 และต้
 - [x] ทดสอบ queued cancellation และ running cancellation
 - [x] ทดสอบ ambiguous result receipt โดยไม่ dispatch ซ้ำอัตโนมัติ
 - [x] ทดสอบ restart รอบ enqueue, claim/running และ result receipt; published request ที่ผลไม่แน่ชัดต้องไม่ dispatch ซ้ำ
-- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [x] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #297
+- [x] เพิ่ม regression tests และยืนยัน Windows/Ubuntu CI + Chromium E2E; [x] macOS Python 3.11/3.12 CI jobs completed/success on Workflow #304
 
 Exit: queue job lifecycle ถูกต้องหลัง restart; ไม่มี duplicate render โดยไม่ตั้งใจ; retry/cancel state ตรวจสอบย้อนกลับได้
 
 ### 3.2 Live Colab GPU acceptance
+
+#### Offline notebook preflight — completed before GPU
+
+- [x] Generate Notebook dynamically for the current project and Session ID.
+- [x] Reject invalid Session IDs and unsafe Drive relative paths, including traversal.
+- [x] Verify Notebook source mounts Drive and routes the current Session ID / relative folder to the Worker.
+- [x] Verify no Google API key, access token, refresh token or Cookie header is embedded in generated Notebook source.
+- [x] Windows/macOS/Ubuntu × Python 3.11/3.12 regression matrix PASS; Workflow #304 12/12.
+- [ ] Manually inspect the generated Notebook from the installed app and confirm the Drive folder mapping before approving any Colab Runtime.
+
+Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599750590.
 
 ข้อกำหนดที่ต้องให้ผู้ใช้ดำเนินการ/อนุมัติ:
 - เตรียม Google Drive for desktop และ Google Colab account
