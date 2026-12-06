@@ -146,7 +146,8 @@ Exit: performance budgets มีหลักฐาน, large-asset stress tests 
 - [x] Focused backup/restore/migration regression tests
 - [x] Chromium backup/restore E2E PASS บน commit `84f5672` (Workflow #217)
 - [x] Full 6-job OS/Python matrix PASS บน commit `84f5672` (Workflow #217)
-- [ ] ทดสอบกับสำเนา project representative ที่มี Story, screenplay, assets, history และ renders
+- [x] ทดสอบ round-trip กับ checked-in Yuna representative fixture ที่มี Story, screenplay, assets, history และ renders
+- [ ] ทดสอบกับสำเนา sanitized ของ user project บน target machine หากต้องการยืนยันข้อมูลจริง; ห้ามใช้ไฟล์ต้นฉบับเพียงชุดเดียว
 - [x] มี test exception ที่ staging-to-destination promotion boundary
 - [x] ทดสอบ process termination จริงในแต่ละ promotion boundary และ recovery (Workflow #289, 12/12 PASS)
 - [x] ทดสอบ extraction interruption; ยืนยันต้นฉบับไม่เปลี่ยนและ staging ที่ค้างถูกเก็บไว้เพื่อตรวจสอบ (Workflow #289)
