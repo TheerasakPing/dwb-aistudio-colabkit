@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `46c7afa0dea287e89a9cb5f04246fa1f88195f8f` (workflow #297)  
+Latest verified code/CI snapshot: `031afc7f55efa0ef021b4ffd035714bdcfdb71f6` (workflow #298)  
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
 ## Phase status
@@ -30,7 +30,7 @@ Workflow run #217 tested commit `84f5672e04eb5ff9854b1183bb674156b1a41e8e`:
 
 **12/12 workflow jobs PASS on the same exact commit**, including portable package builds on Windows, macOS and Ubuntu. This is an offline/CI acceptance snapshot, not native desktop installation acceptance and not Colab GPU production acceptance.
 
-Evidence: [Workflow #297](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47598735610).
+Evidence: [Workflow #298](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599026695).
 
 ## Changes made during the current continuation
 
@@ -43,6 +43,7 @@ Evidence: [Workflow #297](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - `3f75604d` / `b4148f6b` / `8d4830fe` — localize dialog/catalog validation errors, audit Story proposal JSON validation, and fix low-contrast primary-button hover; Workflow #294 12/12 PASS.
 - `f554c4ac` — remove duplicate ReportLab dependency; Workflow #295 12/12 PASS.
 - `cf466385` / `46c7afa0` — add Story proposal approval feedback audit and stabilize asynchronous save/approval waits; Workflow #297 12/12 PASS.
+- `031afc7f` — round-trip checked-in Yuna fixture including Story, screenplay, history, assets and a render file; Workflow #298 12/12 PASS.
 
 The audio-tracks API response fix and Cut Editor initial-load checks are covered by Workflow #283. Crash-safe restore recovery, extraction interruption and both promotion boundaries are covered by Workflow #289. Validation-error localization, primary-button hover contrast, and Story proposal approval feedback are covered by Workflow #297 on the exact code revision.
 
@@ -52,7 +53,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 2. Complete Thai linguistic review, mobile overflow/date/number formatting and manual screen-reader/keyboard-only review.
 3. Complete large-asset/multi-GB render, progress/cancellation and sustained performance measurements; set budgets from target-machine evidence.
 4. Finish native macOS/Windows security and dependency/supply-chain review.
-5. [x] Exercise Backup/Restore round-trip against the checked-in Yuna fixture with Story, screenplay, assets, history and renders; repeat against a sanitized real user-project copy on target hardware if needed.
+5. [x] Exercise Backup/Restore round-trip against the checked-in Yuna fixture with Story, screenplay, assets, history and renders (Workflow #298, 12/12 PASS); repeat against a sanitized real user-project copy on target hardware if needed.
 6. [x] Test extraction interruption and real process termination at both restore promotion boundaries; verify original/new destination preservation. Large-archive progress/cancellation remains a separate open item.
 7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
 8. Complete Release Candidate packaging, release docs, known limitations and reviewer sign-off.
