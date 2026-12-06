@@ -543,11 +543,9 @@ async function scan(page, label) {
       await page.locator('#proposalValue').fill('A new logline for the temporary story.');
       await page.locator('#formActions button[type="submit"]').click();
       await page.locator('#editor').waitFor({ state: 'hidden' });
-      await page.locator('#message').waitFor({ state: 'visible', timeout: 10000 });
-      const proposalSavedToast = (await page.locator('#message').innerText()).trim();
-      if (proposalSavedToast !== 'Suggestion saved — the original Story is unchanged') {
-        throw new Error('Story proposal save feedback was not localized: ' + proposalSavedToast);
-      }
+      await page.waitForFunction(() =>
+        document.querySelector('#message')?.textContent.trim() === 'Suggestion saved — the original Story is unchanged',
+        null, { timeout: 10000 });
 
       await page.locator('#storyAssistant').click();
       await page.locator('[data-proposal]').first().click();
@@ -558,11 +556,9 @@ async function scan(page, label) {
       await scan(page, 'story-proposal-detail-en');
       await page.locator('#rejectStoryProposal').click();
       await page.locator('#editor').waitFor({ state: 'hidden' });
-      await page.locator('#message').waitFor({ state: 'visible', timeout: 10000 });
-      const proposalRejectedToast = (await page.locator('#message').innerText()).trim();
-      if (proposalRejectedToast !== 'Suggestion rejected — the Story is unchanged') {
-        throw new Error('Story proposal rejection feedback was not localized: ' + proposalRejectedToast);
-      }
+      await page.waitForFunction(() =>
+        document.querySelector('#message')?.textContent.trim() === 'Suggestion rejected — the Story is unchanged',
+        null, { timeout: 10000 });
       await auditUntranslatedThai(page, 'story-proposal-rejection-toast-en');
       await scan(page, 'story-proposal-rejection-toast-en');
     }
