@@ -171,8 +171,10 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 - [ ] Review the performance artifact and define measured budgets for representative small/medium/large projects; do not infer budgets from runner timings.
 - [x] Add/verify stress tests for a synthetic 1,000-shot catalog and 8-worker / 32-request concurrent local catalog reads (CI artifact on commit `4dd56c2`).
 - [x] Add/verify a synthetic 512-asset + 128-render backup/verification stress fixture (12 MiB; commit `8e308c9`, workflow #160).
-- [x] Measure restore of the same fixture and compare exact source/restored SHA-256 across all 643 files; Project Inspector PASS (Workflow #302, 12/12 jobs).\n- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
-- [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.\n- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #306.
+- [x] Measure restore of the same fixture and compare exact source/restored SHA-256 across all 643 files; Project Inspector PASS (Workflow #302, 12/12 jobs).
+- [ ] Add/verify stress tests for multi-GB render sets and cancellation/progress on actual desktop hardware.
+- [x] Review local process/port exposure and secret/logging boundaries in source; loopback binding and bounded no-shell FFmpeg invocation verified.
+- [ ] Complete native macOS/Windows security review and review Colab ComfyUI/custom-node transitive dependencies; root requirements pip-audit is PASS on Workflow #306.
 - [ ] Obtain human review of accessibility and security findings before marking the phase complete.
 
 ## Residual limitations
@@ -181,5 +183,23 @@ Workflow #257 on commit `8c061016`: all six OS/Python regression jobs PASS; Chro
 - The performance smoke profiles checked-in examples plus a 12 MiB synthetic asset/render backup + restore fixture; it does not certify multi-GB user projects, sustained concurrent use, progress/cancellation or target-machine SLOs.
 - GitHub-hosted runners do not replace measurements on the user's actual macOS/Windows hardware.
 - A passing axe scan does not replace manual keyboard and screen-reader review.
+
+## Latest exact-HEAD security and offline evidence — 6 December 2026
+
+Commit `3bad671dd57123b6d62dceba5f8ae08bcae7a41e`, Workflow #309: **13/13 jobs PASS**.
+
+- Windows, macOS and Ubuntu × Python 3.11/3.12: PASS; 321 tests per matrix job, 320 passed and one platform-inapplicable launcher integration test was skipped (POSIX test on Windows; CMD test on macOS/Ubuntu).
+- Windows CMD launcher recovery integration passed on both Windows/Python 3.11 and 3.12.
+- Root `requirements.txt` pip-audit: PASS, no known vulnerabilities in the resolved root dependency set.
+- Chromium accessibility E2E and backup/restore E2E: PASS.
+- Portable source package and SHA-256 sidecar on Windows/macOS/Ubuntu: PASS (3/3).
+- Local offline E2E rerun with non-loopback socket connections blocked: PASS; the complete local workflow stayed on loopback.
+- Local Chromium acceptance: 33 audited UI/dialog/error surfaces, zero axe violations, zero browser errors and zero HTTP failures.
+
+Evidence: [Workflow #309](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47604602828).
+
+### Remaining supply-chain boundary
+
+`live_worker.py` checks out ComfyUI and custom-node repositories at immutable commit SHAs and verifies model downloads by expected size and SHA-256. However, it installs each repository's `requirements.txt` dynamically; transitive package versions are not yet frozen with a lock/constraints file and hashes. The root `pip-audit` job does not cover those Colab runtime dependency sets. Keep this item open for a dedicated dependency review before the final GPU stage; do not claim the Colab runtime supply chain is fully audited.
 
 **Exit rule:** Do not mark Phase 6.4 complete until all unchecked acceptance items are either passed with evidence or explicitly classified as non-blocking by the release reviewer.
