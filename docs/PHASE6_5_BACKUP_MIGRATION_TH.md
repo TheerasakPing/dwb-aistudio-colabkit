@@ -66,7 +66,7 @@ Evidence: [Workflow #257](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - Additional tests create two possible recovery siblings and verify that recovery refuses the ambiguous state without changing either copy, and confirm destination names containing glob metacharacters are matched literally.
 - All recovery tests passed on the exact HEAD in Workflow #289 (12/12 jobs PASS, commit `d5f418e9e5b2570e4d693c3fb8eb88f561974101`): extraction-stage termination, termination after moving the previous destination aside, termination after promoting the new destination, ambiguous recovery refusal, and literal destination-name matching. The six OS/Python jobs cover Windows, macOS and Ubuntu with Python 3.11/3.12.
 
-Evidence: [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136).
+Evidence: [Workflow #298](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599026695) for the representative fixture round-trip; [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136) for process-termination recovery.
 
 ## Acceptance checklist
 
@@ -76,7 +76,7 @@ Evidence: [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - [x] Existing destinations are protected; explicit overwrite preserves the previous destination.
 - [x] Backup-first manifest migration and guarded rollback are implemented.
 - [x] Focused backup, HTTP and migration regression tests exist.
-- [x] Round-trip the checked-in Yuna representative project fixture with Story, screenplay, review data, history, assets and an included render file; compare source and restored bytes.
+- [x] Round-trip the checked-in Yuna representative project fixture with Story, screenplay, review data, history, assets and an included render file; compare source and restored bytes (Workflow #298, 12/12 PASS).
 - [x] Chromium backup/restore E2E passes on commit `8c061016` (workflow #257).
 - [x] Full 6-job OS/Python regression matrix passes on commit `84f5672` (workflow #217).
 - [x] Exercise backup/restore against the checked-in representative Yuna project fixture containing Story, screenplay, assets, history and renders.
