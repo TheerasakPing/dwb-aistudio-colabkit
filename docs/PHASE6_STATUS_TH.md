@@ -59,7 +59,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 6. [x] Test extraction interruption and real process termination at both restore promotion boundaries; verify original/new destination preservation. Large-archive progress/cancellation remains a separate open item.
 7. Test clean install, existing workspace open, upgrade and rollback on actual macOS Apple Silicon and Windows machines.
 8. Complete Release Candidate packaging, release docs, known limitations and reviewer sign-off.
-9. Complete final offline Production Engine readiness review; notebook session/path/secret preflight is covered by Workflow #304.
+9. [x] Complete offline pre-GPU readiness review and document evidence in `PRE_GPU_OFFLINE_READINESS_TH.md`; live Drive/Colab/GPU and native-machine gates remain.
 10. **As the final test stage only:** user-approved live Colab GPU H3 render and RelayVSR 2× validation. Do not start GPU jobs before all preceding offline and release gates are closed.
 11. Only after the final GPU gate passes, request approval for public Production Release.
 
