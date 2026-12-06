@@ -220,6 +220,24 @@ def main():
                 1,
             )
             checked = measure(lambda: project_backup.inspect_backup(stress_archive), 1)
+            restored_root = Path(temporary) / "asset-stress-restored"
+            restored = measure(
+                lambda: project_backup.restore_backup(stress_archive, restored_root),
+                1,
+            )
+
+            def file_hashes(root):
+                return {
+                    path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                    for path in root.rglob("*") if path.is_file()
+                }
+
+            source_hashes = file_hashes(stress_root)
+            restored_hashes = file_hashes(restored_root)
+            restore_verified = (
+                restored["last_result"]["project_valid"]
+                and source_hashes == restored_hashes
+            )
             report["synthetic_asset_render_backup"] = {
                 "asset_count": asset_count,
                 "render_count": render_count,
@@ -227,11 +245,16 @@ def main():
                 "archive_bytes": stress_archive.stat().st_size,
                 "create_ms": created["max_ms"],
                 "verify_ms": checked["max_ms"],
+                "restore_ms": restored["max_ms"],
                 "files": created["last_result"].get("files"),
+                "restore_files": restored["last_result"].get("files"),
                 "verified": checked["last_result"].get("valid"),
+                "restore_verified": restore_verified,
             }
             if not report["synthetic_asset_render_backup"]["verified"]:
                 raise RuntimeError("Synthetic asset/render backup verification failed")
+            if not restore_verified:
+                raise RuntimeError("Synthetic asset/render restore did not preserve exact file hashes")
 
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
