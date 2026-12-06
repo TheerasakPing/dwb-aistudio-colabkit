@@ -21,7 +21,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ## 2. สถานะฐานที่ตรวจพบ
 
-- Latest verified code/CI snapshot on `dev`: `031afc7f55efa0ef021b4ffd035714bdcfdb71f6` (Workflow #298)
+- Latest verified code/CI snapshot on `dev`: `008fbfccd9e678dae0cd257b51292725b9528805` (Workflow #302)
 - Repository default branch คือ `main`; งานพัฒนาที่ระบุในแผนอยู่บน `dev`
 - Phase 0–2 ผ่านเกณฑ์ implementation/offline acceptance ตาม Master Plan
 - Phase 4 Review/Edit/Delivery และ Phase 5 AI Director/Multi-Agent ถูกบันทึกว่าผ่าน implementation/acceptance ใน Master Plan; ไม่เปิดทำซ้ำ เว้นแต่ regression test พบปัญหา
@@ -30,7 +30,7 @@ Baseline: `main` (ห้ามแก้โดยตรง)
 
 ### CI ล่าสุดที่ตรวจได้
 
-Workflow #298, commit `031afc7f55efa0ef021b4ffd035714bdcfdb71f6`:
+Workflow #302, commit `008fbfccd9e678dae0cd257b51292725b9528805`:
 - Windows Python 3.11 / 3.12: PASS
 - macOS Python 3.11 / 3.12: PASS
 - Ubuntu Python 3.11 / 3.12: PASS
@@ -39,7 +39,7 @@ Workflow #298, commit `031afc7f55efa0ef021b4ffd035714bdcfdb71f6`:
 - Real-example + synthetic asset/render performance smoke: PASS
 - Portable package build + checksum on Windows / macOS / Ubuntu: PASS (3/3)
 
-**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599026695
+**12/12 jobs PASS on the same exact commit.** Evidence: https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47599449372
 
 ### Root cause ที่แก้และตรวจผ่านแล้ว
 
@@ -151,7 +151,8 @@ Exit: performance budgets มีหลักฐาน, large-asset stress tests 
 - [x] มี test exception ที่ staging-to-destination promotion boundary
 - [x] ทดสอบ process termination จริงในแต่ละ promotion boundary และ recovery (Workflow #289, 12/12 PASS)
 - [x] ทดสอบ extraction interruption; ยืนยันต้นฉบับไม่เปลี่ยนและ staging ที่ค้างถูกเก็บไว้เพื่อตรวจสอบ (Workflow #289)
-- [ ] วัด backup/restore large assets และ renders พร้อม progress/cancel behavior
+- [x] วัด backup/verify/restore synthetic assets+renders 12 MiB และตรวจ SHA-256 ครบ 643 ไฟล์ (Workflow #302)
+- [ ] วัด multi-GB backup/restore พร้อม progress/cancel behavior บน target hardware
 - [ ] ยืนยัน project IDs, revisions, assets, selected takes/renders และ manifests หลัง restore/migration
 - [ ] ทดสอบ upgrade/rollback ของ launcher บนเครื่อง macOS Apple Silicon และ Windows จริง
 - [ ] Reviewer sign-off
@@ -226,7 +227,7 @@ Runbook: [COLAB_GPU_INTEGRATION_RUNBOOK_TH.md](COLAB_GPU_INTEGRATION_RUNBOOK_TH.
 ## 6. Release checklist — Definition of Done
 
 ถือว่าโครงการพร้อม Release เมื่อครบทุกข้อ:
-- [x] CI 6/6 OS/Python matrix jobs และ 12/12 total workflow jobs PASS บน exact HEAD (Workflow #298)
+- [x] CI 6/6 OS/Python matrix jobs และ 12/12 total workflow jobs PASS บน exact HEAD (Workflow #302)
 - [ ] Accessibility browser + keyboard + screen-reader review ผ่าน
 - [ ] Localization Thai/English ครบทุก workspace
 - [ ] Performance และ security review ผ่าน
