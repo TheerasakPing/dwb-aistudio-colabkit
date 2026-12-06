@@ -300,6 +300,39 @@ def inspect_backup(backup_path):
     }
 
 
+def recover_interrupted_restore(destination):
+    """Restore the previous destination if a process died during overwrite promotion.
+
+    A crash after moving the existing target aside but before promoting staging
+    leaves the target missing and one sibling .replaced-* directory. Recover
+    only that unambiguous state; never guess when multiple candidates exist.
+    """
+    candidate = Path(destination).expanduser()
+    if candidate.is_symlink() or not candidate.name or candidate.name in (".", ".."):
+        raise ValueError("Restore destination is invalid or a symlink")
+    parent = candidate.parent.resolve()
+    target = parent / candidate.name
+    if target.exists():
+        return None
+
+    replaced = sorted(parent.glob(f".{target.name}.replaced-*"))
+    replaced = [path for path in replaced if path.is_dir() and not path.is_symlink()]
+    if len(replaced) > 1:
+        raise RuntimeError(
+            "Multiple previous restore destinations need manual recovery; "
+            "no files were changed"
+        )
+    if not replaced:
+        return None
+    if target.exists():
+        raise FileExistsError("Restore destination appeared during recovery")
+    replaced[0].rename(target)
+    return {
+        "status": "previous_destination_recovered",
+        "destination": str(target),
+    }
+
+
 def restore_backup(backup_path, destination, *, overwrite=False):
     """Verify first, extract to sibling staging, then atomically promote."""
     if type(overwrite) is not bool:
@@ -313,6 +346,7 @@ def restore_backup(backup_path, destination, *, overwrite=False):
     parent = candidate.parent.resolve()
     parent.mkdir(parents=True, exist_ok=True)
     target = parent / candidate.name
+    recover_interrupted_restore(target)
     if target.exists() and not overwrite:
         raise FileExistsError("Restore destination already exists; explicit overwrite is required")
     if target.exists() and (target.is_symlink() or not target.is_dir()):
