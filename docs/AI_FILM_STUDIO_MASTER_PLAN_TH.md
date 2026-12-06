@@ -1,6 +1,6 @@
 # แผนแม่บท AI Film Studio
 > เอกสารกำหนดขอบเขตผลิตภัณฑ์ รายการฟีเจอร์ แผนพัฒนา สถาปัตยกรรม และเกณฑ์ตรวจรับ
-> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `a74e51c6c037c0c1ef129d9689592e0625063870` | Workflow #283: 12/12 PASS
+> Repository: TheerasakPing/dwb-aistudio-colabkit | Branch: dev | Latest verified snapshot: `d5f418e9e5b2570e4d693c3fb8eb88f561974101` | Workflow #289: 12/12 PASS
 > หลักการ: Local-first, evidence-driven, preserve upstream, no fake product data, human approval at critical steps
 
 ## 1. วิสัยทัศน์ผลิตภัณฑ์
@@ -20,7 +20,7 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 
 ## 3. สถานะล่าสุดที่ยืนยันได้ — 5 ธันวาคม 2026
 
-- Workflow #283 บน commit `a74e51c6c037c0c1ef129d9689592e0625063870` ผ่าน 12/12 jobs:
+- Workflow #289 บน commit `d5f418e9e5b2570e4d693c3fb8eb88f561974101` ผ่าน 12/12 jobs:
   - Windows/macOS/Ubuntu × Python 3.11/3.12: 6/6 PASS
   - Chromium Accessibility E2E: PASS
   - Chromium Backup/Restore E2E: PASS
@@ -29,12 +29,13 @@ Storyboard การผลิตวิดีโอ การตรวจ continu
 - Strict localization browser audit: 30 surfaces, zero untranslated Thai UI text/attribute nodes; locale switch reverses correctly and persists.
 - axe: 33 scans, zero violations; manual VoiceOver/NVDA and full keyboard-only review remain.
 - Backup/Restore browser E2E creates a temporary project, verifies SHA-256, restores to an isolated project and confirms the original is unchanged.
+- Restore recovery now has real subprocess-termination coverage during extraction, after moving the previous destination aside, and after promoting the new destination; ambiguous recovery states are refused without changing either copy. Workflow #289 passes 12/12 jobs.
 - Synthetic performance fixture: 512 assets + 128 renders (12 MiB), 643 archive files; create/verify and SHA-256 PASS.
 - Colab worker path hardening: strict session token, relative path validation and symlink containment; cross-platform Python matrix PASS.
 - ยังไม่มีหลักฐาน Live Colab GPU H3 render หรือ RelayVSR 2×; ผู้ใช้กำหนดให้ทดสอบ GPU จริงเป็นขั้นตอนสุดท้าย
 - Source review และ axe scan ไม่ใช่ native security certification หรือ manual assistive-technology sign-off.
 
-Evidence: [Workflow #283](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47540559050).
+Evidence: [Workflow #289](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47597821136).
 
 ## 4. Feature Inventory — ความสามารถเดิมที่ต้องรักษา
 สถานะในรายการนี้หมายถึงพบจาก README/Source baseline; ต้องทำ runtime verification แยกต่างหาก
