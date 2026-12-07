@@ -252,3 +252,18 @@ A further lifecycle review found that ComfyUI could be terminated without consis
 The Colab worker now records a runtime provenance manifest after dependency setup: Python, installed package versions, preserved Torch/CUDA package versions, pinned ComfyUI/custom-node Git revisions, and FFmpeg/ffprobe versions. This prepares verifiable runtime evidence for the eventual Colab preflight, but is not represented as a complete lockfile or security certification.
 
 Native-installation preservation coverage now includes an in-place launcher smoke test with pre-existing project/session data, SQLite state, and `.nexo` workspace metadata. The test confirms the launcher leaves those files byte-for-byte unchanged. Signed installer upgrade/rollback and macOS notarization remain outside this source-launcher acceptance and are still open.
+
+### Fresh dependency audit recheck — 7 December 2026
+
+A fresh `pip-audit` run was executed against the repository's current dependency inputs using the project's Python 3.11 environment:
+
+| Input | Result |
+|---|---|
+| Root `requirements.txt` | PASS — no known vulnerabilities found |
+| `requirements/colab/preflight-cp311-linux-x86_64/h3-non-gpu.txt` | PASS — no known vulnerabilities found |
+| `requirements/colab/preflight-cp311-linux-x86_64/relay-non-gpu.txt` | PASS — no known vulnerabilities found |
+| `requirements/colab/preflight-cp311-linux-x86_64/t4-non-gpu.txt` | PASS — no known vulnerabilities found |
+
+This is a fresh vulnerability-database recheck of the exact listed requirement inputs, not a closure of the Colab runtime supply-chain gate. The three Colab files are explicitly preflight **non-GPU** candidates; they do not include the complete GPU/runtime dependency graph, every transitive package installed by ComfyUI/custom nodes, system FFmpeg/FFprobe, or the actual Colab-resolved environment. They must not be used as a production install lock. Full runtime resolution, preservation of Colab's Torch/CUDA stack, complete transitive pinning/hash coverage, and an audit of the resulting environment remain required before Security acceptance.
+
+The local regression suite was also rerun on the current source HEAD `c4caaf75609dd40dbf1c50e53bd5e117366c06ea`: **333 tests passed, 1 platform-inapplicable test skipped, 0 failures**. GitHub Actions Offline regression run `47758934760` attempt 2 passed 13/13 jobs. Neither result certifies native signed installers or a live Colab render.
