@@ -29,7 +29,7 @@ class LiveNotebookTests(unittest.TestCase):
             self.assertIn(f"runtime-cp{python_minor}-linux-x86_64", source)
         for lock in ("h3.txt", "relay.txt", "t4.txt"):
             self.assertIn(lock, source)
-        self.assertIn("--require-hashes", (live_queue.HERE / "live_worker.py").read_text())
+        self.assertIn("--require-hashes", (live_queue.HERE / "live_worker.py").read_text(encoding="utf-8"))
         for secret_marker in ("AIzaSy", "ya29.", "access_token", "refresh_token", "Cookie:"):
             self.assertNotIn(secret_marker, source)
 
