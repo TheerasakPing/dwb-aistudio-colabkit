@@ -50,6 +50,34 @@ class LiveWorkerRuntimeConstraintTests(unittest.TestCase):
             self.assertIn("--requirement", install)
             self.assertNotIn("--upgrade", install)
 
+
+    def test_process_shutdown_terminates_and_waits_for_comfyui(self):
+        from unittest.mock import Mock
+        process = Mock()
+        process.poll.return_value = None
+        live_worker.stop_comfy_process(process)
+        process.terminate.assert_called_once_with()
+        process.wait.assert_called_once_with(timeout=10)
+        process.kill.assert_not_called()
+
+    def test_process_shutdown_kills_comfyui_after_terminate_timeout(self):
+        from unittest.mock import Mock
+        process = Mock()
+        process.poll.return_value = None
+        process.wait.side_effect = [live_worker.subprocess.TimeoutExpired("comfy", 10), 0]
+        live_worker.stop_comfy_process(process)
+        process.terminate.assert_called_once_with()
+        process.kill.assert_called_once_with()
+        self.assertEqual(process.wait.call_count, 2)
+
+    def test_process_shutdown_does_not_signal_already_exited_process(self):
+        from unittest.mock import Mock
+        process = Mock()
+        process.poll.return_value = 0
+        live_worker.stop_comfy_process(process)
+        process.terminate.assert_not_called()
+        process.wait.assert_not_called()
+
     def test_unknown_recipe_fails_before_any_checkout_or_install(self):
         with patch.object(live_worker, "checkout") as checkout:
             with self.assertRaisesRegex(ValueError, "ไม่รู้จัก Colab runtime recipe"):

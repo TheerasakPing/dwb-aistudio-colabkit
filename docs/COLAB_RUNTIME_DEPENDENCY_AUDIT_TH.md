@@ -82,3 +82,9 @@ A second source review confirmed the profile-to-source mapping:
 The worker now rejects an unknown recipe before cloning repositories or invoking pip. Pip installs are explicitly non-interactive and disable the pip version check, avoiding an unattended Colab setup hanging on an input prompt. These changes do not claim to solve the remaining floating/transitive dependency issue.
 
 Validation: focused worker path/cancellation/runtime tests **11/11 PASS**. Full suite and GitHub Actions are required again for this follow-up commit. No GPU, Colab session or model download was started.
+
+## Follow-up hardening — ComfyUI process lifecycle
+
+The worker previously called `terminate()` during failed setup and shutdown but did not always wait for the child process to exit before unmounting Drive or releasing the Colab runtime. A shared shutdown helper now requests graceful termination, waits, and escalates to `kill()` only if the process exceeds the timeout. It is used for setup failures, recipe switches and worker shutdown. Tests cover graceful exit, timeout escalation and already-exited processes.
+
+Validation: focused worker tests **14/14 PASS**. Full suite and CI are required for this follow-up commit. This is process cleanup hardening; it does not close the remaining dependency lock or GPU runtime acceptance gates.

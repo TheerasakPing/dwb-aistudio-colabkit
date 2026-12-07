@@ -67,6 +67,21 @@ def checkout(path, url, commit, constraints=None):
         subprocess.run(command,check=True)
 
 
+def stop_comfy_process(proc, timeout=10):
+    """Stop ComfyUI deterministically before switching recipes or releasing Colab."""
+    if proc is None or proc.poll() is not None:
+        return
+    try:
+        proc.terminate()
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=timeout)
+
+
 def install_comfy(recipe):
     if recipe not in (RECIPE, T4_RECIPE, relay.RECIPE):
         raise ValueError("ไม่รู้จัก Colab runtime recipe; ปฏิเสธการติดตั้ง")
@@ -142,7 +157,7 @@ def setup(report, recipe):
             return proc
         raise RuntimeError("ComfyUI ไม่พร้อมภายในห้านาที")
     except BaseException:
-        proc.terminate()
+        stop_comfy_process(proc)
         raise
 
 
@@ -330,8 +345,7 @@ def run_colab(session, relative="DWBKit", check_session=False):
         if loaded != recipe:
             report("เตรียม " + label + " · " + job["shot"])
             if proc is not None:
-                proc.terminate()
-                proc.wait(timeout=60)
+                stop_comfy_process(proc, timeout=10)
                 proc = None
             install_comfy(recipe)
             proc = setup(lambda detail: report(label+" · "+job["shot"]+" · "+detail), recipe)
@@ -375,8 +389,7 @@ def run_colab(session, relative="DWBKit", check_session=False):
     finally:
         stopped.set()
         thread.join(18)
-        if proc is not None:
-            proc.terminate()
+        stop_comfy_process(proc)
         try:
             write_json(pulse,dict(status,time=time.time()))
         finally:
