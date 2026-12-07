@@ -129,4 +129,4 @@ Using the existing project at `Movies/Test/DWBKit/examples/second-verse` and its
 
 The backup implementation deliberately does not include `live/<session-id>/session.json` (runtime session coordination data is outside the selected project backup tree). The original session marker was not modified; its SHA-256 remained `ebdfe3823154e762771235f16d69cff3935d9313446b953b51afa8b4e5cafa10`. This is an explicit scope boundary, not a full live-session snapshot.
 
-Focused local acceptance using the repository `.venv` passed **89/89 tests** across Asset Registry, Project Inspector, project backup/restore, generation manifest, live queue recovery, worker session path security and worker cancellation.
+Focused local acceptance using the repository `.venv` passed **89/89 tests** across Asset Registry, Project Inspector, project backup/restore, generation manifest, live queue recovery, worker session path security and worker cancellation. The complete local Python suite subsequently passed **337 tests with 1 platform-inapplicable skip**.
