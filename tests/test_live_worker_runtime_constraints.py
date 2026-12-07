@@ -36,6 +36,65 @@ class LiveWorkerRuntimeConstraintTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "ไม่พบ PyTorch"):
                 live_worker.write_gpu_runtime_constraints(Path(temp) / "gpu.txt")
 
+    def test_checkout_can_pin_source_without_running_upstream_pip_requirements(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "requirements.txt").write_text("unpinned-package\n", encoding="utf-8")
+            with patch.object(live_worker.subprocess, "run") as run:
+                live_worker.checkout(root, "https://example.invalid/repo.git", "a" * 40,
+                                      install_requirements=False)
+            self.assertEqual(run.call_count, 2)
+            self.assertIn("checkout", run.call_args_list[-1].args[0])
+
+    def test_all_colab_runtime_locks_are_exact_and_hash_pinned(self):
+        import re
+        root = Path(__file__).resolve().parents[1] / "requirements" / "colab"
+        for python_minor in ("311", "312"):
+            for recipe in ("h3", "relay", "t4"):
+                lock = root / f"runtime-cp{python_minor}-linux-x86_64" / f"{recipe}.txt"
+                text = lock.read_text(encoding="utf-8")
+                entries = list(re.finditer(r"(?m)^([A-Za-z0-9_.-]+)==([^\s\\]+) \\?$", text))
+                self.assertGreaterEqual(len(entries), 100, str(lock))
+                for index, entry in enumerate(entries):
+                    end = entries[index + 1].start() if index + 1 < len(entries) else len(text)
+                    block = text[entry.end():end]
+                    self.assertRegex(block, r"--hash=sha256:[0-9a-f]{64}", f"{lock}: {entry.group(1)}")
+                names = {entry.group(1).lower().replace("_", "-") for entry in entries}
+                self.assertFalse(names.intersection({"torch", "torchvision", "torchaudio", "triton"}))
+                self.assertTrue((lock.parent / "inputs" / f"{recipe}.txt").is_file())
+
+    def test_runtime_lock_uses_hashes_and_gpu_constraints(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            lock_dir = root / "requirements" / "colab" / "runtime-cp311-linux-x86_64"
+            lock_dir.mkdir(parents=True)
+            lock = lock_dir / "h3.txt"
+            lock.write_text("sample==1.2.3 --hash=sha256:" + "a" * 64 + "\n", encoding="utf-8")
+            constraints = root / "gpu-runtime.txt"
+            constraints.write_text("torch==2.7.1+cu126\n", encoding="utf-8")
+            with patch.object(live_worker.Path, "resolve", return_value=root / "live_worker.py"), \
+                 patch.object(live_worker.sys, "platform", "linux"), \
+                 patch.object(live_worker.platform, "machine", return_value="x86_64"), \
+                 patch.object(live_worker.sys, "version_info", (3, 11, 9)), \
+                 patch.object(live_worker.subprocess, "run") as run:
+                result = live_worker.install_runtime_lock(live_worker.RECIPE, constraints)
+            self.assertEqual(result, lock)
+            command = run.call_args.args[0]
+            self.assertIn("--require-hashes", command)
+            self.assertIn("--constraint", command)
+            self.assertIn(str(constraints), command)
+            self.assertIn("--requirement", command)
+            self.assertIn(str(lock), command)
+
+    def test_runtime_lock_fails_closed_on_unsupported_runtime(self):
+        with patch.object(live_worker.sys, "platform", "darwin"), \
+             patch.object(live_worker.platform, "machine", return_value="arm64"), \
+             patch.object(live_worker.sys, "version_info", (3, 12, 0)), \
+             patch.object(live_worker.subprocess, "run") as run:
+            with self.assertRaisesRegex(RuntimeError, "CPython 3.11/3.12 / Linux x86_64"):
+                live_worker.install_runtime_lock(live_worker.RECIPE, Path("gpu.txt"))
+            run.assert_not_called()
+
     def test_checkout_passes_gpu_constraints_to_upstream_requirements_install(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

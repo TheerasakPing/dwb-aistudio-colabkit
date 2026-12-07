@@ -483,6 +483,11 @@ def notebook(project, session_id, relative="DWBKit", check_session=False):
     install = "from pathlib import Path\nimport sys\nbase = Path('/content/dwbkit')\nbase.mkdir(exist_ok=True)\n"
     for name in ("live_recipe.py", "relay.py", "live_worker.py"):
         install += f"(base / {name!r}).write_text({(HERE/name).read_text(encoding='utf-8-sig')!r}, encoding='utf-8')\n"
+    for python_minor in ("311", "312"):
+        lock_dir = HERE / "requirements" / "colab" / f"runtime-cp{python_minor}-linux-x86_64"
+        install += f"lock_dir = base / 'requirements' / 'colab' / 'runtime-cp{python_minor}-linux-x86_64'\nlock_dir.mkdir(parents=True, exist_ok=True)\n"
+        for name in ("h3.txt", "relay.txt", "t4.txt"):
+            install += f"(lock_dir / {name!r}).write_text({(lock_dir/name).read_text(encoding='utf-8')!r}, encoding='utf-8')\n"
     install += "sys.path.insert(0, str(base))\nfrom live_worker import detect_gpu, run_colab"
     slug = re.sub(r"[^a-z0-9-]+","-",project.lower()).strip("-") or "project"
     title = f"dwb-colabkit-{slug}-h3-{session_id[:8]}"

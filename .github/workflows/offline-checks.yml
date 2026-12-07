@@ -75,6 +75,28 @@ jobs:
         run: pip-audit -r requirements.txt
 
 
+  colab-runtime-dependency-audit:
+    name: Colab H3 / Relay / T4 runtime lock audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pip-audit
+        run: python -m pip install --upgrade pip pip-audit
+      - name: Audit hash-locked Colab runtime dependency sets
+        run: |
+          pip-audit --no-deps --disable-pip -r requirements/colab/runtime-cp311-linux-x86_64/h3.txt
+          pip-audit --no-deps --disable-pip -r requirements/colab/runtime-cp311-linux-x86_64/relay.txt
+          pip-audit --no-deps --disable-pip -r requirements/colab/runtime-cp311-linux-x86_64/t4.txt
+          pip-audit --no-deps --disable-pip -r requirements/colab/runtime-cp312-linux-x86_64/h3.txt
+          pip-audit --no-deps --disable-pip -r requirements/colab/runtime-cp312-linux-x86_64/relay.txt
+          pip-audit --no-deps --disable-pip -r requirements/colab/runtime-cp312-linux-x86_64/t4.txt
+
+
   browser-accessibility:
     name: Chromium accessibility E2E
     runs-on: ubuntu-latest

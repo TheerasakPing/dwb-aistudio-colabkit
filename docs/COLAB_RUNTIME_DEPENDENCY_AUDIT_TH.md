@@ -94,3 +94,22 @@ Validation: focused worker tests **14/14 PASS**. Full suite and CI are required 
 After a recipe's pinned repositories and requirements have been installed, the worker now writes `/content/dwbkit/runtime-provenance.json`. The manifest records the selected recipe, Python version, installed distribution names/versions, Colab GPU stack versions, exact Git HEADs for ComfyUI/custom nodes, and FFmpeg/ffprobe version strings. This creates auditable evidence from the actual Colab environment without starting a render. It is a provenance snapshot, not a hash-locked requirements file; dependency lock and hash verification remain open.
 
 Validation: a focused test verifies the manifest structure, package versions, GPU versions and source revisions. No Colab runtime was started locally and no GPU work was performed.
+
+
+## Hash-locked per-recipe dependency sets — 7 December 2026
+
+Pinned source requirement inputs were cloned and inspected at the exact immutable commits above. New resolver outputs and their source inputs are committed under `requirements/colab/runtime-cp311-linux-x86_64/` and `requirements/colab/runtime-cp312-linux-x86_64/`:
+
+| Recipe | CPython 3.11 packages / hashes | CPython 3.12 packages / hashes |
+|---|---:|---:|
+| h3 | 104 / 2,226 | 104 / 2,220 |
+| relay | 105 / 2,228 | 105 / 2,222 |
+| t4 | 117 / 2,575 | 117 / 2,567 |
+
+The locks target CPython 3.11 and 3.12 / Linux x86_64 (`manylinux_2_28`), with a separate resolved output for each Python minor version. Every emitted distribution is pinned exactly and has SHA-256 hashes. Source requirement inputs are stored beside the generated locks to make resolution reviewable. H3 and Relay include ComfyUI plus VideoHelperSuite; T4 includes those sources plus KJNodes. T4 uses `opencv-python-headless` instead of the GUI OpenCV distribution to avoid installing two distributions that populate the same `cv2` namespace in the headless Colab runtime.
+
+`torch`, `torchvision`, `torchaudio` and `triton` are deliberately supplied by the Colab GPU runtime and are not emitted into the hash locks. Before applying a lock, the worker snapshots their installed versions, fails closed if Torch is missing, and passes those versions as pip constraints. The worker now clones the exact source revisions without invoking their floating `pip install -r requirements.txt` commands, then installs the single selected recipe lock with `pip --require-hashes`. The generated notebook carries the three recipe locks for the matching Python minor version into `/content/dwbkit`; runtime setup rejects anything other than CPython 3.11 and 3.12 / Linux x86_64.
+
+Vulnerability scan of the emitted lock entries using `pip-audit --no-deps --disable-pip`: H3, Relay and T4 each report **no known vulnerabilities found**. `--no-deps` is used because the lock is already the resolver's flattened transitive closure and includes Linux-only distributions which cannot be installed on the macOS authoring host. A dedicated Ubuntu / Python 3.11 GitHub Actions job repeats these audits. This scan does not audit the preinstalled Colab Torch/CUDA distributions; those are captured by runtime provenance and still require review against the actual Colab runtime.
+
+**Acceptance boundary:** this materially closes the previous floating Python transitive-dependency gap for the pinned source inputs, but is not yet full runtime security acceptance. The lock has not yet been installed in an actual Colab runtime; Colab's actual Python/Torch/CUDA compatibility, system FFmpeg/FFprobe provenance, native library compatibility, model/node import and real render remain unverified. The T4 OpenCV headless substitution also requires live node smoke validation. Keep Security acceptance OPEN until those checks and the remaining desktop security review are accepted.

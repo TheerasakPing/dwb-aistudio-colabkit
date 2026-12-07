@@ -2,6 +2,7 @@
 import hashlib
 import importlib.metadata
 import json
+import platform
 import re
 from pathlib import Path
 import shutil
@@ -54,12 +55,12 @@ def write_gpu_runtime_constraints(path):
     return path
 
 
-def checkout(path, url, commit, constraints=None):
+def checkout(path, url, commit, constraints=None, install_requirements=True):
     if not (path/".git").is_dir():
         subprocess.run(["git","clone","--filter=blob:none","--no-checkout",url,str(path)],check=True)
     subprocess.run(["git","-C",str(path),"checkout","--detach",commit],check=True)
     requirements = path/"requirements.txt"
-    if requirements.exists():
+    if install_requirements and requirements.exists():
         command = [sys.executable,"-m","pip","install","-q","--disable-pip-version-check","--no-input"]
         if constraints is not None:
             command.extend(["--constraint", str(constraints)])
@@ -126,21 +127,44 @@ def _distribution_exists(name):
         return False
 
 
+RUNTIME_LOCKS = {
+    RECIPE: "h3.txt",
+    T4_RECIPE: "t4.txt",
+    relay.RECIPE: "relay.txt",
+}
+
+def install_runtime_lock(recipe, constraints):
+    """Install the exact per-recipe Linux lock without replacing Colab GPU packages."""
+    if recipe not in RUNTIME_LOCKS:
+        raise ValueError("ไม่รู้จัก Colab runtime recipe; ปฏิเสธการติดตั้ง")
+    if sys.platform != "linux" or platform.machine().lower() not in ("x86_64", "amd64") or sys.version_info[:2] not in ((3, 11), (3, 12)):
+        raise RuntimeError("Runtime lock รองรับเฉพาะ CPython 3.11/3.12 / Linux x86_64; ปฏิเสธการติดตั้ง")
+    runtime_dir = Path(__file__).resolve().parent / "requirements" / "colab" / f"runtime-cp{sys.version_info[0]}{sys.version_info[1]}-linux-x86_64"
+    lock = runtime_dir / RUNTIME_LOCKS[recipe]
+    if not lock.is_file():
+        raise RuntimeError("ไม่พบ Colab runtime hash lock: " + lock.name)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check",
+                    "--no-input", "--require-hashes", "--constraint", str(constraints),
+                    "--requirement", str(lock)], check=True)
+    return lock
+
+
 def install_comfy(recipe):
     if recipe not in (RECIPE, T4_RECIPE, relay.RECIPE):
         raise ValueError("ไม่รู้จัก Colab runtime recipe; ปฏิเสธการติดตั้ง")
-    # Preserve Colab's preinstalled CUDA-enabled Torch stack across every upstream pip install.
+    # Preserve Colab's preinstalled CUDA-enabled Torch stack while applying one recipe lock.
     # Keep the tested H3 runtime while Relay uses a revision with native VSR nodes.
     commit = ("b27006af3d753e4a94cd703d9a2432b68a7e6865" if recipe == relay.RECIPE
               else "6b747c0428c343e1417219641db93a4fb7cb69ae")
     with tempfile.TemporaryDirectory(prefix="dwb-gpu-constraints-") as temporary:
         constraints = write_gpu_runtime_constraints(Path(temporary) / "gpu-runtime.txt")
-        checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", commit, constraints)
+        checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", commit, constraints, install_requirements=False)
         checkout(COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
-                 "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b", constraints)
+                 "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b", constraints, install_requirements=False)
         if recipe == T4_RECIPE:
             checkout(COMFY/"custom_nodes/ComfyUI-KJNodes",
-                     "https://github.com/kijai/ComfyUI-KJNodes.git", "60cd6bc1870db94c6eeb05fbe455147a8e91c4e9", constraints)
+                     "https://github.com/kijai/ComfyUI-KJNodes.git", "60cd6bc1870db94c6eeb05fbe455147a8e91c4e9", constraints, install_requirements=False)
+        install_runtime_lock(recipe, constraints)
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise RuntimeError("ต้องมี ffmpeg และ ffprobe ใน runtime")
     repositories = {
