@@ -60,3 +60,7 @@ python project_backup.py restore backups/my-film.zip projects/my-film-restored
 ## Distribution boundary
 
 Repository นี้แจกจ่ายเป็น Python local-server source workflow พร้อม launcher scripts; ยังไม่มี signed native installer หรือ macOS notarization package. การสร้าง GitHub Release/tag ต้องผ่าน final review และได้รับอนุมัติจากผู้ใช้ก่อน
+
+## In-place upgrade preservation acceptance
+
+The launchers do not migrate, recreate, or remove project/session data, SQLite state, `.nexo/`, backups, or render output. An offline launcher regression test now seeds an existing project session, database file, and `.nexo` workspace marker, starts the launcher with an existing compatible virtual environment, and verifies all three files remain byte-for-byte unchanged. This validates the launcher's non-destructive behavior; it does not replace a signed installer upgrade/rollback test on each target OS.

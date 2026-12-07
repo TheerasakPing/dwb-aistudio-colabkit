@@ -158,6 +158,42 @@ exit 0
             )
             self.assertEqual(version_check.returncode, 0, version_check.stdout + version_check.stderr)
 
+    @unittest.skipIf(os.name == "nt", "requires a POSIX shell interpreter")
+    def test_shell_launcher_keeps_existing_project_sessions_and_database_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            launcher = root / "Open-Board.sh"
+            launcher.write_text((ROOT / "Open-Board.sh").read_text(encoding="utf-8"), encoding="utf-8")
+            existing = {
+                root / "projects" / "active" / "session.json": '{"session":"existing"}\n',
+                root / "state.sqlite3": "existing-database-bytes\n",
+                root / ".nexo" / "workspace.json": '{"workspace":"preserve"}\n',
+            }
+            for path, content in existing.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            venv_python = root / ".venv" / "bin" / "python"
+            venv_python.parent.mkdir(parents=True)
+            venv_python.write_text("""#!/bin/sh
+if [ "$1" = "-c" ]; then exit 0; fi
+exit 0
+""", encoding="utf-8")
+            venv_python.chmod(0o755)
+            fake_bin = root / "fake-bin"
+            fake_bin.mkdir()
+            fake_python = fake_bin / "python3"
+            fake_python.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fake_python.chmod(0o755)
+            environment = os.environ.copy()
+            environment["PATH"] = str(fake_bin) + os.pathsep + environment.get("PATH", "")
+            environment["DWB_PYTHON"] = str(fake_python)
+            result = subprocess.run(["bash", str(launcher)], cwd=root, env=environment,
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for path, content in existing.items():
+                self.assertTrue(path.is_file(), f"existing user data disappeared: {path}")
+                self.assertEqual(path.read_text(encoding="utf-8"), content)
+
     def test_shell_launchers_have_valid_syntax(self):
         bash = shutil.which("bash")
         if not bash:

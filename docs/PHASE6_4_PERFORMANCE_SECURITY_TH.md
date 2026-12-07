@@ -250,3 +250,5 @@ The subsequent worker hardening also rejects unknown runtime recipes before any 
 A further lifecycle review found that ComfyUI could be terminated without consistently waiting for process exit before Colab runtime release. A shared graceful-stop/wait/kill-on-timeout helper now covers setup failure, recipe switching and shutdown. Three process-lifecycle tests pass; full regression and CI are pending.
 
 The Colab worker now records a runtime provenance manifest after dependency setup: Python, installed package versions, preserved Torch/CUDA package versions, pinned ComfyUI/custom-node Git revisions, and FFmpeg/ffprobe versions. This prepares verifiable runtime evidence for the eventual Colab preflight, but is not represented as a complete lockfile or security certification.
+
+Native-installation preservation coverage now includes an in-place launcher smoke test with pre-existing project/session data, SQLite state, and `.nexo` workspace metadata. The test confirms the launcher leaves those files byte-for-byte unchanged. Signed installer upgrade/rollback and macOS notarization remain outside this source-launcher acceptance and are still open.
