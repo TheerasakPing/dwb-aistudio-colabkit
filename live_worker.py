@@ -1,11 +1,13 @@
 """Colab-side worker. Drive carries only addresses, shot data, pictures and receipts."""
 import hashlib
+import importlib.metadata
 import json
 import re
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from urllib.request import Request, urlopen
@@ -35,24 +37,49 @@ def request(path, data=None):
         return json.load(reply)
 
 
-def checkout(path, url, commit):
+GPU_RUNTIME_PACKAGES = ("torch", "torchvision", "torchaudio", "triton")
+
+
+def write_gpu_runtime_constraints(path):
+    """Pin the already-provisioned Colab GPU stack before installing ComfyUI nodes."""
+    versions = {}
+    for name in GPU_RUNTIME_PACKAGES:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            if name == "torch":
+                raise RuntimeError("ไม่พบ PyTorch ที่ Colab จัดเตรียมไว้ ปฏิเสธการติดตั้ง dependency ที่อาจเปลี่ยน GPU runtime")
+    path = Path(path)
+    path.write_text("".join(f"{name}=={version}\n" for name, version in versions.items()), encoding="utf-8")
+    return path
+
+
+def checkout(path, url, commit, constraints=None):
     if not (path/".git").is_dir():
         subprocess.run(["git","clone","--filter=blob:none","--no-checkout",url,str(path)],check=True)
     subprocess.run(["git","-C",str(path),"checkout","--detach",commit],check=True)
-    if (path/"requirements.txt").exists():
-        subprocess.run([sys.executable,"-m","pip","install","-q","-r",str(path/"requirements.txt")],check=True)
+    requirements = path/"requirements.txt"
+    if requirements.exists():
+        command = [sys.executable,"-m","pip","install","-q"]
+        if constraints is not None:
+            command.extend(["--constraint", str(constraints)])
+        command.extend(["--requirement", str(requirements)])
+        subprocess.run(command,check=True)
 
 
 def install_comfy(recipe):
+    # Preserve Colab's preinstalled CUDA-enabled Torch stack across every upstream pip install.
     # Keep the tested H3 runtime while Relay uses a revision with native VSR nodes.
     commit = ("b27006af3d753e4a94cd703d9a2432b68a7e6865" if recipe == relay.RECIPE
               else "6b747c0428c343e1417219641db93a4fb7cb69ae")
-    checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", commit)
-    checkout(COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
-             "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b")
-    if recipe == T4_RECIPE:
-        checkout(COMFY/"custom_nodes/ComfyUI-KJNodes",
-                 "https://github.com/kijai/ComfyUI-KJNodes.git", "60cd6bc1870db94c6eeb05fbe455147a8e91c4e9")
+    with tempfile.TemporaryDirectory(prefix="dwb-gpu-constraints-") as temporary:
+        constraints = write_gpu_runtime_constraints(Path(temporary) / "gpu-runtime.txt")
+        checkout(COMFY, "https://github.com/Comfy-Org/ComfyUI.git", commit, constraints)
+        checkout(COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
+                 "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git","4ee72c065db22c9d96c2427954dc69e7b908444b", constraints)
+        if recipe == T4_RECIPE:
+            checkout(COMFY/"custom_nodes/ComfyUI-KJNodes",
+                     "https://github.com/kijai/ComfyUI-KJNodes.git", "60cd6bc1870db94c6eeb05fbe455147a8e91c4e9", constraints)
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise RuntimeError("ต้องมี ffmpeg และ ffprobe ใน runtime")
 

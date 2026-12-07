@@ -59,3 +59,15 @@ For the H3/Relay subset scans, GPU/model stack packages were deliberately exclud
 5. Validate installation in a CPU-only/preflight environment first. The real GPU render remains the final gate after Offline, Security, Native Installation and RC acceptance.
 
 **Decision:** keep Colab runtime supply-chain acceptance OPEN. Do not mark Security complete or Production Ready based only on the root dependency audit.
+
+## Follow-up hardening — 7 December 2026
+
+`live_worker.py` now snapshots the already-installed Colab versions of `torch`, `torchvision`, `torchaudio` and `triton` into a temporary pip constraints file before installing ComfyUI or custom-node requirements. Every upstream requirements install receives that constraint file. If `torch` is absent, setup fails closed instead of allowing pip to choose a new Torch build. The temporary constraints file is removed after installation and does not alter the user's Drive or project files.
+
+Validation:
+- Three focused tests cover exact preservation of installed CUDA-tagged Torch versions, fail-closed behavior when Torch is absent, and forwarding the constraints to each upstream pip install.
+- Focused worker path/cancellation/runtime tests: **9/9 PASS**.
+- Full local regression suite: **326 tests, PASS; one platform-inapplicable Windows launcher test skipped**.
+- `compileall` and `git diff --check`: PASS.
+
+Boundary remains OPEN: this prevents ComfyUI/custom-node pip installs from silently replacing the Colab-provided Torch stack, but it does not lock every other transitive dependency or provide wheel hashes. H3, Relay and T4 still require separate complete resolved lock data, vulnerability scans, and runtime provenance before security acceptance. No Colab session, GPU, model download or render was started.

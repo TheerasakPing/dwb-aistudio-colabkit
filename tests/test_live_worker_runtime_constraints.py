@@ -1,0 +1,55 @@
+"""Colab dependency installs must preserve the preinstalled GPU runtime."""
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import live_worker
+
+
+class LiveWorkerRuntimeConstraintTests(unittest.TestCase):
+    def test_constraints_pin_installed_torch_cuda_stack_without_resolving_new_versions(self):
+        versions = {
+            "torch": "2.7.1+cu126",
+            "torchvision": "0.22.1+cu126",
+            "torchaudio": "2.7.1+cu126",
+            "triton": "3.3.1",
+        }
+        def version(name):
+            if name not in versions:
+                raise live_worker.importlib.metadata.PackageNotFoundError(name)
+            return versions[name]
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            live_worker.importlib.metadata, "version", side_effect=version
+        ):
+            target = live_worker.write_gpu_runtime_constraints(Path(temp) / "gpu.txt")
+            self.assertEqual(target.read_text(encoding="utf-8"),
+                             "torch==2.7.1+cu126\ntorchvision==0.22.1+cu126\n"
+                             "torchaudio==2.7.1+cu126\ntriton==3.3.1\n")
+
+    def test_missing_torch_fails_closed_instead_of_resolving_a_new_torch_build(self):
+        def missing(name):
+            raise live_worker.importlib.metadata.PackageNotFoundError(name)
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+            live_worker.importlib.metadata, "version", side_effect=missing
+        ):
+            with self.assertRaisesRegex(RuntimeError, "ไม่พบ PyTorch"):
+                live_worker.write_gpu_runtime_constraints(Path(temp) / "gpu.txt")
+
+    def test_checkout_passes_gpu_constraints_to_upstream_requirements_install(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "requirements.txt").write_text("torch\\n", encoding="utf-8")
+            constraints = root / "gpu.txt"
+            constraints.write_text("torch==2.7.1+cu126\\n", encoding="utf-8")
+            with patch.object(live_worker.subprocess, "run") as run:
+                live_worker.checkout(root, "https://example.invalid/repo.git", "a" * 40, constraints)
+            install = run.call_args_list[-1].args[0]
+            self.assertIn("--constraint", install)
+            self.assertIn(str(constraints), install)
+            self.assertIn("--requirement", install)
+            self.assertNotIn("--upgrade", install)
+
+
+if __name__ == "__main__":
+    unittest.main()
