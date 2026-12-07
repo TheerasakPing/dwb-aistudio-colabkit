@@ -22,11 +22,14 @@ class LiveNotebookTests(unittest.TestCase):
         self.assertIn("DWBKit/Teaser", source)
         self.assertIn("drive.mount('/content/drive')", source)
         self.assertIn("check_session=True", source)
+        self.assertIn(live_queue.COLAB_RUNTIME_SOURCE_REVISION, source)
+        self.assertIn("raw.githubusercontent.com/TheerasakPing/dwb-aistudio-colabkit/", source)
+        self.assertIn("hashlib.sha256(data).hexdigest() != expected", source)
         for python_minor in ("311", "312"):
             self.assertIn(f"runtime-cp{python_minor}-linux-x86_64", source)
         for lock in ("h3.txt", "relay.txt", "t4.txt"):
             self.assertIn(lock, source)
-        self.assertIn("--require-hashes", source)
+        self.assertIn("--require-hashes", (live_queue.HERE / "live_worker.py").read_text())
         for secret_marker in ("AIzaSy", "ya29.", "access_token", "refresh_token", "Cookie:"):
             self.assertNotIn(secret_marker, source)
 

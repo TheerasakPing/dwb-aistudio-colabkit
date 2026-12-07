@@ -1,6 +1,7 @@
 """Durable manual take queue. Call these functions under the project's edit lock."""
 import os
 import hashlib
+import urllib.request
 import re
 import secrets
 import shutil
@@ -21,6 +22,7 @@ TOKEN = re.compile("[a-f0-9]{32}")
 IN_FLIGHT = {"sending", "running", "cancel_requested"}
 DEFAULT_MAX_CONCURRENT = 1
 DISPATCH_LEASE_SECONDS = 120
+COLAB_RUNTIME_SOURCE_REVISION = "6ac6ace01e9a3abb72e70990f27902b1ff9fc197"
 
 def max_concurrent():
     """Read a bounded per-process dispatch limit; default preserves serial behavior."""
@@ -480,15 +482,28 @@ def notebook(project, session_id, relative="DWBKit", check_session=False):
         raise ValueError("Invalid session")
     def cell(code):
         return dict(cell_type="code", execution_count=None, metadata={}, outputs=[], source=code.splitlines(True))
-    install = "from pathlib import Path\nimport sys\nbase = Path('/content/dwbkit')\nbase.mkdir(exist_ok=True)\n"
-    for name in ("live_recipe.py", "relay.py", "live_worker.py"):
-        install += f"(base / {name!r}).write_text({(HERE/name).read_text(encoding='utf-8-sig')!r}, encoding='utf-8')\n"
-    for python_minor in ("311", "312"):
-        lock_dir = HERE / "requirements" / "colab" / f"runtime-cp{python_minor}-linux-x86_64"
-        install += f"lock_dir = base / 'requirements' / 'colab' / 'runtime-cp{python_minor}-linux-x86_64'\nlock_dir.mkdir(parents=True, exist_ok=True)\n"
-        for name in ("h3.txt", "relay.txt", "t4.txt"):
-            install += f"(lock_dir / {name!r}).write_text({(lock_dir/name).read_text(encoding='utf-8')!r}, encoding='utf-8')\n"
-    install += "sys.path.insert(0, str(base))\nfrom live_worker import detect_gpu, run_colab"
+    source_paths = (
+        "live_recipe.py", "relay.py", "live_worker.py",
+        *(f"requirements/colab/runtime-cp{py}-linux-x86_64/{name}"
+          for py in ("311", "312") for name in ("h3.txt", "relay.txt", "t4.txt")),
+    )
+    file_hashes = {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in source_paths}
+    install = (
+        "from pathlib import Path\nimport hashlib, sys, urllib.request\n"
+        "base = Path('/content/dwbkit')\nbase.mkdir(parents=True, exist_ok=True)\n"
+        f"revision = {COLAB_RUNTIME_SOURCE_REVISION!r}\n"
+        f"file_hashes = {file_hashes!r}\n"
+        "origin = f'https://raw.githubusercontent.com/TheerasakPing/dwb-aistudio-colabkit/{revision}/'\n"
+        "for name, expected in file_hashes.items():\n"
+        "    request = urllib.request.Request(origin + name, headers={'User-Agent': 'DWB-ColabKit'})\n"
+        "    with urllib.request.urlopen(request, timeout=30) as response:\n"
+        "        data = response.read(16 * 1024 * 1024 + 1)\n"
+        "    if len(data) > 16 * 1024 * 1024 or hashlib.sha256(data).hexdigest() != expected:\n"
+        "        raise RuntimeError(f'ColabKit source integrity check failed: {name}')\n"
+        "    target = base / name\n    target.parent.mkdir(parents=True, exist_ok=True)\n"
+        "    target.write_bytes(data)\n"
+        "sys.path.insert(0, str(base))\nfrom live_worker import detect_gpu, run_colab"
+    )
     slug = re.sub(r"[^a-z0-9-]+","-",project.lower()).strip("-") or "project"
     title = f"dwb-colabkit-{slug}-h3-{session_id[:8]}"
     cells = [dict(cell_type="markdown",metadata={},source=[f"# {title}\n",
