@@ -39,9 +39,9 @@ class LiveWorkerRuntimeConstraintTests(unittest.TestCase):
     def test_checkout_passes_gpu_constraints_to_upstream_requirements_install(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "requirements.txt").write_text("torch\\n", encoding="utf-8")
+            (root / "requirements.txt").write_text("torch\n", encoding="utf-8")
             constraints = root / "gpu.txt"
-            constraints.write_text("torch==2.7.1+cu126\\n", encoding="utf-8")
+            constraints.write_text("torch==2.7.1+cu126\n", encoding="utf-8")
             with patch.object(live_worker.subprocess, "run") as run:
                 live_worker.checkout(root, "https://example.invalid/repo.git", "a" * 40, constraints)
             install = run.call_args_list[-1].args[0]
@@ -77,6 +77,31 @@ class LiveWorkerRuntimeConstraintTests(unittest.TestCase):
         live_worker.stop_comfy_process(process)
         process.terminate.assert_not_called()
         process.wait.assert_not_called()
+
+
+    def test_runtime_provenance_records_recipe_sources_and_resolved_packages(self):
+        from types import SimpleNamespace
+        with patch.object(live_worker.importlib.metadata, "distributions", return_value=[
+            SimpleNamespace(metadata={"Name": "Example_Pkg"}, version="1.2.3")
+        ]), patch.object(live_worker.importlib.metadata, "version", side_effect={
+            "torch": "2.7.1+cu126", "torchvision": "0.22.1+cu126",
+            "torchaudio": "2.7.1+cu126", "triton": "3.3.1",
+        }.get), patch.object(live_worker, "_distribution_exists", return_value=True), patch.object(
+            live_worker.subprocess, "run", side_effect=[
+                SimpleNamespace(stdout="abc123\n"),
+                SimpleNamespace(stdout="ffmpeg version 7.1\n"),
+                SimpleNamespace(stdout="ffprobe version 7.1\n"),
+            ]
+        ) as run, tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "provenance.json"
+            result = live_worker.write_runtime_provenance(
+                target, live_worker.RECIPE, {"comfyui": Path("/tmp/comfy")}
+            )
+            self.assertEqual(result["sources"], {"comfyui": "abc123"})
+            self.assertEqual(result["packages"], [("example-pkg", "1.2.3")])
+            self.assertEqual(result["gpu_runtime"]["torch"], "2.7.1+cu126")
+            self.assertTrue(target.is_file())
+            self.assertEqual(run.call_count, 3)
 
     def test_unknown_recipe_fails_before_any_checkout_or_install(self):
         with patch.object(live_worker, "checkout") as checkout:

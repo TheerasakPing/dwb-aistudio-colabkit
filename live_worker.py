@@ -82,6 +82,50 @@ def stop_comfy_process(proc, timeout=10):
         proc.wait(timeout=timeout)
 
 
+def write_runtime_provenance(path, recipe, repositories):
+    """Record the resolved Colab environment and immutable source revisions."""
+    packages = sorted(
+        ((dist.metadata.get("Name") or "").lower().replace("_", "-"), dist.version)
+        for dist in importlib.metadata.distributions()
+        if dist.metadata.get("Name")
+    )
+    sources = {}
+    for name, root in repositories.items():
+        result = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True, timeout=15,
+        )
+        sources[name] = result.stdout.strip()
+    tools = {}
+    for name in ("ffmpeg", "ffprobe"):
+        result = subprocess.run([name, "-version"], check=True, capture_output=True,
+                                text=True, timeout=15)
+        tools[name] = result.stdout.splitlines()[0] if result.stdout else "unknown"
+    payload = {
+        "schema_version": 1,
+        "recipe": recipe,
+        "python": sys.version,
+        "gpu_runtime": {
+            name: importlib.metadata.version(name)
+            for name in GPU_RUNTIME_PACKAGES
+            if _distribution_exists(name)
+        },
+        "sources": sources,
+        "tools": tools,
+        "packages": packages,
+    }
+    write_json(Path(path), payload)
+    return payload
+
+
+def _distribution_exists(name):
+    try:
+        importlib.metadata.version(name)
+        return True
+    except importlib.metadata.PackageNotFoundError:
+        return False
+
+
 def install_comfy(recipe):
     if recipe not in (RECIPE, T4_RECIPE, relay.RECIPE):
         raise ValueError("ไม่รู้จัก Colab runtime recipe; ปฏิเสธการติดตั้ง")
@@ -99,6 +143,13 @@ def install_comfy(recipe):
                      "https://github.com/kijai/ComfyUI-KJNodes.git", "60cd6bc1870db94c6eeb05fbe455147a8e91c4e9", constraints)
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
         raise RuntimeError("ต้องมี ffmpeg และ ffprobe ใน runtime")
+    repositories = {
+        "comfyui": COMFY,
+        "videohelpersuite": COMFY/"custom_nodes/ComfyUI-VideoHelperSuite",
+    }
+    if recipe == T4_RECIPE:
+        repositories["kjnodes"] = COMFY/"custom_nodes/ComfyUI-KJNodes"
+    write_runtime_provenance(COMFY.parent/"runtime-provenance.json", recipe, repositories)
 
 
 def setup(report, recipe):

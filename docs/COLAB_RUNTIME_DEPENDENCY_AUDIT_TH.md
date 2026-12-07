@@ -88,3 +88,9 @@ Validation: focused worker path/cancellation/runtime tests **11/11 PASS**. Full 
 The worker previously called `terminate()` during failed setup and shutdown but did not always wait for the child process to exit before unmounting Drive or releasing the Colab runtime. A shared shutdown helper now requests graceful termination, waits, and escalates to `kill()` only if the process exceeds the timeout. It is used for setup failures, recipe switches and worker shutdown. Tests cover graceful exit, timeout escalation and already-exited processes.
 
 Validation: focused worker tests **14/14 PASS**. Full suite and CI are required for this follow-up commit. This is process cleanup hardening; it does not close the remaining dependency lock or GPU runtime acceptance gates.
+
+## Runtime provenance capture
+
+After a recipe's pinned repositories and requirements have been installed, the worker now writes `/content/dwbkit/runtime-provenance.json`. The manifest records the selected recipe, Python version, installed distribution names/versions, Colab GPU stack versions, exact Git HEADs for ComfyUI/custom nodes, and FFmpeg/ffprobe version strings. This creates auditable evidence from the actual Colab environment without starting a render. It is a provenance snapshot, not a hash-locked requirements file; dependency lock and hash verification remain open.
+
+Validation: a focused test verifies the manifest structure, package versions, GPU versions and source revisions. No Colab runtime was started locally and no GPU work was performed.
