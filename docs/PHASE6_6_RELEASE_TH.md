@@ -107,3 +107,12 @@ Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 6. Colab GPU production render is a separate Phase 3 gate and remains the final test stage after all offline, security, native-installation and RC gates are closed and the user approves it.
 
 Do not create a public Release or claim Production Ready until all required gates above are closed.
+
+
+## Latest offline CI verification — 7 December 2026
+
+Exact HEAD `2f78dd62852a671f8ab1c4b50d49c1f6fec69a76`, Workflow #47765925778: **14/14 jobs PASS**. This includes the cross-platform Python 3.11/3.12 regression matrix, Chromium accessibility and backup/restore E2E, performance smoke, portable package jobs, root dependency audit, and the dedicated H3 / Relay / T4 hash-lock audit.
+
+Evidence: [Workflow #47765925778](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47765925778).
+
+This newer CI run does not change the native release blockers above: a signed Developer ID macOS installer and upgrade/rollback, real Windows 11 install/upgrade/rollback, native Linux acceptance, manual accessibility/linguistic review and reviewer sign-off remain outstanding.

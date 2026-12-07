@@ -2,7 +2,7 @@
 
 Repository: TheerasakPing/dwb-aistudio-colabkit  
 Working branch: `dev`  
-Latest verified code/CI snapshot: `8452e0188cf3a01673c552c8b8ac2133abbddc3a` (workflow #311)
+Latest verified code/CI snapshot: `2f78dd62852a671f8ab1c4b50d49c1f6fec69a76` (workflow #47765925778)
 
 สถานะรวม: **IN PROGRESS — NOT READY FOR PRODUCTION RELEASE**
 
@@ -13,13 +13,15 @@ Latest verified code/CI snapshot: `8452e0188cf3a01673c552c8b8ac2133abbddc3a` (wo
 | 6.1 Runtime Diagnostics | Implemented; automated local HTTP tests reported passing | Still needs complete browser/OS release verification |
 | 6.2 Accessibility | Automated Chromium acceptance PASS | Workflow #297 includes 36 axe scans with zero violations, skip-link focus/route preservation, reduced motion, Thai/English locale persistence, accessible Board name, keyboard timeline dialog and responsive checks. Manual VoiceOver/NVDA and full keyboard-only review remain. |
 | 6.3 Thai / English Localization | 33 audited surfaces PASS; phase remains open | Strict English browser audit reports zero Thai UI text/attribute nodes on 33 surfaces, including nested Story/Bible forms, AI Provider generation, Live Colab, Drive, folder picker, Cut and Backup dialogs. Story Beat edit, proposal validation/detail/save/rejection/approval states are covered; remaining dynamic notifications/tooltips, Thai linguistic review and mobile formatting remain. |
-| 6.4 Performance & Security | Offline stress and root dependency checks PASS; phase remains open | Workflow #311: 13/13 jobs, root `pip-audit` clean, offline E2E under external socket guard, Chromium accessibility/backup-restore PASS; local 2 GiB synthetic backup/restore has 0 hash mismatches and 32 MiB traced peak. Colab ComfyUI/custom-node transitive dependencies remain unpinned/un-audited; real media/progress and manual native security review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
+| 6.4 Performance & Security | Offline stress and root dependency checks PASS; phase remains open | Workflow #47765925778: 14/14 jobs PASS on exact HEAD, including H3 / Relay / T4 hash-lock audit, root dependency audit, offline regression matrix, Chromium accessibility and backup/restore E2E, performance smoke and portable packages. Local 2 GiB synthetic backup/restore has 0 hash mismatches and 32 MiB traced peak. Per-recipe hash locks now cover H3 / Relay / T4 on CPython 3.11 and 3.12, and the exact-HEAD CI lock-audit job passes. Actual Colab installation, preinstalled Torch/CUDA compatibility, FFmpeg/FFprobe provenance, node imports, real media/progress and manual native security review remain. See [Phase 6.4 report](PHASE6_4_PERFORMANCE_SECURITY_TH.md). |
 | 6.5 Backup / Migration / Upgrade | Backup/restore E2E and 2 GiB synthetic stress PASS; phase remains open | Workflow #311 Chromium backup/restore E2E; Workflow #302 verifies all 643 source/restored hashes; local 2 GiB synthetic fixture verifies 131 files with 0 mismatches. Signed native installer upgrade/rollback, representative user-project acceptance and real-media progress/cancellation remain. See [Phase 6.5 report](PHASE6_5_BACKUP_MIGRATION_TH.md). |
 | 6.6 Production Packaging & Release | Reproducible cross-platform source package PASS; release blocked | Workflow #311 builds and verifies packages/checksums on 3 OSes; inner ZIPs byte-identical across platforms (185-file manifest including the multi-GiB smoke tool). macOS exact Workflow #311 package launch/restart, isolated clean install, Workspace reopen, legacy-venv recovery and source-version upgrade/rollback PASS; Windows CMD recovery integration passes on 3.11/3.12. Real Windows 11 install, signed native installer upgrade/rollback, native Linux and final reviews remain. See [Phase 6.6 release gates](PHASE6_6_RELEASE_TH.md). |
 
 ## Latest verified CI snapshot
 
-Workflow #311 tested exact commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`:
+Workflow #47765925778 tested exact commit `2f78dd62852a671f8ab1c4b50d49c1f6fec69a76` on 7 December 2026: **14/14 jobs PASS**. The workflow includes the six OS/Python regression matrix jobs, Chromium accessibility and backup/restore E2E, real-example performance smoke, three portable-package jobs, the Colab H3 / Relay / T4 hash-lock audit, and the root Python dependency audit.
+
+Earlier Workflow #311 tested exact commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`:
 
 - Windows Python 3.11 / 3.12: PASS, including Windows CMD legacy-venv recovery integration.
 - macOS Python 3.11 / 3.12: PASS.
@@ -30,7 +32,7 @@ Workflow #311 tested exact commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`:
 - Portable source package and checksum: PASS on all three OSes.
 - All three inner source ZIPs are byte-identical; SHA-256 `77c62d48f5dae6b962bba51ad0844e522e0cda5106918aa8737df9480a40e831`; 185 manifest entries verified, including `tools/multigb_backup_smoke.py`.
 
-**13/13 workflow jobs PASS on the same exact commit.** This verifies offline CI and portable source-package integrity; it does not certify a signed native installer, Windows 11 user-machine installation, application-version rollback or Colab GPU production.
+**13/13 workflow jobs PASS on that historical exact commit. The newer exact-HEAD result is Workflow #47765925778 (14/14).** These verify offline CI and portable source-package integrity; it does not certify a signed native installer, Windows 11 user-machine installation, application-version rollback or Colab GPU production.
 
 Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482).
 
@@ -60,7 +62,7 @@ The audio-tracks API response fix and Cut Editor initial-load checks are covered
 ## Remaining work, ordered — GPU stays last
 
 1. **Offline completion:** 2 GiB synthetic backup/verify/restore passes (131 files, zero SHA-256 mismatches, 32 MiB traced peak); still validate real MP4 render sets, cancellation/progress, sustained workloads and target-machine performance budgets. Reproducible runner: `tools/multigb_backup_smoke.py`.
-2. **Security completion:** freeze or constrain and audit the transitive dependencies installed by pinned ComfyUI/custom-node repositories; complete manual macOS/Windows port, process, secrets and logging review. Fresh-resolver `pip-audit` partial scans for custom nodes and H3/Relay non-GPU subsets found no known vulnerabilities, but the GPU stack was excluded and no lockfile exists; root `pip-audit` alone does not close this item. See [Colab Runtime Dependency Audit](COLAB_RUNTIME_DEPENDENCY_AUDIT_TH.md).
+2. **Security completion:** per-recipe CPython 3.11/3.12 Linux x86_64 hash locks now exist for H3, Relay and T4; `pip-audit --no-deps --disable-pip` and the dedicated exact-HEAD CI lock-audit job pass. Complete manual macOS/Windows port, process, secrets and logging review, then install the selected lock in the actual Colab runtime and verify Python/Torch/CUDA compatibility, FFmpeg/FFprobe provenance, node imports and runtime provenance. These live checks remain open. See [Colab Runtime Dependency Audit](COLAB_RUNTIME_DEPENDENCY_AUDIT_TH.md).
 3. **Native installation:** macOS source launcher clean install/Workspace reopen/legacy-venv recovery and source-version upgrade/rollback pass in isolated workspaces; signed native installer upgrade/rollback remain. Windows CMD recovery passes in CI; perform a real Windows 11 user-machine install/upgrade/rollback. Run a native Linux launcher smoke as well.
 4. **Release Candidate:** inspect the exact Workflow #311 source-package artifacts and SHA-256 sidecars (cross-platform inner ZIP identity is now verified), perform install/restore acceptance from the candidate package, finalize release/troubleshooting/known-limitations docs and obtain reviewer sign-off. Do not create a public Release yet.
 5. **Human acceptance:** complete Thai linguistic review, mobile overflow/date/number formatting, keyboard-only navigation and VoiceOver/NVDA review.
