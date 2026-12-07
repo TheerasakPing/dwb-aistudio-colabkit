@@ -23,7 +23,7 @@ async function api(path, body) {
   const data=await r.json(); if(!r.ok) throw Error(data.error || 'เปิดข้อมูลไม่ได้'); return data;
 }
 function message(s=''){ $('message').textContent=s; if(window.getLocale?.()==='en') window.localizeUiFragment?.($('message')); $('message').hidden=!s; }
-function error(e){if($('editor').open){$('error').textContent=e.message;window.localizeUiFragment?.($('error'));}else if(document.body.classList.contains('at-home')){$('catalogMessage').textContent=e.message;window.localizeUiFragment?.($('catalogMessage'));}else message(e.message);}
+function error(e){const text=window.localizeError?.(e.message)||e.message;if($('editor').open){$('error').textContent=text;window.localizeUiFragment?.($('error'));}else if(document.body.classList.contains('at-home')){$('catalogMessage').textContent=text;window.localizeUiFragment?.($('catalogMessage'));}else message(text);}
 async function select(key){
   if(decodeURIComponent(location.hash.slice(1))!==key){location.hash=key;return;}
   document.body.classList.remove('at-home');

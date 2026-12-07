@@ -510,9 +510,15 @@
     document.querySelectorAll('dialog[open]').forEach(dialog => localizeUiFragment(dialog));
   });
   window.getLocale = () => current;
+  Object.assign(dictionaries.en, {
+    invalidJson: 'This field must contain valid JSON',
+    requiredProposalValue: 'Enter the proposed value',
+  });
   const errorKeys = {
     'ไม่พบข้อมูล': 'notFound',
     'ลำดับ Timeline ต้องมี Shot ID ครบและไม่ซ้ำ': 'timelineInvalidOrder',
+    'ฟิลด์นี้ต้องเป็น JSON ที่ถูกต้อง': 'invalidJson',
+    'กรอกข้อมูลที่เสนอใหม่': 'requiredProposalValue',
   };
   window.localizeError = message => current === 'en' && errorKeys[message] ? get(errorKeys[message]) : message;
   window.setLocale = setLocale;
