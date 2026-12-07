@@ -220,6 +220,21 @@ Commit `8452e0188cf3a01673c552c8b8ac2133abbddc3a`, Workflow #311: **13/13 jobs P
 
 Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47606339482).
 
+
+### Follow-up verification — 7 December 2026
+
+Commit `bdb429f3aa29c08e3bbb74dbe8ebeb91c63afa0a`, Workflow #47754409318: **13/13 jobs PASS**.
+
+- The preceding exact-HEAD run `fe5ba1d` exposed a real browser-audit failure in the Story proposal JSON-validation path: the Thai validation error was not routed through the English error dictionary. The error handler now calls the existing `localizeError` mapping and includes the JSON/required-value messages.
+- The full Chromium accessibility E2E now passes locally and in CI. The audit covers 33 workspace/dialog/toast/error surfaces; zero axe violations, zero browser errors, zero HTTP failures and zero untranslated Thai UI text on audited English surfaces.
+- Full local Python regression suite: 323 tests, zero failures (one platform-inapplicable test skipped on this macOS run). CI matrix and dependency audit: 13/13 jobs PASS on the exact pushed commit.
+- Local macOS arm64 performance smoke (8 repeats): HTTP catalog p50/p95 0.680/4.565 ms; 8-worker/32-request concurrent catalog p50/p95 32.198/65.488 ms; 1,000-shot catalog p50/p95 2.688/6.738 ms. Synthetic 512-asset/128-render (12 MiB) backup/verify/restore passed across all 643 files with zero missing/hash mismatches; create/verify/restore 426.653/76.822/178.366 ms; traced Python peak 5,042,243 bytes.
+- These measurements are recorded as a local comparison baseline only. They do not define cross-device performance budgets or replace real multi-GB media, cancellation/progress, sustained-load and target-machine acceptance.
+- Portable source archive built from exact commit `fe5ba1d` was independently checked: ZIP integrity PASS, all 186 manifest file hashes PASS, SHA-256 sidecar PASS. It is a source archive, not a signed native installer.
+- Native signing identity is present locally, but no signed `.pkg`/`.dmg`/Windows installer artifacts are present in the repository. macOS notarization and Windows signing/install-recovery on target hardware remain open; do not treat a local signing identity as Developer ID/notarization evidence.
+
+Evidence: [Workflow #47754409318](https://github.com/TheerasakPing/dwb-aistudio-colabkit/actions/runs/47754409318).
+
 ### Remaining supply-chain boundary
 
 `live_worker.py` checks out ComfyUI and custom-node repositories at immutable commit SHAs and verifies model downloads by expected size and SHA-256. However, it installs each repository's `requirements.txt` dynamically; transitive package versions are not yet frozen with a lock/constraints file and hashes. The root `pip-audit` job does not cover those Colab runtime dependency sets. A separate fresh-resolver `pip-audit 2.9.0` scan found no known vulnerabilities in VideoHelperSuite/KJNodes full graphs and the H3/Relay non-GPU subsets, but the GPU/model stack was excluded and no lockfile was produced. Keep this item open for a dedicated dependency review before the final GPU stage; do not claim the Colab runtime supply chain is fully audited. See [Colab Runtime Dependency Audit](COLAB_RUNTIME_DEPENDENCY_AUDIT_TH.md) for exact commits, floating requirements and partial scan results.
