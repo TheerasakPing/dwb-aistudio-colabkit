@@ -60,7 +60,7 @@ def checkout(path, url, commit, constraints=None):
     subprocess.run(["git","-C",str(path),"checkout","--detach",commit],check=True)
     requirements = path/"requirements.txt"
     if requirements.exists():
-        command = [sys.executable,"-m","pip","install","-q"]
+        command = [sys.executable,"-m","pip","install","-q","--disable-pip-version-check","--no-input"]
         if constraints is not None:
             command.extend(["--constraint", str(constraints)])
         command.extend(["--requirement", str(requirements)])
@@ -68,6 +68,8 @@ def checkout(path, url, commit, constraints=None):
 
 
 def install_comfy(recipe):
+    if recipe not in (RECIPE, T4_RECIPE, relay.RECIPE):
+        raise ValueError("ไม่รู้จัก Colab runtime recipe; ปฏิเสธการติดตั้ง")
     # Preserve Colab's preinstalled CUDA-enabled Torch stack across every upstream pip install.
     # Keep the tested H3 runtime while Relay uses a revision with native VSR nodes.
     commit = ("b27006af3d753e4a94cd703d9a2432b68a7e6865" if recipe == relay.RECIPE

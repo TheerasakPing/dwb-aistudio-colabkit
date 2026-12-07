@@ -244,3 +244,5 @@ Evidence: [Workflow #47754409318](https://github.com/TheerasakPing/dwb-aistudio-
 ### Colab GPU dependency guard follow-up — 7 December 2026
 
 The Colab worker now captures the preinstalled `torch`, `torchvision`, `torchaudio` and `triton` versions and passes them as pip constraints to the pinned ComfyUI and custom-node requirements installs. Missing PyTorch causes setup to stop rather than resolving a replacement GPU build. Focused worker tests pass 9/9; the complete local suite passes 326 tests (one Windows-only launcher test skipped on macOS). This is a targeted compatibility/supply-chain guard, not a complete lockfile: non-GPU transitive dependencies and hashes remain unresolved, so Colab runtime security acceptance stays OPEN. No GPU workload was started.
+
+The subsequent worker hardening also rejects unknown runtime recipes before any repository checkout, and runs upstream pip installs non-interactively. H3, T4 and Relay source/Custom Node commit mappings were rechecked against their actual `requirements.txt` files. Focused worker tests pass 11/11; full regression and CI are being rerun. Complete transitive lock data remains an open security gate.

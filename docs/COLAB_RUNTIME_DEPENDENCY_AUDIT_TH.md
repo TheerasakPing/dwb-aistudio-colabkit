@@ -71,3 +71,14 @@ Validation:
 - `compileall` and `git diff --check`: PASS.
 
 Boundary remains OPEN: this prevents ComfyUI/custom-node pip installs from silently replacing the Colab-provided Torch stack, but it does not lock every other transitive dependency or provide wheel hashes. H3, Relay and T4 still require separate complete resolved lock data, vulnerability scans, and runtime provenance before security acceptance. No Colab session, GPU, model download or render was started.
+
+## Follow-up hardening — recipe selection and installer behavior
+
+A second source review confirmed the profile-to-source mapping:
+- H3 L4: ComfyUI commit `6b747c0…` + VideoHelperSuite commit `4ee72c0…`.
+- T4 preview: the same H3 ComfyUI + VideoHelperSuite, plus KJNodes commit `60cd6bc…`.
+- RelayVSR L4: ComfyUI commit `b27006a…` + VideoHelperSuite commit `4ee72c0…`.
+
+The worker now rejects an unknown recipe before cloning repositories or invoking pip. Pip installs are explicitly non-interactive and disable the pip version check, avoiding an unattended Colab setup hanging on an input prompt. These changes do not claim to solve the remaining floating/transitive dependency issue.
+
+Validation: focused worker path/cancellation/runtime tests **11/11 PASS**. Full suite and GitHub Actions are required again for this follow-up commit. No GPU, Colab session or model download was started.

@@ -50,6 +50,22 @@ class LiveWorkerRuntimeConstraintTests(unittest.TestCase):
             self.assertIn("--requirement", install)
             self.assertNotIn("--upgrade", install)
 
+    def test_unknown_recipe_fails_before_any_checkout_or_install(self):
+        with patch.object(live_worker, "checkout") as checkout:
+            with self.assertRaisesRegex(ValueError, "ไม่รู้จัก Colab runtime recipe"):
+                live_worker.install_comfy("unknown-recipe")
+            checkout.assert_not_called()
+
+    def test_pip_install_is_noninteractive_and_disables_version_check(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "requirements.txt").write_text("sample-package\n", encoding="utf-8")
+            with patch.object(live_worker.subprocess, "run") as run:
+                live_worker.checkout(root, "https://example.invalid/repo.git", "a" * 40)
+            install = run.call_args_list[-1].args[0]
+            self.assertIn("--no-input", install)
+            self.assertIn("--disable-pip-version-check", install)
+
 
 if __name__ == "__main__":
     unittest.main()
