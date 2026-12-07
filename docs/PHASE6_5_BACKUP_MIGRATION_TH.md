@@ -121,3 +121,12 @@ Evidence: [Workflow #311](https://github.com/TheerasakPing/dwb-aistudio-colabkit
 - GitHub-hosted tests cannot prove native installer upgrade/rollback behavior on the user's actual machine.
 
 **Exit rule:** Do not mark Phase 6.5 complete until browser E2E, same-commit cross-platform CI, recovery-boundary tests and target-machine upgrade/rollback evidence are reviewed.
+
+
+## Representative Second Verse project round-trip — 7 December 2026
+
+Using the existing project at `Movies/Test/DWBKit/examples/second-verse` and its existing session ID `7901996365974e0bbe9947b7953d1ac7`, a local isolated backup acceptance was run with `include_renders=True`. The archive was verified, restored to a new temporary destination, and all 30 selected project files compared byte-for-byte by size and SHA-256: no missing files, extras or changed hashes. The restored project passed `inspect_project`; its six shots and 13 assets were present.
+
+The backup implementation deliberately does not include `live/<session-id>/session.json` (runtime session coordination data is outside the selected project backup tree). The original session marker was not modified; its SHA-256 remained `ebdfe3823154e762771235f16d69cff3935d9313446b953b51afa8b4e5cafa10`. This is an explicit scope boundary, not a full live-session snapshot.
+
+Focused local acceptance using the repository `.venv` passed **89/89 tests** across Asset Registry, Project Inspector, project backup/restore, generation manifest, live queue recovery, worker session path security and worker cancellation.
